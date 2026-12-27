@@ -21,7 +21,7 @@ export default defineConfig({
   },
   schema: {
     collections: [
-      // en/ and de/ are generated from nl/ (scripts/translate.py), so not editable here
+      // en/, de/ and fr/ are generated from nl/ (scripts/translate.py), so not editable here
       {
         format: "md",
         label: "Nederlands",

@@ -2,11 +2,13 @@
 /nl/edit             /edit/
 /en/edit			 /edit/
 /de/edit			 /edit/
+/fr/edit			 /edit/
 
 /edit                /admin
 /nl/admin            /admin
 /en/admin            /admin
 /de/admin            /admin
+/fr/admin            /admin
 
 # Nederlands
 /nederlands          /nl/
@@ -37,6 +39,10 @@
 # Duits
 /deutsch             /de
 /deutsch/*           /de/:splat
+
+# Frans
+/francais            /fr/
+/francais/*          /fr/:splat
 
 # /*                   /nl/:splat
 # /admin tarpje

@@ -1,4 +1,4 @@
-"""Translate nl/**/*.md into en/ and de/ with the OpenAI API.
+"""Translate nl/**/*.md into en/, de/ and fr/ with the OpenAI API.
 
 Dutch is the only source. .translations.json remembers, per translated page, a
 hash of the Dutch page (plus translation-context.md) it was made from. A page is
@@ -19,7 +19,7 @@ import yaml
 
 MODEL = "gpt-6.2-sol"
 SOURCE = "nl"
-LANGUAGES = {"en": "English", "de": "German"}
+LANGUAGES = {"en": "English", "de": "German", "fr": "French"}
 SKIP = {"nl/paaap-test.md", "nl/testpagina.md"}
 STATE_FILE = Path(".translations.json")
 CONTEXT_FILE = Path(__file__).parent / "translation-context.md"

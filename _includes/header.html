@@ -43,6 +43,16 @@
         {% endfor %}
       {% endif %}
 
+      {% if page.url contains "/fr/" %}
+        {% for p in site.menus.nav_fr %}
+          <li class="nav-item{% if page.title == p.title %} active{% endif %}">
+            <a class="nav-link" href="{{ p.url }}"> {{ p.title }}
+            {% if page.title == p.title %} <span class="sr-only">(current)</span> {% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      {% endif %}
+
     </ul>
     <ul class="navbar-nav ml-auto">
       {% unless page.url contains "/nl/" %}
@@ -60,6 +70,12 @@
       {% unless page.url contains "/de/" %}
       <li class="nav-item">
         <a class="nav-link" href="/de/">Deutsch <img src="../assets/img/de.svg"></a>
+      </li>
+      {% endunless %}
+
+      {% unless page.url contains "/fr/" %}
+      <li class="nav-item">
+        <a class="nav-link" href="/fr/">Français <img src="../assets/img/fr.svg"></a>
       </li>
       {% endunless %}
     </ul>
