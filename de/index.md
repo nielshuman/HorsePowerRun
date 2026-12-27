@@ -2,7 +2,7 @@
 menu_positie: 1
 title: "Startseite"
 published: true
-countdown_date: 2027-04-19T22:00:00.000Z
+countdown_date: 2027-04-17T22:00:00.000Z
 layout: title
 _template: homepagina
 ---
@@ -19,6 +19,6 @@ Die **43. Ausgabe des HorsePowerRun** fand am **Sonntag, dem 19. April 2026,** i
 
 ### **Nächste Ausgabe**
 
-Auch 2027 wird der HorsePowerRun wieder stattfinden. Das genaue Datum wird in Kürze auf dieser Website bekannt gegeben.
+Auch 2027 wird der HorsePowerRun wieder stattfinden. Die **44. Ausgabe** findet am **Sonntag, dem 18. April 2027,** statt.
 
 Außerdem werden die Fotos der Ausgabe 2026 bald online gestellt. Behalten Sie die Website also im Auge! Wir hoffen, die Fotos Anfang 2027 veröffentlichen zu können.
