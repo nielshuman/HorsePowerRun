@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{% if page.url contains "/nl/" %}nl{% endif %}{% if page.url contains "/en/" %}en{% endif %}">
+<html lang="{% if page.url contains "/nl/" %}nl{% endif %}{% if page.url contains "/en/" %}en{% endif %}{% if page.url contains "/de/" %}de{% endif %}">
   <head>
     <title>{{page.title}}</title>
     {% include head.html %}
@@ -22,7 +22,7 @@
 
     {% include footer.html %}
     
-  {% unless page.title == "Photo's" or page.title == "Foto's" %}
+  {% unless content contains "nanogallery2" %}
   <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
   {% endunless %}
   <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>

@@ -21,19 +21,7 @@ export default defineConfig({
   },
   schema: {
     collections: [
-      {
-        format: "md",
-        label: "Engels",
-        name: "engels",
-        path: "en",
-        match: {
-          include: "**/*",
-        },
-        templates: [
-          templates.homepagina(),
-          templates.pagina(),
-        ]
-      },
+      // en/ and de/ are generated from nl/ (scripts/translate.py), so not editable here
       {
         format: "md",
         label: "Nederlands",

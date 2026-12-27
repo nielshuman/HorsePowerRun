@@ -20,11 +20,19 @@
 # Engels
 /english             /en/
 /english/*           /en/:splat
-/inforamtion         /en/info
-/photos              /en/photos
+/inforamtion         /en/informatie-voor-deelnemers
+/photos              /en/foto-s
 /sign-up			 /inschrijven
 /signup             /inschrijven
 /home_en.php         /en/
+
+# Oude Engelse adressen
+/en/Thanks           /en/Bedankt
+/en/info             /en/informatie-voor-deelnemers
+/en/photos           /en/foto-s
+/en/places           /en/accomodaties
+/en/pricing          /en/prijzen
+/en/sign-up          /en/inschrijven
 
 # Duits
 /deutsch             /de

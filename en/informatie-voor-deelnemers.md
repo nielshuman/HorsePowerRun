@@ -1,0 +1,88 @@
+---
+menu:
+  nav_en:
+    weight: 6
+title: "Information for participants"
+published: false
+_template: pagina
+---
+
+# Table of contents
+
+* [General information](#a)
+* [Regulations](#b)
+
+# General information {#a}
+
+#### Route information
+
+The start is at 10:00. The total length of the ride is approximately 85 km. \
+The start and finish are in Jubbega (By de Kolk, Bremsingel 26, 8411 VX Jubbega). This year, lunch will be in De Blesse (restaurant Pieter Poot, Steenwijkerweg 129, 8397 LC). \
+The route is marked with orange arrows: L for left, R for right and S for straight ahead.
+
+#### Parking
+
+The best place for participants to park is on the north side of the canal, along the Siemen Brincksmaweg. \
+The best way to get there is via the **Singel**. An HPR volunteer will be there to direct you to the right parking space.
+
+**Navigation address:** Singel 12, 8408 CA Lippenhuizen.
+
+The way from the car park to the start is marked with the familiar orange arrows.
+
+![HorsePowerRun parking map](/mediahttps://emails.horsepowerrun.nl/uploads/Kaart-Parkeren-HPR.png)
+
+#### Starting location
+
+The motorcycles can be lined up on the covered section of the canal.\
+You can check in on the corner, at the **registration desk in By de Kolk**.
+
+#### Petrol
+
+There are no petrol stations directly along the route. Participants must therefore make sure they have enough fuel.
+
+#### Sweep vehicle
+
+A sweep vehicle follows the route to pick up riders who have broken down, along with their machines. You can also contact the sweep vehicle by phone, for example if you have lost the route and need help getting back to it. Contact details will be announced later. The sweep vehicle will leave approximately 15 minutes after the last participant.
+
+#### Clothing
+
+We would appreciate it if you wear clothing that suits the age of your vehicle. Wearing an approved motorcycle helmet is mandatory, however.
+
+#### Closing event
+
+The closing event will take place in the centre of Jubbega.
+
+# HorsePowerRun regulations {#b}
+
+The International HorsePowerRun starts from Jubbega.\
+The 43rd edition will take place on Sunday 19 April 2026.
+
+**The following rules apply.**
+
+1. **Vehicle**\
+   The registered vehicle must fall into one of the following categories:
+   * solo machine
+   * machine with sidecar
+   * three-wheeler/forecar
+
+The vehicle must have been manufactured no later than 31 December 1920. If the vehicle has not taken part in the HorsePowerRun before, you must show that it is eligible to start. This can be done in two ways:
+   * by entering the number of the Pioneer Certificate issued for the machine on the registration form on the website; or
+   * by sending dating documentation (brochures, information from marque publications, VMC dating certificate, engine and frame numbers, etc.) to our organisation via our email address.
+2. **Driving licence**\
+   The participant must hold a valid driving licence for the vehicle to be ridden.
+3. **Registration document and insurance**\
+   The participant must have a valid registration document for the registered vehicle. Vehicles with a Dutch ZZ registration number are not accepted as participants. All participating vehicles must be demonstrably insured on the day of the event.
+4. **Changing rider and vehicle**\
+   If you start with a different vehicle from the one you registered, you must report this to the secretariat before the start.\
+   Changing rider and/or vehicle during the ride is not permitted.
+5. **Check-in**\
+   On the day of the event, participants must report to the secretariat between 08:30 and 09:30.
+6. The participant signs the *sign-on* list, thereby accepting their own responsibility and liability for rider and machine during the event. The participant hereby indemnifies the organiser against all liability.\
+   The organisation is insured against legal liability through the Veteraan Motoren Club.
+7. The participant receives the programme booklet, refreshment vouchers for the event and a rider number, which must be attached to the front of the vehicle.
+8. **Environmental mat**\
+   The use of an environmental mat is mandatory. The mat must measure at least 80 x 50 centimetres. Participants may bring their own environmental mat or buy one for €5 from the Stichting HorsePower Run.
+9. **Costs**\
+   The participation fee is €37.50 per vehicle, preferably paid in advance.\
+   Payment on the day of the event is also possible. \
+   The fee for a passenger is €27.50 per person.
