@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_nl:
-    weight: 3
+menu_positie: 3
 title: Video 10e HPR
 published: false
 _template: pagina

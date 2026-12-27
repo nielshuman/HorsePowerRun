@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_de:
-    weight: 6
+menu_positie: 6
 title: "Informationen für Teilnehmer"
 published: false
 _template: pagina

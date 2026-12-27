@@ -1,8 +1,6 @@
 ---
 title: "Kontakt"
-menu:
-  nav_de:
-    weight: 10
+menu_positie: 10
 published: false
 _template: pagina
 ---

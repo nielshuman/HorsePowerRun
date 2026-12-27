@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_de:
-    weight: 2
+menu_positie: 2
 title: "Anmelden"
 published: false
 _template: pagina

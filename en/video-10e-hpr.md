@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_en:
-    weight: 3
+menu_positie: 3
 title: "Video 10th HPR"
 published: false
 _template: pagina

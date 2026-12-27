@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_de:
-    weight: 9
+menu_positie: 9
 title: "Unterkünfte"
 published: false
 _template: pagina

@@ -1,8 +1,6 @@
 ---
 title: "Contact"
-menu:
-  nav_fr:
-    weight: 10
+menu_positie: 10
 published: false
 _template: pagina
 ---
@@ -13,4 +11,4 @@ _template: pagina
 
 **Adresse postale** : Petrus Campersingel 19, 9713 AC Groningen 
 
-**Téléphone** : (+31) 0 50 3140662 (secrétaire du HPR) ou (+31) 06 25034686
+**Téléphone** : (+31) 0 50 3140662 (secrétaire de la HPR) ou (+31) 06 25034686

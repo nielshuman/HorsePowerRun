@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_en:
-    weight: 2
+menu_positie: 2
 title: "Sign up"
 published: false
 _template: pagina

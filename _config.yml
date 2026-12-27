@@ -17,8 +17,3 @@ defaults:
       path: ''
     values:
       layout: default
-plugins:
-  - jekyll-menus
-gems:
-  - jekyll-menus
-dummy: test

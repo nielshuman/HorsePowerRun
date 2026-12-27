@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_en:
-    weight: 4
+menu_positie: 4
 title: "Video 18th-19th-20th HPR"
 published: false
 _template: pagina

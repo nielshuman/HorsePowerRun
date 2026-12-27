@@ -1,8 +1,6 @@
 ---
-menu:
-  nav_fr:
-    weight: 4
-title: "Vidéo des 18e, 19e et 20e éditions du HPR"
+menu_positie: 4
+title: "Vidéo des 18e, 19e et 20e éditions de la HPR"
 published: false
 _template: pagina
 ---

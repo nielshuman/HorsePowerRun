@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_de:
-    weight: 8
+menu_positie: 8
 title: "Strecken"
 published: false
 _template: pagina

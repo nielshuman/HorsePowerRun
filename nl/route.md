@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_nl:
-    weight: 8
+menu_positie: 8
 title: Routes
 published: false
 _template: pagina

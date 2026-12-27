@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_fr:
-    weight: 9
+menu_positie: 9
 title: "Hébergements"
 published: false
 _template: pagina

@@ -1,9 +1,10 @@
 """Translate nl/**/*.md into en/, de/ and fr/ with the OpenAI API.
 
 Dutch is the only source. .translations.json remembers, per translated page, a
-hash of the Dutch page (plus translation-context.md) it was made from. A page is
-translated when that hash differs or the translated file is missing, so it does
-not matter which commit triggered the run, or whether earlier runs failed.
+hash of the Dutch page and the guidance for that language (_data/translation.yml,
+editable in Tina) it was made from. A page is translated when that hash differs or
+the translated file is missing, so it does not matter which commit triggered the
+run, or whether earlier runs failed.
 
 Usage: python scripts/translate.py [--dry-run]
 """
@@ -22,7 +23,7 @@ SOURCE = "nl"
 LANGUAGES = {"en": "English", "de": "German", "fr": "French"}
 SKIP = {"nl/paaap-test.md", "nl/testpagina.md"}
 STATE_FILE = Path(".translations.json")
-CONTEXT_FILE = Path(__file__).parent / "translation-context.md"
+GUIDANCE_FILE = Path("_data/translation.yml")
 
 INSTRUCTIONS = """\
 You translate pages of a website from Dutch to {language}. Return the translated
@@ -45,6 +46,26 @@ class TranslationError(Exception):
     """The page could not be translated correctly; the old version is kept."""
 
 
+def load_guidance():
+    """Return per language the background, style and glossary given to the model.
+
+    Built from the values that matter for that language, so a new French term only
+    retranslates the French pages, and empty or reordered rows change nothing.
+    """
+    data = yaml.safe_load(GUIDANCE_FILE.read_text(encoding="utf-8")) or {}
+
+    def text(source, key):
+        return " ".join(str((source or {}).get(key) or "").split())
+
+    guidance = {}
+    for lang in LANGUAGES:
+        terms = {(text(term, SOURCE), text(term, lang)) for term in data.get("termen") or []}
+        lines = [text(data, "algemeen"), text(data, f"stijl_{lang}"), "Glossary:"]
+        lines += [f"- {dutch} = {word}" for dutch, word in sorted(terms) if dutch and word]
+        guidance[lang] = "\n".join(line for line in lines if line)
+    return guidance
+
+
 # --- Pages -----------------------------------------------------------------
 
 def split_page(text):
@@ -60,9 +81,9 @@ def page_title(front_matter):
     return str(data.get("title") or "")
 
 
-def translate_front_matter(front_matter, title, lang):
-    """Only the title and menu name change; everything else is copied as is."""
-    result = re.sub(rf"^(\s*)nav_{SOURCE}:", rf"\1nav_{lang}:", front_matter, flags=re.M)
+def translate_front_matter(front_matter, title):
+    """Only the title changes; everything else is copied as is."""
+    result = front_matter
     if title:
         line = "title: " + json.dumps(title, ensure_ascii=False)
         result = re.sub(r"^title:.*$", lambda _: line, result, count=1, flags=re.M)
@@ -109,7 +130,7 @@ def find_problems(source, translated):
 
 # --- OpenAI ----------------------------------------------------------------
 
-def make_translator():
+def make_translator(guidance):
     """Return a function that translates one page with OpenAI."""
     import openai
     from pydantic import BaseModel, ValidationError
@@ -119,7 +140,6 @@ def make_translator():
         body: str
 
     client = openai.OpenAI(max_retries=5)
-    context = CONTEXT_FILE.read_text(encoding="utf-8")
 
     def translate(title, body, lang, current, problems):
         request = {"dutch": {"title": title, "body": body}}
@@ -131,7 +151,7 @@ def make_translator():
             response = client.responses.parse(
                 model=MODEL,
                 max_output_tokens=16000,
-                instructions=INSTRUCTIONS.format(language=LANGUAGES[lang]) + "\n" + context,
+                instructions=INSTRUCTIONS.format(language=LANGUAGES[lang]) + "\n" + guidance[lang],
                 input=json.dumps(request, ensure_ascii=False),
                 reasoning={"effort": "medium"},
                 text_format=Page,
@@ -173,7 +193,7 @@ def translate_page(text, lang, target, translator):
     else:
         raise TranslationError("; ".join(problems))
 
-    new_front_matter = translate_front_matter(front_matter, new_title.strip() if title else "", lang)
+    new_front_matter = translate_front_matter(front_matter, new_title.strip() if title else "")
     new_body = switch_language(new_body.strip("\n"), SOURCE, lang)
     return f"---\n{new_front_matter}\n---\n\n{new_body}\n"
 
@@ -185,15 +205,15 @@ def save_state(state):
 def run(get_translator=make_translator, dry_run=False):
     """Bring all translations up to date. Returns the number of failed pages."""
     state = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else {}
-    context = CONTEXT_FILE.read_bytes()
+    guidance = load_guidance()
     translator, wanted, failures = None, set(), 0
 
     for source in sorted(Path(SOURCE).rglob("*.md")):
         if source.as_posix() in SKIP:
             continue
         content = source.read_bytes()
-        digest = hashlib.sha256(content + b"\0" + context).hexdigest()
         for lang in LANGUAGES:
+            digest = hashlib.sha256(content + b"\0" + guidance[lang].encode()).hexdigest()
             target = Path(lang) / source.relative_to(SOURCE)
             name = target.as_posix()
             wanted.add(name)
@@ -203,7 +223,7 @@ def run(get_translator=make_translator, dry_run=False):
             if dry_run:
                 continue
             try:
-                translator = translator or get_translator()
+                translator = translator or get_translator(guidance)
                 text = content.decode("utf-8").replace("\r\n", "\n")
                 result = translate_page(text, lang, target, translator)
             except (TranslationError, yaml.YAMLError, UnicodeDecodeError) as error:

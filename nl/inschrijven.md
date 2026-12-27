@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_nl:
-    weight: 2
+menu_positie: 2
 title: Inschrijven
 published: false
 _template: pagina

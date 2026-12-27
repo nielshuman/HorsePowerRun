@@ -2,7 +2,7 @@ import { defineConfig } from "tinacms";
 import * as templates from "./templates";
 
 // Your hosting provider likely exposes this as an environment variable
-const branch = process.env.HEAD || process.env.VERCEL_GIT_COMMIT_REF || "main";
+const branch = process.env.HEAD || process.env.VERCEL_GIT_COMMIT_REF || "master";
 
 export default defineConfig({
   branch,
@@ -37,9 +37,9 @@ export default defineConfig({
       },
       {
         format: "yml",
-        label: "Config",
-        name: "config",
-        path: "/",
+        label: "Vertalingen",
+        name: "vertalingen",
+        path: "_data",
         ui: {
           allowedActions: {
             create: false,
@@ -47,17 +47,9 @@ export default defineConfig({
           },
         },
         match: {
-          include: "_config",
+          include: "translation",
         },
-        fields: [
-          {
-            name: "dummy",
-            label: "Dummy field",
-            type: "string",
-            description:
-              "This is a dummy field, please replace it with the fields you want to edit. See https://tina.io/docs/schema/ for more info",
-          },
-        ],
+        fields: templates.vertalingen(),
       },
     ],
   },

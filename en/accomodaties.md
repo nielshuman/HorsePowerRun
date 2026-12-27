@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_en:
-    weight: 9
+menu_positie: 9
 title: "Accommodation"
 published: false
 _template: pagina

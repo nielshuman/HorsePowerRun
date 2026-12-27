@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_de:
-    weight: 4
+menu_positie: 4
 title: "Video 18., 19. und 20. HPR"
 published: false
 _template: pagina

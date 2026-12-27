@@ -1,4 +1,12 @@
-import { TinaTemplate } from "@tinacms/cli";
+import type { TinaField } from "tinacms";
+import type { TinaTemplate } from "@tinacms/cli";
+
+const menuPositie = {
+  type: "number",
+  name: "menu_positie",
+  label: "Positie in menu",
+  description: "Laag nummer = vooraan. Leeg = niet in het menu.",
+};
 
 export function pagina() {
   return {
@@ -17,6 +25,7 @@ export function pagina() {
         name: "published",
         label: "Published / Actief",
       },
+      menuPositie,
       {
         type: "rich-text",
         name: "body",
@@ -48,6 +57,7 @@ export function homepagina() {
         name: "published",
         label: "Published / Actief",
       },
+      menuPositie,
       {
         type: "datetime",
         name: "countdown_date",
@@ -64,8 +74,44 @@ export function homepagina() {
         type: "string",
         name: "layout",
         label: "layout",
-        description: "Niet aanzitten!",
+        ui: { component: "hidden" },
       },
     ],
   } as TinaTemplate;
+}
+
+// _data/translation.yml, used by scripts/translate.py
+export function vertalingen() {
+  return [
+    {
+      type: "string",
+      name: "algemeen",
+      label: "Achtergrond en toon",
+      description:
+        "Uitleg voor de vertaler (AI). Een wijziging hier vertaalt alle pagina's in alle talen opnieuw.",
+      ui: { component: "textarea" },
+    },
+    ...[["en", "Engels"], ["de", "Duits"], ["fr", "Frans"]].map(([taal, naam]) => ({
+      type: "string",
+      name: `stijl_${taal}`,
+      label: `Extra aanwijzingen ${naam}`,
+      description: `Een wijziging hier vertaalt alleen de pagina's in het ${naam} opnieuw.`,
+      ui: { component: "textarea" },
+    })),
+    {
+      type: "object",
+      name: "termen",
+      label: "Woordenlijst",
+      description:
+        "Vaste vertalingen. Een wijziging vertaalt alle pagina's opnieuw in de talen die je aanpast. Leeg = de vertaler kiest zelf.",
+      list: true,
+      ui: { itemProps: (term) => ({ label: term?.nl || "Nieuwe term" }) },
+      fields: [
+        { type: "string", name: "nl", label: "Nederlands", required: true },
+        { type: "string", name: "en", label: "Engels" },
+        { type: "string", name: "de", label: "Duits" },
+        { type: "string", name: "fr", label: "Frans" },
+      ],
+    },
+  ] as TinaField[];
 }

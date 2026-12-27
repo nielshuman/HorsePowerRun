@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_fr:
-    weight: 3
+menu_positie: 3
 title: "Tarifs"
 published: false
 _template: pagina

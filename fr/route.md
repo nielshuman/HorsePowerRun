@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_fr:
-    weight: 8
+menu_positie: 8
 title: "Parcours"
 published: false
 _template: pagina

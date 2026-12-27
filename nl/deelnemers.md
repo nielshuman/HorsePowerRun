@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_nl:
-    weight: 5
+menu_positie: 5
 title: Deelnemers
 published: false
 _template: pagina

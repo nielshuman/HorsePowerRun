@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_en:
-    weight: 11
+menu_positie: 11
 title: "Friends"
 published: true
 _template: pagina

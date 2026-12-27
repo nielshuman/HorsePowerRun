@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_de:
-    weight: 3
+menu_positie: 3
 title: "Preise"
 published: false
 _template: pagina

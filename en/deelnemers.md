@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_en:
-    weight: 5
+menu_positie: 5
 title: "Participants"
 published: false
 _template: pagina

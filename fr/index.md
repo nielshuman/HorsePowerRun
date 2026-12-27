@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_fr:
-    weight: 1
+menu_positie: 1
 title: "Accueil"
 published: true
 countdown_date: 2027-04-19T22:00:00.000Z

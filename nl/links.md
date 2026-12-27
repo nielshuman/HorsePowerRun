@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_nl:
-    weight: 11
+menu_positie: 11
 title: Vrienden
 published: true
 _template: pagina

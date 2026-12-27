@@ -1,7 +1,5 @@
 ---
-menu:
-  nav_fr:
-    weight: 2
+menu_positie: 2
 title: "S’inscrire"
 published: false
 _template: pagina

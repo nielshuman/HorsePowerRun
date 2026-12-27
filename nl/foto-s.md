@@ -1,8 +1,6 @@
 ---
 title: Foto's
-menu:
-  nav_nl:
-    weight: 2
+menu_positie: 2
 published: true
 _template: pagina
 ---
