@@ -7,6 +7,17 @@
 <meta name="theme-color" content="#ffffff">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{% comment %} Tell search engines which translations of this page exist {% endcomment %}
+{% assign lang = page.url | slice: 0, 4 %}
+{% assign rest = page.url | slice: 4, 500 %}
+{% for language in site.data.languages %}
+{% assign home = "/" | append: language.code | append: "/" %}
+{% assign target = home | append: rest %}
+{% assign found = site.pages | where_exp: "p", "p.url == target" %}
+{% if found.size > 0 %}<link rel="alternate" hreflang="{{ language.code }}" href="{{ site.url }}{{ target | remove: ".html" }}">{% endif %}
+{% if home == lang and rest == "" %}<meta name="description" content="{{ language.description }}">{% endif %}
+{% endfor %}
+{% if rest == "" %}<link rel="alternate" hreflang="x-default" href="{{ site.url }}/">{% endif %}
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 <link rel="stylesheet" type="text/css" href="/assets/css/style.css">
 

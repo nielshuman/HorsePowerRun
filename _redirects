@@ -1,4 +1,11 @@
-/                    /nl/
+# Startpagina in de taal van de bezoeker (de eerste regel die klopt, telt).
+# Wie in Nederland is met een Engelse browser krijgt Nederlands.
+/                    /de/    302  Language=de
+/                    /fr/    302  Language=fr
+/                    /nl/    302  Country=nl
+/                    /en/    302  Language=en
+/                    /nl/    302
+
 /nl/edit             /edit/
 /en/edit			 /edit/
 /de/edit			 /edit/

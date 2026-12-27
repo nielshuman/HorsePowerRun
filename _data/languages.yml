@@ -1,8 +1,17 @@
+# Used by the language switcher, the footer and the tags for search engines
 - code: nl
   name: Nederlands
+  description: De HorsePowerRun is een jaarlijkse toerrit in Noord-Nederland voor motorfietsen tot en met bouwjaar 1920.
+  secretary: secretaris HPR
 - code: en
   name: English
+  description: The HorsePowerRun is a yearly touring ride in the north of the Netherlands for motorcycles built up to and including 1920.
+  secretary: HPR secretary
 - code: de
   name: Deutsch
+  description: Der HorsePowerRun ist eine jährliche Tourenfahrt im Norden der Niederlande für Motorräder bis einschließlich Baujahr 1920.
+  secretary: Sekretariat HPR
 - code: fr
   name: Français
+  description: La HorsePowerRun est une balade annuelle dans le nord des Pays-Bas, réservée aux motos construites jusqu’en 1920 inclus.
+  secretary: secrétaire de la HPR

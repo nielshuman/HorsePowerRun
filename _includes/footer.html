@@ -14,7 +14,7 @@
 
         <ul class="fa-ul">
           <li class="mb-3">
-            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2">(+31) 050 3140662 <br> (secretaris HPR)</span>
+            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2">(+31) 050 3140662 <br> ({% for language in site.data.languages %}{% assign home = "/" | append: language.code | append: "/" %}{% if page.url contains home %}{{ language.secretary }}{% endif %}{% endfor %})</span>
           </li>
           <li class="mb-3">
             <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2">(+31) 06 25034686</span>
