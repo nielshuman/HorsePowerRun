@@ -22,7 +22,7 @@
       <div class="container">
         <div class="row">
           <div class="col-lg-10 mx-auto">
-            {{content}}
+            {% if page.published == false %}{% include message.html kind="unavailable" %}{% else %}{{content}}{% endif %}
           </div>
         </div>
       </div>

@@ -15,7 +15,7 @@
     <ul class="navbar-nav mr-auto">
 
       {% comment %} Pages with a menu_positie ("Positie in menu" in Tina), in the language of this page {% endcomment %}
-      {% assign menu = site.pages | where_exp: "p", "p.menu_positie" | sort: "menu_positie" %}
+      {% assign menu = site.pages | where_exp: "p", "p.menu_positie" | where_exp: "p", "p.published != false" | sort: "menu_positie" %}
       {% for p in menu %}
         {% assign p_lang = p.url | slice: 0, 4 %}
         {% if p_lang == lang %}
@@ -34,7 +34,7 @@
       {% for language in site.data.languages %}
         {% assign home = "/" | append: language.code | append: "/" %}
         {% assign target = home | append: rest %}
-        {% assign found = site.pages | where_exp: "p", "p.url == target" %}
+        {% assign found = site.pages | where_exp: "p", "p.url == target" | where_exp: "p", "p.published != false" | where_exp: "p", "p.not_found != true" %}
         {% if found.size == 0 %}{% assign target = home %}{% endif %}
       <li>
         <a href="{{ target }}" lang="{{ language.code }}" hreflang="{{ language.code }}" title="{{ language.name }}"{% if home == lang %} class="selected" aria-current="true"{% endif %}>

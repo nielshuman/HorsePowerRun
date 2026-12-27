@@ -1,17 +1,45 @@
-# Used by the language switcher, the footer and the tags for search engines
+# Used by the language switcher, the footer, the tags for search engines and message.html
 - code: nl
   name: Nederlands
   description: De HorsePowerRun is een jaarlijkse toerrit in Noord-Nederland voor motorfietsen tot en met bouwjaar 1920.
   secretary: secretaris HPR
+  unavailable:
+    title: Pagina nog niet beschikbaar
+    text: Deze pagina staat op dit moment niet online. Kom later nog eens terug.
+  not_found:
+    title: Pagina niet gevonden
+    text: Deze pagina bestaat niet of is verplaatst.
+  to_homepage: Naar de homepage
 - code: en
   name: English
   description: The HorsePowerRun is a yearly touring ride in the north of the Netherlands for motorcycles built up to and including 1920.
   secretary: HPR secretary
+  unavailable:
+    title: Page not available yet
+    text: This page is not online at the moment. Please check back later.
+  not_found:
+    title: Page not found
+    text: This page does not exist or has been moved.
+  to_homepage: Go to the homepage
 - code: de
   name: Deutsch
   description: Der HorsePowerRun ist eine jährliche Tourenfahrt im Norden der Niederlande für Motorräder bis einschließlich Baujahr 1920.
   secretary: Sekretariat HPR
+  unavailable:
+    title: Seite noch nicht verfügbar
+    text: Diese Seite ist im Moment nicht online. Bitte schauen Sie später noch einmal vorbei.
+  not_found:
+    title: Seite nicht gefunden
+    text: Diese Seite existiert nicht oder wurde verschoben.
+  to_homepage: Zur Startseite
 - code: fr
   name: Français
   description: La HorsePowerRun est une balade annuelle dans le nord des Pays-Bas, réservée aux motos construites jusqu’en 1920 inclus.
   secretary: secrétaire de la HPR
+  unavailable:
+    title: Page pas encore disponible
+    text: Cette page n’est pas en ligne pour le moment. Revenez un peu plus tard.
+  not_found:
+    title: Page introuvable
+    text: Cette page n’existe pas ou a été déplacée.
+  to_homepage: Aller à la page d’accueil

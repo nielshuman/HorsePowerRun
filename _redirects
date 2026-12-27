@@ -51,5 +51,13 @@
 /francais            /fr/
 /francais/*          /fr/:splat
 
-# /*                   /nl/:splat
-# /admin tarpje
+# Pagina bestaat niet: 404 in de taal van het adres, anders van de browser
+/nl/*                /nl/404.html    404
+/en/*                /en/404.html    404
+/de/*                /de/404.html    404
+/fr/*                /fr/404.html    404
+/*                   /de/404.html    404  Language=de
+/*                   /fr/404.html    404  Language=fr
+/*                   /nl/404.html    404  Country=nl
+/*                   /en/404.html    404  Language=en
+/*                   /nl/404.html    404

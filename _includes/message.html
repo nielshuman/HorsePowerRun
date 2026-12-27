@@ -1,0 +1,12 @@
+{% comment %} kind: "unavailable" (page with published: false) or "not_found" (404) {% endcomment %}
+{% for language in site.data.languages %}
+{% assign home = "/" | append: language.code | append: "/" %}
+{% if page.url contains home %}
+{% assign message = language[include.kind] %}
+<div class="text-center py-5">
+  <h1>{{ message.title }}</h1>
+  <p class="lead">{{ message.text }}</p>
+  <a class="btn btn-dark" href="{{ home }}">{{ language.to_homepage }}</a>
+</div>
+{% endif %}
+{% endfor %}
