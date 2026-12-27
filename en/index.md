@@ -23,4 +23,4 @@ In 2026 the HorsePowerRun had a new starting location: *By de Kolk* in Jubbega. 
 
 The HorsePowerRun will be held again in 2027. The exact date will be announced on this website soon.
 
-The photos of the 2026 edition will also be put online soon, so keep an eye on the website!
+The photos of the 2026 edition will also be put online soon, so keep an eye on the website! We hope to post them in early 2027.

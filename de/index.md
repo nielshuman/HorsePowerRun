@@ -17,10 +17,10 @@ Die **43. Ausgabe des HorsePowerRun** fand am **Sonntag, dem 19. April 2026,** i
 
 ### **Neuer Startort**
 
-2026 hatte der HorsePowerRun einen neuen Startort: *By de Kolk* in Jubbega. Dort fand 2025 bereits die Kaffeepause statt. Dank dieses Umzugs können wir unseren Teilnehmern auch in Zukunft schöne Strecken über ruhige Straßen bieten.
+2026 hatte der HorsePowerRun einen neuen Startort: *By de Kolk* in Jubbega. Dort fand 2025 bereits die Kaffeepause statt. Dank dieses Umzugs können wir auch in Zukunft schöne Strecken über ruhige Straßen für unsere Teilnehmer ausarbeiten.
 
 ### **Nächste Ausgabe**
 
 Auch 2027 wird der HorsePowerRun wieder stattfinden. Das genaue Datum wird in Kürze auf dieser Website bekannt gegeben.
 
-Außerdem werden die Fotos der Ausgabe 2026 bald online gestellt. Behalten Sie die Website also im Auge!
+Außerdem werden die Fotos der Ausgabe 2026 bald online gestellt. Behalten Sie die Website also im Auge! Wir hoffen, die Fotos Anfang 2027 veröffentlichen zu können.
