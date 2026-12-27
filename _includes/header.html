@@ -28,30 +28,20 @@
       {% endfor %}
 
     </ul>
-    <ul class="navbar-nav ml-auto">
-      {% unless page.url contains "/nl/" %}
-      <li class="nav-item">
-        <a class="nav-link" href="/nl/">Nederlands <img src="../assets/img/nl.svg"></a>
+    {% comment %} Links to this same page in the other language, or to its homepage if that page is missing {% endcomment %}
+    {% assign rest = page.url | slice: 4, 500 %}
+    <ul class="language-switcher ml-auto" aria-label="Taal / Language">
+      {% for language in site.data.languages %}
+        {% assign home = "/" | append: language.code | append: "/" %}
+        {% assign target = home | append: rest %}
+        {% assign found = site.pages | where_exp: "p", "p.url == target" %}
+        {% if found.size == 0 %}{% assign target = home %}{% endif %}
+      <li>
+        <a href="{{ target }}" lang="{{ language.code }}" hreflang="{{ language.code }}" title="{{ language.name }}"{% if home == lang %} class="selected" aria-current="true"{% endif %}>
+          <img src="/assets/img/{{ language.code }}.svg" alt=""><span>{{ language.name }}</span>
+        </a>
       </li>
-      {% endunless %}
-
-      {% unless page.url contains "/en/" %}
-      <li class="nav-item">
-        <a class="nav-link" href="/en/">English <img src="../assets/img/en.svg"></a>
-      </li>
-      {% endunless %}
-
-      {% unless page.url contains "/de/" %}
-      <li class="nav-item">
-        <a class="nav-link" href="/de/">Deutsch <img src="../assets/img/de.svg"></a>
-      </li>
-      {% endunless %}
-
-      {% unless page.url contains "/fr/" %}
-      <li class="nav-item">
-        <a class="nav-link" href="/fr/">Français <img src="../assets/img/fr.svg"></a>
-      </li>
-      {% endunless %}
+      {% endfor %}
     </ul>
   </div>
 </div>
