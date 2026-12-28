@@ -58,6 +58,11 @@ export function registrationNumber(r: Pick<Registration, "edition" | "number">) 
 }
 
 /** Save a sign-up. Sending the same form again returns the registration that is already there. */
+function price(config: Config, input: RegistrationInput) {
+  const extra = input.pay_in_advance ? 0 : config.EXTRA_COST_PAY_AT_EVENT;
+  return config.COST_PER_PARTICIPANT + input.passengers.length * config.COST_PER_PASSENGER + extra;
+}
+
 export async function register(db: Db, config: Config, input: RegistrationInput): Promise<Registration> {
   const { agree, ...values } = input;
   const edition = Number(config.EVENT_DATE.slice(0, 4));
@@ -83,7 +88,7 @@ export async function register(db: Db, config: Config, input: RegistrationInput)
         ...values,
         edition,
         number: (last.number ?? 0) + 1,
-        amount_cents: config.COST_PER_PARTICIPANT + input.passengers.length * config.COST_PER_PASSENGER,
+        amount_cents: price(config, input),
       })
       .returning();
     return registration;

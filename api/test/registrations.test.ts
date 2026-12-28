@@ -35,3 +35,17 @@ test("one email address can sign up several people, each with their own number a
   assert.match(sent[0].text, /HPR27-001[^]*Broer Een/);
   assert.match(sent[1].text, /HPR27-002[^]*Broer Twee/);
 });
+
+test("paying at the event can cost extra, once per sign-up", async () => {
+  const { app, post } = await setup({ EXTRA_COST_PAY_AT_EVENT: "5.00" });
+  const edition = (await (await app.request("/api/edition")).json()) as any;
+  assert.equal(edition.extra_cost_pay_at_event, 500);
+  const amount = async (changes: Record<string, unknown>) => (await post(signUp(changes))).body.amount_cents;
+  assert.equal(await amount({ pay_in_advance: true, passengers: ["Een Ander"] }), 6500);
+  assert.equal(await amount({ pay_in_advance: false, passengers: ["Een Ander"] }), 7000);
+});
+
+test("without an extra amount both ways to pay cost the same", async () => {
+  const { post } = await setup();
+  assert.equal((await post(signUp({ pay_in_advance: false }))).body.amount_cents, 3750);
+});

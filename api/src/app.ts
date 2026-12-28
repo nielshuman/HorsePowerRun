@@ -39,6 +39,7 @@ export function createApp({ db, config, participants, payments, onChange }: Opti
         event_date: config.EVENT_DATE,
         cost_per_participant: config.COST_PER_PARTICIPANT,
         cost_per_passenger: config.COST_PER_PASSENGER,
+        extra_cost_pay_at_event: config.EXTRA_COST_PAY_AT_EVENT,
       },
       200,
       { "Cache-Control": "no-store" },

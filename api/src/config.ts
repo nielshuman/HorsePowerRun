@@ -24,6 +24,7 @@ const schema = z.object({
   PAY_BEFORE: z.iso.date(),
   COST_PER_PARTICIPANT: amount,
   COST_PER_PASSENGER: amount,
+  EXTRA_COST_PAY_AT_EVENT: amount.default(0), // once per sign-up, when not paying in advance
 
   SITE_URL: z.url().default("https://horsepowerrun.nl"),
   // Without a key, people who pay in advance only get the bank details

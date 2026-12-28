@@ -24,9 +24,16 @@
 
   function update() {
     const passengers = Number(passengerCount.value);
+    const extra = form.elements.pay_in_advance.value === "no" ? costs.extra : 0;
     form.querySelectorAll("[data-passenger]").forEach((row) => show(row, row.dataset.passenger <= passengers));
     form.querySelectorAll("[data-other]").forEach((input) => show(input, form.elements[input.dataset.other].value === "other"));
-    document.getElementById("signup-total").textContent = euro(costs.participant + passengers * costs.passenger);
+    document.getElementById("signup-total").textContent = euro(costs.participant + passengers * costs.passenger + extra);
+    updateButton();
+  }
+
+  function updateButton() {
+    if (button.disabled) return; // it shows that the form is being sent
+    button.textContent = form.elements.pay_in_advance.value === "yes" ? button.dataset.pay : button.dataset.submit;
   }
 
   function collect() {
@@ -62,7 +69,6 @@
 
   async function submit(event) {
     event.preventDefault();
-    const label = button.textContent;
     const values = collect();
     errorBox.hidden = true;
     form.querySelectorAll(".is-invalid").forEach((input) => input.classList.remove("is-invalid"));
@@ -102,7 +108,7 @@
     } finally {
       if (!leaving) {
         button.disabled = false;
-        button.textContent = label;
+        updateButton();
       }
     }
   }
@@ -116,14 +122,14 @@
         status.textContent = unavailable.closed;
         return;
       }
-      costs = { participant: edition.cost_per_participant, passenger: edition.cost_per_passenger };
+      costs = { participant: edition.cost_per_participant, passenger: edition.cost_per_passenger, extra: edition.extra_cost_pay_at_event || 0 };
     } catch (error) {
       console.error(error);
       status.textContent = unavailable.unavailable;
       return;
     }
-    form.querySelector("[data-cost=participant]").textContent = euro(costs.participant);
-    form.querySelector("[data-cost=passenger]").textContent = euro(costs.passenger);
+    form.querySelectorAll("[data-cost]").forEach((place) => (place.textContent = euro(costs[place.dataset.cost])));
+    form.querySelectorAll("[data-extra]").forEach((place) => (place.hidden = !costs.extra));
     form.elements.birthdate.max = new Date().toISOString().slice(0, 10);
     form.addEventListener("change", update);
     form.addEventListener("submit", submit);

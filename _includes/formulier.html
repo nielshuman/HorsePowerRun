@@ -21,6 +21,7 @@ Field names are the same as in api/src/registrations.ts.
     <p>
       {{ t.rules.per_participant }}: <strong data-cost="participant"></strong><br>
       {{ t.rules.per_passenger }}: <strong data-cost="passenger"></strong>
+      <span data-extra hidden><br>{{ t.rules.extra_at_event }}: <strong data-cost="extra"></strong></span>
     </p>
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="signup-agree" name="agree" required>
@@ -92,10 +93,10 @@ Field names are the same as in api/src/registrations.ts.
       </div>
       {% include signup_field.html name="brand" label=t.vehicle.brand col="col-md-4" attributes='maxlength="100"' %}
       {% include signup_field.html name="model" label=t.vehicle.model col="col-md-4" attributes='maxlength="100"' %}
-      {% include signup_field.html name="build_year" label=t.vehicle.build_year hint=t.vehicle.build_year_hint type="number" col="col-md-3" attributes='min="1880" max="1920"' %}
-      {% include signup_field.html name="engine_cc" label=t.vehicle.engine_cc type="number" col="col-md-3" attributes='min="1" max="30000"' %}
-      {% include signup_field.html name="power" label=t.vehicle.power col="col-md-3" attributes='maxlength="20"' %}
-      {% include signup_field.html name="plate" label=t.vehicle.plate col="col-md-3" attributes='maxlength="20"' %}
+      {% include signup_field.html name="build_year" label=t.vehicle.build_year hint=t.vehicle.build_year_hint type="number" col="col-md-6 col-lg-3" attributes='min="1880" max="1920"' %}
+      {% include signup_field.html name="engine_cc" label=t.vehicle.engine_cc type="number" col="col-md-6 col-lg-3" attributes='min="1" max="30000"' %}
+      {% include signup_field.html name="power" label=t.vehicle.power col="col-md-6 col-lg-3" attributes='maxlength="20"' %}
+      {% include signup_field.html name="plate" label=t.vehicle.plate col="col-md-6 col-lg-3" attributes='maxlength="20"' %}
     </div>
     {% include signup_yes_no.html name="participated_before" label=t.vehicle.participated_before %}
     <div class="form-row">
@@ -137,7 +138,18 @@ Field names are the same as in api/src/registrations.ts.
 
   <fieldset>
     <legend>{{ t.finish.title }}</legend>
-    {% include signup_yes_no.html name="pay_in_advance" label=t.finish.pay_in_advance hint=t.finish.pay_hint %}
+    <div class="form-group" role="radiogroup" aria-labelledby="signup-payment-label">
+      <div id="signup-payment-label" class="mb-1">{{ t.finish.payment }} *</div>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="pay_in_advance" id="signup-pay-online" value="yes" required aria-describedby="signup-pay-online-hint">
+        <label class="form-check-label" for="signup-pay-online"><strong>{{ t.finish.pay_online }}</strong></label>
+        <div id="signup-pay-online-hint">{{ t.finish.pay_online_hint }}</div>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="pay_in_advance" id="signup-pay-at-event" value="no">
+        <label class="form-check-label" for="signup-pay-at-event"><strong>{{ t.finish.pay_at_event }}</strong> <span data-extra hidden>(+ <span data-cost="extra"></span>)</span></label>
+      </div>
+    </div>
     {% include signup_yes_no.html name="medal" label=t.finish.medal %}
     <div class="form-row">
       {% include signup_field.html name="remarks" label=t.finish.remarks col="col-12" lines=3 optional=true %}
@@ -145,7 +157,7 @@ Field names are the same as in api/src/registrations.ts.
     <p class="small">{{ t.finish.privacy }}</p>
     <p class="h5">{{ t.finish.total }}: <span id="signup-total"></span></p>
     <div id="signup-error" class="alert alert-danger" role="alert" hidden></div>
-    <button class="btn btn-dark btn-lg" type="submit">{{ t.finish.submit }}</button>
+    <button class="btn btn-dark btn-lg" type="submit" data-submit="{{ t.finish.submit }}" data-pay="{{ t.finish.submit_and_pay }}">{{ t.finish.submit }}</button>
   </fieldset>
 </form>
 

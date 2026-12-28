@@ -20,6 +20,7 @@ nl:
       - Voertuigen met een Nederlands ZZ-kenteken worden helaas niet geaccepteerd.
     per_participant: Per deelnemer
     per_passenger: Per passagier
+    extra_at_event: Toeslag bij betalen op het evenement
     agree: Ik heb de regels en voorwaarden gelezen en ga hiermee akkoord.
   person:
     title: Persoonlijke gegevens
@@ -68,13 +69,16 @@ nl:
     own_engine: Eigen blok
   finish:
     title: Afronding
-    pay_in_advance: Betaalt u het inschrijfgeld vooraf?
-    pay_hint: Betaalt u vooraf, dan kunt u dat direct na het inschrijven online doen, of later via de bevestigingsmail. Anders betaalt u op het evenement.
+    payment: Hoe wilt u het inschrijfgeld betalen?
+    pay_online: Vooraf, online
+    pay_online_hint: Direct na het inschrijven met iDEAL/Wero, Bancontact, creditcard, debitcard of PayPal. Later betalen of zelf overmaken kan ook, via de bevestigingsmail.
+    pay_at_event: Op het evenement
     medal: Wilt u een medaille ontvangen als u de volledige route afrondt?
     remarks: Opmerkingen
     privacy: Uw naam en de gegevens van uw motorfiets komen in de openbare deelnemerslijst op deze website. Uw overige gegevens gebruiken we alleen voor de organisatie van het evenement.
     total: Totaal
     submit: Inschrijven
+    submit_and_pay: Inschrijven en betalen
   messages:
     sending: Bezig met verzenden…
     to_payment: U gaat naar de betaalpagina…
@@ -109,6 +113,7 @@ en:
       - Vehicles with a Dutch ZZ registration number are unfortunately not accepted.
     per_participant: Per participant
     per_passenger: Per passenger
+    extra_at_event: Extra charge when paying at the event
     agree: I have read and agree to the rules and conditions.
   person:
     title: Personal details
@@ -157,13 +162,16 @@ en:
     own_engine: Same as motorcycle
   finish:
     title: Finishing up
-    pay_in_advance: Will you pay the registration fee in advance?
-    pay_hint: If you pay in advance, you can do so online right after signing up, or later from the confirmation email. Otherwise you pay at the event.
+    payment: How would you like to pay the registration fee?
+    pay_online: In advance, online
+    pay_online_hint: Right after signing up, with iDEAL/Wero, Bancontact, credit card, debit card or PayPal. You can also pay later or by bank transfer, using the confirmation email.
+    pay_at_event: At the event
     medal: Would you like to receive a medal if you complete the full route?
     remarks: Remarks
     privacy: Your name and the details of your motorcycle will appear in the public list of participants on this website. We only use your other details to organise the event.
     total: Total
     submit: Sign up
+    submit_and_pay: Sign up and pay
   messages:
     sending: Sending…
     to_payment: Taking you to the payment page…
@@ -198,6 +206,7 @@ de:
       - Fahrzeuge mit einem niederländischen ZZ-Kennzeichen werden leider nicht zugelassen.
     per_participant: Pro Teilnehmer
     per_passenger: Pro Beifahrer
+    extra_at_event: Aufpreis bei Bezahlung vor Ort
     agree: Ich habe die Regeln und Bedingungen gelesen und bin damit einverstanden.
   person:
     title: Persönliche Daten
@@ -237,7 +246,7 @@ de:
   technical:
     title: Weitere Angaben
     intro: Damit beurteilen wir, ob das Motorrad startberechtigt ist.
-    pioneer_certificate: Nummer des Pioneer-Zertifikats
+    pioneer_certificate: Pioneer-Zertifikat Nr.
     frame_number: Rahmennummer
     engine_number: Motornummer
     engine_type: Motortyp
@@ -246,13 +255,16 @@ de:
     own_engine: Wie Motorrad
   finish:
     title: Abschluss
-    pay_in_advance: Bezahlen Sie die Anmeldegebühr im Voraus?
-    pay_hint: Wenn Sie im Voraus bezahlen, können Sie das direkt nach der Anmeldung online tun oder später über die Bestätigungsmail. Andernfalls bezahlen Sie bei der Veranstaltung.
+    payment: Wie möchten Sie die Anmeldegebühr bezahlen?
+    pay_online: Im Voraus, online
+    pay_online_hint: Direkt nach der Anmeldung mit iDEAL/Wero, Bancontact, Kreditkarte, Debitkarte oder PayPal. Sie können auch später oder per Überweisung bezahlen, über die Bestätigungsmail.
+    pay_at_event: Bei der Veranstaltung
     medal: Möchten Sie eine Medaille erhalten, wenn Sie die gesamte Strecke absolvieren?
     remarks: Bemerkungen
     privacy: Ihr Name und die Angaben zu Ihrem Motorrad erscheinen in der öffentlichen Teilnehmerliste auf dieser Website. Ihre übrigen Daten verwenden wir nur für die Organisation der Veranstaltung.
     total: Gesamt
     submit: Anmelden
+    submit_and_pay: Anmelden und bezahlen
   messages:
     sending: Wird gesendet…
     to_payment: Sie werden zur Zahlungsseite weitergeleitet…
@@ -287,6 +299,7 @@ fr:
       - Les véhicules portant une plaque néerlandaise ZZ ne sont malheureusement pas acceptés.
     per_participant: Par participant
     per_passenger: Par passager
+    extra_at_event: Supplément en cas de paiement sur place
     agree: J’ai lu le règlement et les conditions et je les accepte.
   person:
     title: Informations personnelles
@@ -335,13 +348,16 @@ fr:
     own_engine: Même marque que la moto
   finish:
     title: Pour terminer
-    pay_in_advance: Réglez-vous les frais d’inscription à l’avance ?
-    pay_hint: Si vous réglez à l’avance, vous pouvez le faire en ligne juste après l’inscription, ou plus tard depuis l’e-mail de confirmation. Sinon, vous réglez sur place.
+    payment: Comment souhaitez-vous régler les frais d’inscription ?
+    pay_online: À l’avance, en ligne
+    pay_online_hint: Juste après l’inscription, par iDEAL/Wero, Bancontact, carte de crédit, carte de débit ou PayPal. Vous pouvez aussi payer plus tard ou par virement, grâce à l’e-mail de confirmation.
+    pay_at_event: Sur place, le jour de l’événement
     medal: Souhaitez-vous recevoir une médaille si vous terminez tout le parcours ?
     remarks: Remarques
     privacy: Votre nom et les informations sur votre moto figureront dans la liste publique des participants sur ce site. Nous n’utilisons vos autres données que pour organiser l’événement.
     total: Total
     submit: S’inscrire
+    submit_and_pay: S’inscrire et payer
   messages:
     sending: Envoi en cours…
     to_payment: Redirection vers la page de paiement…
