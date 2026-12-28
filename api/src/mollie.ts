@@ -10,7 +10,7 @@ export interface MolliePayment {
 }
 
 export interface NewPayment {
-  amount: { currency: "EUR"; value: string };
+  amount: { currency: "EUR" | "GBP"; value: string };
   description: string;
   redirectUrl: string;
   webhookUrl: string;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { confirmationEmail } from "../src/email.ts";
-import { sendConfirmations, type Mail } from "../src/mailer.ts";
+import { sendEmails, type Mail } from "../src/mailer.ts";
 import { registrations, type Registration } from "../src/schema.ts";
 import { setup, signUp, testConfig } from "./helpers.ts";
 
@@ -15,14 +15,14 @@ test("sends each confirmation once, and tries again later when it fails", async 
     sent.push(mail);
   };
 
-  await sendConfirmations(db, config, send);
+  await sendEmails(db, config, send);
   broken = false;
-  await sendConfirmations(db, config, send);
+  await sendEmails(db, config, send);
   assert.equal(sent.length, 0, "waits before trying again");
 
   await db.update(registrations).set({ confirmation_next_try: new Date(0) });
-  await sendConfirmations(db, config, send);
-  await sendConfirmations(db, config, send);
+  await sendEmails(db, config, send);
+  await sendEmails(db, config, send);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "rider@example.com");
 });
@@ -33,7 +33,8 @@ test("the email is in the right language, escaped, and fits the way of paying", 
     ({ ...signUp(changes), id: 1, edition: 2027, number: 7, amount_cents: 6500 }) as unknown as Registration;
 
   const dutch = confirmationEmail(registration({ first_name: "<b>Test</b>", passengers: ["Een Ander"] }), config);
-  assert.match(dutch.subject, /HPR27-007/);
+  assert.equal(dutch.subject, "HorsePowerRun 2027");
+  assert.match(dutch.text, /HPR27-007/);
   assert.match(dutch.text, /€\s65,00 overmaken naar IBAN NL00 TEST/);
   assert.match(dutch.text, /vóór 1 april/);
   assert.match(dutch.text, /4 mei 1960/);

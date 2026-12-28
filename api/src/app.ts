@@ -5,7 +5,7 @@ import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Participant } from "./participants.ts";
 import type { PaymentService, PaymentStatus } from "./payments.ts";
-import { register, registrationInput, registrationNumber } from "./registrations.ts";
+import { poundPrices, priceInPounds, register, registrationInput, registrationNumber } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -40,6 +40,7 @@ export function createApp({ db, config, participants, payments, onChange }: Opti
         cost_per_participant: config.COST_PER_PARTICIPANT,
         cost_per_passenger: config.COST_PER_PASSENGER,
         extra_cost_pay_at_event: config.EXTRA_COST_PAY_AT_EVENT,
+        pounds: poundPrices(config),
       },
       200,
       { "Cache-Control": "no-store" },
@@ -63,6 +64,10 @@ export function createApp({ db, config, participants, payments, onChange }: Opti
     if (!input.success) {
       const fields = [...new Set(input.error.issues.map((issue) => issue.path.join(".")))];
       return c.json({ error: "invalid", fields }, 422);
+    }
+
+    if (input.data.currency === "GBP" && !priceInPounds(config, input.data)) {
+      return c.json({ error: "invalid", fields: ["currency"] }, 422);
     }
 
     // Netlify passes on the address of the visitor

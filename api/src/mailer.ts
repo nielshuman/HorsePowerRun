@@ -1,10 +1,11 @@
-import { and, asc, eq, isNull, lt, lte, sql } from "drizzle-orm";
+import { and, asc, eq, exists, isNull, lt, lte, or, sql } from "drizzle-orm";
 import nodemailer from "nodemailer";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
-import { confirmationEmail } from "./email.ts";
+import { confirmationEmail, paidEmail } from "./email.ts";
+import { paymentState } from "./payments.ts";
 import { registrationNumber } from "./registrations.ts";
-import { registrations } from "./schema.ts";
+import { payments, registrations } from "./schema.ts";
 
 export interface Mail {
   to: string;
@@ -30,22 +31,36 @@ export function smtp(config: Config): SendMail {
 }
 
 /**
- * Send every confirmation that is due. The database is the queue: a failed email
- * is tried again after 5, 10, 20... minutes, also when the API was restarted.
+ * Send every email that is due: the confirmation, and later "payment received" if the confirmation
+ * did not say that yet. The database is the queue: a failed email is tried again after 5, 10, 20...
+ * minutes, also when the API was restarted.
  */
-export async function sendConfirmations(db: Db, config: Config, sendMail: SendMail) {
+export async function sendEmails(db: Db, config: Config, sendMail: SendMail) {
   while (await sendNext(db, config, sendMail));
 }
 
 function sendNext(db: Db, config: Config, sendMail: SendMail): Promise<boolean> {
   return db.transaction(async (tx) => {
+    const paidInFull = tx
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.registration_id, registrations.id),
+          eq(payments.status, "paid"),
+          eq(payments.returned_cents, 0),
+        ),
+      );
     // The lock keeps a second container from sending the same email
     const [registration] = await tx
       .select()
       .from(registrations)
       .where(
         and(
-          isNull(registrations.confirmation_sent_at),
+          or(
+            isNull(registrations.confirmation_sent_at),
+            and(isNull(registrations.paid_email_sent_at), exists(paidInFull)),
+          ),
           lt(registrations.confirmation_attempts, MAX_ATTEMPTS),
           lte(registrations.confirmation_next_try, sql`now()`),
         ),
@@ -59,12 +74,24 @@ function sendNext(db: Db, config: Config, sendMail: SendMail): Promise<boolean> 
       tx.update(registrations).set(values).where(eq(registrations.id, registration.id));
 
     try {
-      await sendMail({ to: registration.email, ...confirmationEmail(registration, config) });
-      await update({ confirmation_sent_at: new Date() });
+      const now = new Date();
+      if (registration.confirmation_sent_at) {
+        await sendMail({ to: registration.email, ...paidEmail(registration) });
+        await update({ paid_email_sent_at: now });
+      } else {
+        const all = await tx.select().from(payments).where(eq(payments.registration_id, registration.id));
+        const { status } = paymentState(registration, all);
+        await sendMail({ to: registration.email, ...confirmationEmail(registration, config, status) });
+        await update({
+          confirmation_sent_at: now,
+          paid_email_sent_at: status === "paid" ? now : null,
+          confirmation_attempts: 0,
+        });
+      }
     } catch (error) {
       const attempts = registration.confirmation_attempts + 1;
       console.error(
-        `Confirmation for ${registrationNumber(registration)} failed (attempt ${attempts} of ${MAX_ATTEMPTS}):`,
+        `Email for ${registrationNumber(registration)} failed (attempt ${attempts} of ${MAX_ATTEMPTS}):`,
         error instanceof Error ? error.message : error,
       );
       const minutes = 5 * 2 ** (attempts - 1);

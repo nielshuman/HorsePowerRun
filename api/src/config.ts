@@ -24,6 +24,9 @@ const schema = z.object({
   PAY_BEFORE: z.iso.date(),
   COST_PER_PARTICIPANT: amount,
   COST_PER_PASSENGER: amount,
+  // With both of these, people from the United Kingdom can choose to pay online in pounds
+  COST_PER_PARTICIPANT_GBP: amount.optional(),
+  COST_PER_PASSENGER_GBP: amount.optional(),
   EXTRA_COST_PAY_AT_EVENT: amount.default(0), // once per sign-up, when not paying in advance
 
   SITE_URL: z.url().default("https://horsepowerrun.nl"),

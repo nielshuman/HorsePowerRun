@@ -47,24 +47,47 @@ export const registrationInput = z.object({
   engine_brand: optional(),
 
   pay_in_advance: z.boolean(),
+  currency: z.enum(["EUR", "GBP"]).default("EUR"),
   medal: z.boolean(),
   remarks: optional(2000),
 });
 
 export type RegistrationInput = z.infer<typeof registrationInput>;
 
+/** The prices in pounds, if they are set. Only Mollie takes pounds, so not for a transfer or at the event. */
+export function poundPrices(config: Config) {
+  const { MOLLIE_API_KEY, COST_PER_PARTICIPANT_GBP: participant, COST_PER_PASSENGER_GBP: passenger } = config;
+  return MOLLIE_API_KEY && participant && passenger ? { participant, passenger } : undefined;
+}
+
+/** The price in pounds in pence, or undefined when this person cannot choose that. */
+export function priceInPounds(config: Config, input: RegistrationInput) {
+  const prices = poundPrices(config);
+  if (!prices || !input.pay_in_advance || input.country !== "UK") return undefined;
+  return prices.participant + input.passengers.length * prices.passenger;
+}
+
+/** What someone pays online: euros, or pounds if they chose that. */
+export function onlinePrice(r: Registration): { currency: "EUR" | "GBP"; cents: number } {
+  return r.amount_gbp_pence === null
+    ? { currency: "EUR", cents: r.amount_cents }
+    : { currency: "GBP", cents: r.amount_gbp_pence };
+}
+
 export function registrationNumber(r: Pick<Registration, "edition" | "number">) {
   return `HPR${r.edition % 100}-${String(r.number).padStart(3, "0")}`;
 }
 
-/** Save a sign-up. Sending the same form again returns the registration that is already there. */
+const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000);
+
 function price(config: Config, input: RegistrationInput) {
   const extra = input.pay_in_advance ? 0 : config.EXTRA_COST_PAY_AT_EVENT;
   return config.COST_PER_PARTICIPANT + input.passengers.length * config.COST_PER_PASSENGER + extra;
 }
 
+/** Save a sign-up. Sending the same form again returns the registration that is already there. */
 export async function register(db: Db, config: Config, input: RegistrationInput): Promise<Registration> {
-  const { agree, ...values } = input;
+  const { agree, currency, ...values } = input;
   const edition = Number(config.EVENT_DATE.slice(0, 4));
 
   return db.transaction(async (tx) => {
@@ -89,6 +112,9 @@ export async function register(db: Db, config: Config, input: RegistrationInput)
         edition,
         number: (last.number ?? 0) + 1,
         amount_cents: price(config, input),
+        amount_gbp_pence: currency === "GBP" ? priceInPounds(config, input) : null,
+        // Give people time to pay first, so the email can say that it was received. Paying sends it at once.
+        confirmation_next_try: config.MOLLIE_API_KEY && input.pay_in_advance ? minutesFromNow(10) : undefined,
       })
       .returning();
     return registration;
