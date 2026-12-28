@@ -4,7 +4,7 @@ import { background } from "./background.ts";
 import { loadConfig } from "./config.ts";
 import { connect } from "./db.ts";
 import { googleSheet } from "./google.ts";
-import { sendConfirmations, smtp } from "./mailer.ts";
+import { sendEmails, smtp } from "./mailer.ts";
 import { mollie } from "./mollie.ts";
 import { participantList, updateSheet } from "./participants.ts";
 import { paymentService } from "./payments.ts";
@@ -13,7 +13,7 @@ const config = loadConfig(process.env);
 const db = await connect(config.DATABASE_URL);
 
 const sendMail = smtp(config);
-const jobs = [background("Sending confirmations", () => sendConfirmations(db, config, sendMail))];
+const jobs = [background("Sending emails", () => sendEmails(db, config, sendMail))];
 
 let participants;
 if (config.GOOGLE_SHEET_ID && config.GOOGLE_SERVICE_ACCOUNT) {

@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Mollie, MolliePayment } from "./mollie.ts";
@@ -35,7 +35,7 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
   /** Never trust what a browser or a webhook says about a payment: ask Mollie. */
   async function refresh(mollieId: string, tx: Pick<Db, "update"> = db): Promise<MolliePayment> {
     const payment = await mollie.get(mollieId);
-    await tx
+    const [updated] = await tx
       .update(payments)
       .set({
         status: payment.status,
@@ -43,7 +43,22 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
         paid_at: payment.paidAt ? new Date(payment.paidAt) : null,
         returned_cents: cents(payment.amountRefunded) + cents(payment.amountChargedBack),
       })
-      .where(eq(payments.mollie_id, mollieId));
+      .where(eq(payments.mollie_id, mollieId))
+      .returning({ registration_id: payments.registration_id });
+
+    // The confirmation email was waiting for this
+    if (updated && ["paid", "pending", "authorized"].includes(payment.status)) {
+      await tx
+        .update(registrations)
+        .set({ confirmation_next_try: new Date() })
+        .where(
+          and(
+            eq(registrations.id, updated.registration_id),
+            isNull(registrations.confirmation_sent_at),
+            eq(registrations.confirmation_attempts, 0),
+          ),
+        );
+    }
     return payment;
   }
 

@@ -6,7 +6,7 @@ Hono on Node 24, which runs the TypeScript directly: there is no build step.
 - `_includes/formulier.html`, `assets/js/signup.js`: the form. Its texts are in `_data/signup.yml`.
 - `src/schema.ts`: all tables of the database, with Drizzle. Start here to see what is stored.
 - `src/registrations.ts`: what the form may send, and saving it.
-- `src/email.ts`: the confirmation email in four languages.
+- `src/email.ts`: the emails in four languages.
 - `src/mailer.ts`: sends it, and tries again later if that fails.
 - `src/payments.ts`: paying with Mollie: the link to pay, and what Mollie reports back.
 - `src/participants.ts`: keeps the organiser's Google Sheet up to date, and reads the public list from it.
@@ -69,6 +69,9 @@ Stop the API and restore into an empty database, before the API has made its tab
 The old Google Form is still there as `{% include formulier_google.html %}`.
 
 ## Payments
+
+The confirmation email waits for the payment of who pays in advance. Paid: it is sent at once and says so,
+without a link to pay. Not paid after 10 minutes: it is sent with the link. Paying after that sends a short "payment received".
 
 Who pays in advance goes to Mollie right after signing up. The email has a link (`/api/pay/...`) that keeps
 working: it gives the open payment, or a new one if that was cancelled or expired. Nobody can pay twice.

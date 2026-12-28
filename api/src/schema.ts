@@ -51,6 +51,8 @@ export const registrations = pgTable(
 
     // Confirmation email
     confirmation_sent_at: timestamp({ withTimezone: true }),
+    paid_email_sent_at: timestamp({ withTimezone: true }), // when an email said that the payment was received
+    // For the next email, whichever that is
     confirmation_attempts: integer().notNull().default(0),
     confirmation_next_try: timestamp({ withTimezone: true }).notNull().defaultNow(),
 

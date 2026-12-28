@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sendConfirmations, type Mail } from "../src/mailer.ts";
+import { sendEmails, type Mail } from "../src/mailer.ts";
 import { registrations } from "../src/schema.ts";
 import { setup, signUp } from "./helpers.ts";
 
@@ -30,7 +30,7 @@ test("one email address can sign up several people, each with their own number a
   await post(signUp({ first_name: "Broer", last_name: "Een" }));
   await post(signUp({ first_name: "Broer", last_name: "Twee" }));
   const sent: Mail[] = [];
-  await sendConfirmations(db, config, async (mail) => sent.push(mail));
+  await sendEmails(db, config, async (mail) => sent.push(mail));
   assert.deepEqual(sent.map((mail) => mail.to), ["rider@example.com", "rider@example.com"]);
   assert.match(sent[0].text, /HPR27-001[^]*Broer Een/);
   assert.match(sent[1].text, /HPR27-002[^]*Broer Twee/);

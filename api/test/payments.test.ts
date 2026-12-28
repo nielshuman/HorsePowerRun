@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApp } from "../src/app.ts";
 import { confirmationEmail } from "../src/email.ts";
+import { sendEmails, type Mail } from "../src/mailer.ts";
 import { TAB, updateSheet } from "../src/participants.ts";
 import { paymentService } from "../src/payments.ts";
 import { registrations } from "../src/schema.ts";
@@ -141,4 +142,50 @@ test("the sheet follows the payment, without touching the organiser's row", asyn
   const { reads } = google;
   await updateSheet(db, google.sheet);
   assert.equal(google.reads, reads, "nothing changed, nothing asked");
+});
+
+test("the email waits for the payment, and has a link to pay only when that is needed", async () => {
+  const { db, config, fake, register, open, webhook } = await setupPayments();
+  const sent: Mail[] = [];
+  const send = () => sendEmails(db, config, async (mail) => sent.push(mail));
+
+  await register({ pay_in_advance: false });
+  await send();
+  assert.equal(sent.length, 1, "nothing to wait for");
+
+  await open((await register()).pay_url!);
+  await send();
+  assert.equal(sent.length, 1, "waits for the payment");
+  fake.change("tr_1", { status: "failed" });
+  await webhook("tr_1");
+  await send();
+  assert.equal(sent.length, 1, "they may try again");
+  fake.change("tr_1", { status: "paid" });
+  await webhook("tr_1");
+  await send();
+  assert.equal(sent.length, 2);
+  assert.match(sent[1].text, /betaling van €\s37,50 ontvangen/);
+  assert.doesNotMatch(sent[1].text + sent[1].html, /api\/pay|IBAN/);
+
+  await open((await register()).pay_url!);
+  fake.change("tr_2", { status: "pending" });
+  await webhook("tr_2");
+  await send();
+  assert.match(sent[2].text, /wordt nog verwerkt/);
+  assert.doesNotMatch(sent[2].text + sent[2].html, /api\/pay|IBAN/);
+
+  const { pay_url } = await register();
+  await db.update(registrations).set({ confirmation_next_try: new Date(0) }); // 10 minutes later
+  await send();
+  assert.equal(sent.length, 4);
+  assert.ok(sent[3].html.includes(pay_url!));
+
+  await open(pay_url!);
+  fake.change("tr_3", { status: "paid" });
+  await webhook("tr_3");
+  await send();
+  await send();
+  assert.equal(sent.length, 5, "and says once that the later payment was received");
+  assert.match(sent[4].text, /^Betaling ontvangen\n.*37,50 ontvangen/s);
+  assert.doesNotMatch(sent[4].html, /api\/pay|IBAN/);
 });

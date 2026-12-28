@@ -1,4 +1,5 @@
 import type { Config } from "./config.ts";
+import type { PaymentStatus } from "./payments.ts";
 import { registrationNumber } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 
@@ -15,6 +16,9 @@ interface Strings {
   model: string;
   year: string;
   none: string;
+  paidTitle: string;
+  paid: (amount: string) => string;
+  pending: (amount: string) => string;
   payOnline: (amount: string) => string;
   payButton: string;
   buttonFails: string;
@@ -38,6 +42,9 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Model",
     year: "Bouwjaar",
     none: "geen",
+    paidTitle: "Betaling ontvangen",
+    paid: (amount) => `Wij hebben uw betaling van ${amount} ontvangen. U hoeft niets meer te doen.`,
+    pending: (amount) => `Uw betaling van ${amount} wordt nog verwerkt. U hoeft niets te doen.`,
     payOnline: (amount) => `U kunt het inschrijfgeld van ${amount} online betalen met deze knop:`,
     payButton: "Online betalen",
     buttonFails: "Werkt de knop niet? Ga naar:",
@@ -61,6 +68,9 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Model",
     year: "Year of manufacture",
     none: "none",
+    paidTitle: "Payment received",
+    paid: (amount) => `We have received your payment of ${amount}. There is nothing more to do.`,
+    pending: (amount) => `Your payment of ${amount} is still being processed. There is nothing you need to do.`,
     payOnline: (amount) => `You can pay the registration fee of ${amount} online with this button:`,
     payButton: "Pay online",
     buttonFails: "Button not working? Go to:",
@@ -84,6 +94,9 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Modell",
     year: "Baujahr",
     none: "keine",
+    paidTitle: "Zahlung erhalten",
+    paid: (amount) => `Wir haben Ihre Zahlung von ${amount} erhalten. Sie brauchen nichts mehr zu tun.`,
+    pending: (amount) => `Ihre Zahlung von ${amount} wird noch bearbeitet. Sie brauchen nichts zu tun.`,
     payOnline: (amount) => `Sie können die Anmeldegebühr von ${amount} mit diesem Button online bezahlen:`,
     payButton: "Online bezahlen",
     buttonFails: "Funktioniert der Button nicht? Gehen Sie zu:",
@@ -107,6 +120,9 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Modèle",
     year: "Année de construction",
     none: "aucun",
+    paidTitle: "Paiement reçu",
+    paid: (amount) => `Nous avons bien reçu votre paiement de ${amount}. Vous n’avez plus rien à faire.`,
+    pending: (amount) => `Votre paiement de ${amount} est en cours de traitement. Vous n’avez rien à faire.`,
     payOnline: (amount) => `Vous pouvez régler les frais d’inscription de ${amount} en ligne avec ce bouton :`,
     payButton: "Payer en ligne",
     buttonFails: "Le bouton ne fonctionne pas ? Rendez-vous sur :",
@@ -121,14 +137,14 @@ const strings: Record<Registration["lang"], Strings> = {
   },
 };
 
-export function confirmationEmail(r: Registration, config: Config) {
+export function confirmationEmail(r: Registration, config: Config, status: PaymentStatus = "open") {
   const s = strings[r.lang];
   const locale = LOCALES[r.lang];
   const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Date(iso).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
 
   const reference = registrationNumber(r);
-  const amount = (r.amount_cents / 100).toLocaleString(locale, { style: "currency", currency: "EUR" });
+  const amount = euro(r);
 
   const details = [
     [s.number, reference],
@@ -141,9 +157,12 @@ export function confirmationEmail(r: Registration, config: Config) {
   ];
   const before = s.payBefore(date(config.PAY_BEFORE, { day: "numeric", month: "long" }));
   // This link keeps working: it leads to a new payment when an earlier one has expired
-  const link = config.MOLLIE_API_KEY && r.pay_in_advance ? `${config.SITE_URL}/api/pay/${r.pay_token}` : undefined;
+  const canPayOnline = config.MOLLIE_API_KEY && r.pay_in_advance && status !== "paid" && status !== "pending";
+  const link = canPayOnline ? `${config.SITE_URL}/api/pay/${r.pay_token}` : undefined;
   let payment: string[];
-  if (link) {
+  if (status === "paid" || status === "pending") {
+    payment = [s[status](amount)];
+  } else if (link) {
     payment = [s.transferInstead(config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before, s.alreadyPaid];
   } else if (r.pay_in_advance) {
     payment = [s.transfer(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before];
@@ -152,7 +171,7 @@ export function confirmationEmail(r: Registration, config: Config) {
   }
 
   return {
-    subject: `HorsePowerRun ${r.edition} – ${reference}`,
+    subject: `HorsePowerRun ${r.edition}`,
     text: [
       s.title,
       s.intro,
@@ -177,6 +196,33 @@ export function confirmationEmail(r: Registration, config: Config) {
     ].join("\n"),
   };
 }
+
+/** For who pays after the confirmation was sent. */
+export function paidEmail(r: Registration) {
+  const s = strings[r.lang];
+  const details = [
+    [s.number, registrationNumber(r)],
+    [s.name, `${r.first_name} ${r.last_name}`],
+  ];
+  return {
+    subject: `HorsePowerRun ${r.edition}`,
+    text: [
+      s.paidTitle,
+      s.paid(euro(r)),
+      details.map(([label, value]) => `${label}: ${value}`).join("\n"),
+      `${s.greetings}\nTeam HorsePowerRun`,
+    ].join("\n\n"),
+    html: [
+      `<h2>${escapeHtml(s.paidTitle)}</h2>`,
+      `<p>${escapeHtml(s.paid(euro(r)))}</p>`,
+      ...details.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`),
+      `<p>${escapeHtml(s.greetings)}<br>Team HorsePowerRun</p>`,
+    ].join("\n"),
+  };
+}
+
+const euro = (r: Registration) =>
+  (r.amount_cents / 100).toLocaleString(LOCALES[r.lang], { style: "currency", currency: "EUR" });
 
 /** A table, because Outlook ignores padding on a link. */
 function button(link: string, text: string) {

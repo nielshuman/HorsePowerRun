@@ -58,6 +58,8 @@ export function registrationNumber(r: Pick<Registration, "edition" | "number">) 
 }
 
 /** Save a sign-up. Sending the same form again returns the registration that is already there. */
+const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000);
+
 function price(config: Config, input: RegistrationInput) {
   const extra = input.pay_in_advance ? 0 : config.EXTRA_COST_PAY_AT_EVENT;
   return config.COST_PER_PARTICIPANT + input.passengers.length * config.COST_PER_PASSENGER + extra;
@@ -89,6 +91,8 @@ export async function register(db: Db, config: Config, input: RegistrationInput)
         edition,
         number: (last.number ?? 0) + 1,
         amount_cents: price(config, input),
+        // Give people time to pay first, so the email can say that it was received. Paying sends it at once.
+        confirmation_next_try: config.MOLLIE_API_KEY && input.pay_in_advance ? minutesFromNow(10) : undefined,
       })
       .returning();
     return registration;

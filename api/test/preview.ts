@@ -3,7 +3,7 @@
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { serve } from "@hono/node-server";
-import { sendConfirmations } from "../src/mailer.ts";
+import { sendEmails } from "../src/mailer.ts";
 import { createApp } from "../src/app.ts";
 import { background } from "../src/background.ts";
 import { updateSheet, participantList } from "../src/participants.ts";
@@ -20,7 +20,7 @@ const { sheet } = fakeGoogle();
 const fake = fakeMollie(`${SITE_URL}/fake-mollie`);
 const jobs = [
   background("Emails", () =>
-    sendConfirmations(db, config, async (mail) => console.log(`\nTo: ${mail.to}\n${mail.subject}\n\n${mail.text}\n`)),
+    sendEmails(db, config, async (mail) => console.log(`\nTo: ${mail.to}\n${mail.subject}\n\n${mail.text}\n`)),
   ),
   background("Sheet", () => updateSheet(db, sheet)),
 ];
