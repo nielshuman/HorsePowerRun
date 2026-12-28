@@ -1,3 +1,6 @@
+# De API op onze eigen server (map api/)
+/api/*               https://api.horsepowerrun.nl/api/:splat    200
+
 # Startpagina in de taal van de bezoeker (de eerste regel die klopt, telt).
 # Wie in Nederland is met een Engelse browser krijgt Nederlands.
 /                    /de/    302  Language=de

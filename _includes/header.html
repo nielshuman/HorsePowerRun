@@ -28,21 +28,7 @@
       {% endfor %}
 
     </ul>
-    {% comment %} Links to this same page in the other language, or to its homepage if that page is missing {% endcomment %}
-    {% assign rest = page.url | slice: 4, 500 %}
-    <ul class="language-switcher ml-auto" aria-label="Taal / Language">
-      {% for language in site.data.languages %}
-        {% assign home = "/" | append: language.code | append: "/" %}
-        {% assign target = home | append: rest %}
-        {% assign found = site.pages | where_exp: "p", "p.url == target" | where_exp: "p", "p.published != false" | where_exp: "p", "p.not_found != true" %}
-        {% if found.size == 0 %}{% assign target = home %}{% endif %}
-      <li>
-        <a href="{{ target }}" lang="{{ language.code }}" hreflang="{{ language.code }}" title="{{ language.name }}"{% if home == lang %} class="selected" aria-current="true"{% endif %}>
-          <img src="/assets/img/{{ language.code }}.svg" alt=""><span>{{ language.name }}</span>
-        </a>
-      </li>
-      {% endfor %}
-    </ul>
+    {% include language_switcher.html class="ml-auto" %}
   </div>
 </div>
 </nav>

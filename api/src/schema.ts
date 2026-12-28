@@ -1,0 +1,60 @@
+import { boolean, date, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+
+// All tables of the database. After a change here, run: npm run migration
+// The names are the same as the fields of the form (_includes/formulier.html).
+
+export const registrations = pgTable(
+  "registrations",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    submission_id: uuid().notNull().unique(), // made by the form, so that sending twice does not register twice
+    edition: integer().notNull(),
+    number: integer().notNull(), // per edition: HPR27-001
+    created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lang: text({ enum: ["nl", "en", "de", "fr"] }).notNull(),
+
+    // Person
+    salutation: text({ enum: ["mr", "ms"] }).notNull(),
+    first_name: text().notNull(),
+    last_name: text().notNull(),
+    address: text().notNull(),
+    postcode: text().notNull(),
+    city: text().notNull(),
+    country: text().notNull(),
+    birthdate: date().notNull(),
+    phone: text().notNull(),
+    emergency_phone: text().notNull(),
+    email: text().notNull(), // not unique: people sign up others with their own address
+    passengers: jsonb().$type<string[]>().notNull(), // names
+
+    // Motorcycle
+    vehicle_type: text({ enum: ["solo", "sidecar", "forecar", "tricycle"] }).notNull(),
+    brand: text().notNull(),
+    model: text().notNull(),
+    engine_cc: integer().notNull(),
+    power: text().notNull(), // text, for values like 2¾
+    build_year: integer().notNull(),
+    plate: text().notNull(),
+    vehicle_info: text().notNull(),
+    participated_before: boolean().notNull(),
+    pioneer_certificate: text().notNull(),
+    frame_number: text().notNull(),
+    engine_number: text().notNull(),
+    engine_type: text().notNull(),
+    engine_brand: text().notNull(),
+
+    // Finish
+    pay_in_advance: boolean().notNull(),
+    medal: boolean().notNull(),
+    remarks: text().notNull(),
+    amount_cents: integer().notNull(), // the price when signing up
+
+    // Confirmation email
+    confirmation_sent_at: timestamp({ withTimezone: true }),
+    confirmation_attempts: integer().notNull().default(0),
+    confirmation_next_try: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique().on(table.edition, table.number)],
+);
+
+export type Registration = typeof registrations.$inferSelect;

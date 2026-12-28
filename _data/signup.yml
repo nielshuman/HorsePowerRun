@@ -1,0 +1,353 @@
+# Texts of the sign-up form (_includes/formulier.html), per language.
+# Prices and the date come from the API, not from here.
+nl:
+  language: We gebruiken deze taal ook voor de e-mails die u van ons krijgt. Kies hier de taal van uw voorkeur voordat u het formulier invult.
+  loading: Het formulier wordt geladen…
+  closed: De inschrijving is op dit moment gesloten.
+  unavailable: Het formulier is op dit moment niet beschikbaar. Probeer het later nog eens of stuur ons een e-mail.
+  noscript: Zet JavaScript aan om het formulier te gebruiken, of stuur ons een e-mail.
+  required_note: Velden met een * zijn verplicht.
+  choose: Kies…
+  other: Anders…
+  other_label: Anders, namelijk
+  "yes": Ja
+  "no": Nee
+  rules:
+    title: Regels en kosten
+    items:
+      - De HorsePowerRun staat open voor motorfietsen die geproduceerd zijn vóór 1 januari 1921.
+      - Alle voertuigen moeten verkeersveilig zijn, voldoende verzekerd en voorzien van een geldig kenteken.
+      - Voertuigen met een Nederlands ZZ-kenteken worden helaas niet geaccepteerd.
+    per_participant: Per deelnemer
+    per_passenger: Per passagier
+    agree: Ik heb de regels en voorwaarden gelezen en ga hiermee akkoord.
+  person:
+    title: Persoonlijke gegevens
+    salutation: Aanhef
+    mr: Dhr.
+    ms: Mevr.
+    first_name: Voornaam
+    last_name: Achternaam
+    address: Adres
+    postcode: Postcode
+    city: Woonplaats
+    country: Land
+    countries: { NL: Nederland, BE: België, DE: Duitsland, FR: Frankrijk, UK: Verenigd Koninkrijk }
+    birthdate: Geboortedatum
+    phone: Telefoon
+    emergency_phone: Telefoon in geval van nood
+    email: E-mail
+    email_hint: Hier sturen we de bevestiging naartoe. U kunt hetzelfde adres voor meerdere deelnemers gebruiken.
+  passengers:
+    title: Passagiers
+    intro: Bijvoorbeeld iemand die meerijdt in het zijspan of de route volgt in een auto. Meer dan drie passagiers? Stuur ons dan een e-mail.
+    count: Aantal passagiers
+    name: Volledige naam passagier
+  vehicle:
+    title: Motorfiets
+    type: Soort motorfiets
+    types: { solo: Solo, sidecar: Zijspan, forecar: Forecar, tricycle: Driewieler }
+    brand: Merk
+    model: Model
+    engine_cc: Cilinderinhoud (cm³)
+    power: Vermogen (pk)
+    build_year: Bouwjaar
+    build_year_hint: Tot en met 1920
+    plate: Kenteken
+    participated_before: Heeft de motorfiets eerder meegedaan aan de HorsePowerRun?
+    vehicle_info: Extra informatie over de motorfiets
+  technical:
+    title: Aanvullende gegevens
+    intro: Hiermee beoordelen we of de motorfiets startgerechtigd is.
+    pioneer_certificate: Nummer pioneercertificaat
+    frame_number: Framenummer
+    engine_number: Motornummer
+    engine_type: Motortype
+    engine_types: [Snuffelklep (AIV), Zijklepper (SV), Kopklepper (OHV), F-head (IOE), Tweetakt]
+    engine_brand: Merk motorblok
+    own_engine: Eigen blok
+  finish:
+    title: Afronding
+    pay_in_advance: Betaalt u het inschrijfgeld vooraf?
+    pay_hint: Bij vooruitbetaling staan de betaalgegevens in de bevestigingsmail. Anders betaalt u op het evenement.
+    medal: Wilt u een medaille ontvangen als u de volledige route afrondt?
+    remarks: Opmerkingen
+    privacy: Uw naam en de gegevens van uw motorfiets komen in de openbare deelnemerslijst op deze website. Uw overige gegevens gebruiken we alleen voor de organisatie van het evenement.
+    total: Totaal
+    submit: Inschrijven
+  messages:
+    sending: Bezig met verzenden…
+    invalid: Controleer de gemarkeerde velden.
+    too_many: Er zijn te veel inschrijvingen achter elkaar verstuurd. Probeer het over een uur nog eens.
+    closed: De inschrijving is inmiddels gesloten.
+    failed: Het verzenden is niet gelukt. Probeer het nog eens; u wordt niet dubbel ingeschreven.
+  success:
+    title: De inschrijving is gelukt!
+    number: Uw inschrijfnummer is
+    text: "We sturen een bevestiging met de betaalinformatie naar:"
+    spam: Niets ontvangen? Kijk ook in uw spammap.
+    another: Nog iemand inschrijven
+
+en:
+  language: We will also use this language for the emails we send you. Please choose the language you prefer before you fill in the form.
+  loading: Loading the form…
+  closed: Registration is closed at the moment.
+  unavailable: The form is not available at the moment. Please try again later or send us an email.
+  noscript: Please turn on JavaScript to use the form, or send us an email.
+  required_note: Fields marked * are required.
+  choose: Choose…
+  other: Other…
+  other_label: Other, please specify
+  "yes": "Yes"
+  "no": "No"
+  rules:
+    title: Rules and fees
+    items:
+      - The HorsePowerRun is open to motorcycles that were produced before 1 January 1921.
+      - All vehicles must be roadworthy, adequately insured and have a valid registration number.
+      - Vehicles with a Dutch ZZ registration number are unfortunately not accepted.
+    per_participant: Per participant
+    per_passenger: Per passenger
+    agree: I have read and agree to the rules and conditions.
+  person:
+    title: Personal details
+    salutation: Salutation
+    mr: Mr
+    ms: Ms
+    first_name: First name
+    last_name: Last name
+    address: Address
+    postcode: Postcode
+    city: Town or city
+    country: Country
+    countries: { NL: Netherlands, BE: Belgium, DE: Germany, FR: France, UK: United Kingdom }
+    birthdate: Date of birth
+    phone: Phone
+    emergency_phone: Emergency phone number
+    email: Email
+    email_hint: We will send the confirmation here. You can use the same address for several participants.
+  passengers:
+    title: Passengers
+    intro: For example, someone in the sidecar or following the route in a car. More than three passengers? Please email us.
+    count: Number of passengers
+    name: Full name of passenger
+  vehicle:
+    title: Motorcycle
+    type: Type of motorcycle
+    types: { solo: Solo, sidecar: Sidecar, forecar: Forecar, tricycle: Three-wheeler }
+    brand: Make
+    model: Model
+    engine_cc: Engine capacity (cc)
+    power: Power (hp)
+    build_year: Year of manufacture
+    build_year_hint: Up to and including 1920
+    plate: Registration number
+    participated_before: Has the motorcycle taken part in the HorsePowerRun before?
+    vehicle_info: Extra information about the motorcycle
+  technical:
+    title: Additional details
+    intro: We use these to assess whether the motorcycle is eligible to start.
+    pioneer_certificate: Pioneer Certificate number
+    frame_number: Frame number
+    engine_number: Engine number
+    engine_type: Engine type
+    engine_types: [Automatic inlet valve (AIV), Side valve (SV), Overhead valve (OHV), F-head (IOE), Two-stroke]
+    engine_brand: Make of engine
+    own_engine: Same as motorcycle
+  finish:
+    title: Finishing up
+    pay_in_advance: Will you pay the registration fee in advance?
+    pay_hint: If you pay in advance, the payment details are in the confirmation email. Otherwise you pay at the event.
+    medal: Would you like to receive a medal if you complete the full route?
+    remarks: Remarks
+    privacy: Your name and the details of your motorcycle will appear in the public list of participants on this website. We only use your other details to organise the event.
+    total: Total
+    submit: Sign up
+  messages:
+    sending: Sending…
+    invalid: Please check the marked fields.
+    too_many: Too many registrations were sent in a row. Please try again in an hour.
+    closed: Registration has just closed.
+    failed: Sending did not work. Please try again; you will not be registered twice.
+  success:
+    title: Your registration was successful!
+    number: Your registration number is
+    text: "We are sending a confirmation with the payment information to:"
+    spam: Nothing received? Please check your spam folder too.
+    another: Sign up someone else
+
+de:
+  language: In dieser Sprache schreiben wir Ihnen auch unsere E-Mails. Bitte wählen Sie Ihre bevorzugte Sprache, bevor Sie das Formular ausfüllen.
+  loading: Das Formular wird geladen…
+  closed: Die Anmeldung ist zurzeit geschlossen.
+  unavailable: Das Formular ist zurzeit nicht verfügbar. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns eine E-Mail.
+  noscript: Bitte aktivieren Sie JavaScript, um das Formular zu nutzen, oder schreiben Sie uns eine E-Mail.
+  required_note: Felder mit * sind Pflichtfelder.
+  choose: Bitte wählen…
+  other: Andere…
+  other_label: Andere, und zwar
+  "yes": Ja
+  "no": Nein
+  rules:
+    title: Regeln und Kosten
+    items:
+      - Der HorsePowerRun ist offen für Motorräder, die vor dem 1. Januar 1921 hergestellt wurden.
+      - Alle Fahrzeuge müssen verkehrssicher, ausreichend versichert und mit einem gültigen Kennzeichen versehen sein.
+      - Fahrzeuge mit einem niederländischen ZZ-Kennzeichen werden leider nicht zugelassen.
+    per_participant: Pro Teilnehmer
+    per_passenger: Pro Beifahrer
+    agree: Ich habe die Regeln und Bedingungen gelesen und bin damit einverstanden.
+  person:
+    title: Persönliche Daten
+    salutation: Anrede
+    mr: Herr
+    ms: Frau
+    first_name: Vorname
+    last_name: Nachname
+    address: Anschrift
+    postcode: Postleitzahl
+    city: Wohnort
+    country: Land
+    countries: { NL: Niederlande, BE: Belgien, DE: Deutschland, FR: Frankreich, UK: Vereinigtes Königreich }
+    birthdate: Geburtsdatum
+    phone: Telefon
+    emergency_phone: Telefon im Notfall
+    email: E-Mail
+    email_hint: Hierhin senden wir die Bestätigung. Sie können dieselbe Adresse für mehrere Teilnehmer verwenden.
+  passengers:
+    title: Beifahrer
+    intro: Zum Beispiel jemand, der im Beiwagen mitfährt oder der Strecke im Auto folgt. Mehr als drei Beifahrer? Dann schreiben Sie uns bitte eine E-Mail.
+    count: Anzahl der Beifahrer
+    name: Vollständiger Name Beifahrer
+  vehicle:
+    title: Motorrad
+    type: Art des Motorrads
+    types: { solo: Solo, sidecar: Beiwagen, forecar: Forecar, tricycle: Dreirad }
+    brand: Marke
+    model: Modell
+    engine_cc: Hubraum (cm³)
+    power: Leistung (PS)
+    build_year: Baujahr
+    build_year_hint: Bis einschließlich 1920
+    plate: Kennzeichen
+    participated_before: Hat das Motorrad schon einmal am HorsePowerRun teilgenommen?
+    vehicle_info: Zusätzliche Informationen zum Motorrad
+  technical:
+    title: Weitere Angaben
+    intro: Damit beurteilen wir, ob das Motorrad startberechtigt ist.
+    pioneer_certificate: Nummer des Pioneer-Zertifikats
+    frame_number: Rahmennummer
+    engine_number: Motornummer
+    engine_type: Motortyp
+    engine_types: [Schnüffelventil (AIV), Seitenventil (SV), Obengesteuert (OHV), F-head (IOE), Zweitakt]
+    engine_brand: Marke des Motors
+    own_engine: Wie Motorrad
+  finish:
+    title: Abschluss
+    pay_in_advance: Bezahlen Sie die Anmeldegebühr im Voraus?
+    pay_hint: Bei Vorauszahlung stehen die Zahlungsdaten in der Bestätigungsmail. Andernfalls bezahlen Sie bei der Veranstaltung.
+    medal: Möchten Sie eine Medaille erhalten, wenn Sie die gesamte Strecke absolvieren?
+    remarks: Bemerkungen
+    privacy: Ihr Name und die Angaben zu Ihrem Motorrad erscheinen in der öffentlichen Teilnehmerliste auf dieser Website. Ihre übrigen Daten verwenden wir nur für die Organisation der Veranstaltung.
+    total: Gesamt
+    submit: Anmelden
+  messages:
+    sending: Wird gesendet…
+    invalid: Bitte prüfen Sie die markierten Felder.
+    too_many: Es wurden zu viele Anmeldungen hintereinander gesendet. Bitte versuchen Sie es in einer Stunde noch einmal.
+    closed: Die Anmeldung wurde inzwischen geschlossen.
+    failed: Das Senden hat nicht funktioniert. Bitte versuchen Sie es noch einmal; Sie werden nicht doppelt angemeldet.
+  success:
+    title: Ihre Anmeldung war erfolgreich!
+    number: Ihre Anmeldenummer ist
+    text: "Wir senden eine Bestätigung mit den Zahlungsinformationen an:"
+    spam: Nichts erhalten? Bitte sehen Sie auch in Ihrem Spam-Ordner nach.
+    another: Weitere Person anmelden
+
+fr:
+  language: Nous utiliserons aussi cette langue pour les e-mails que nous vous enverrons. Choisissez la langue que vous préférez avant de remplir le formulaire.
+  loading: Chargement du formulaire…
+  closed: Les inscriptions sont actuellement fermées.
+  unavailable: Le formulaire n’est pas disponible pour le moment. Réessayez plus tard ou envoyez-nous un e-mail.
+  noscript: Activez JavaScript pour utiliser le formulaire, ou envoyez-nous un e-mail.
+  required_note: Les champs marqués d’un * sont obligatoires.
+  choose: Choisir…
+  other: Autre…
+  other_label: Autre, à préciser
+  "yes": Oui
+  "no": Non
+  rules:
+    title: Règlement et tarifs
+    items:
+      - La HorsePowerRun est ouverte aux motos construites avant le 1er janvier 1921.
+      - Tous les véhicules doivent être en état de rouler en sécurité, suffisamment assurés et munis d’une immatriculation valable.
+      - Les véhicules portant une plaque néerlandaise ZZ ne sont malheureusement pas acceptés.
+    per_participant: Par participant
+    per_passenger: Par passager
+    agree: J’ai lu le règlement et les conditions et je les accepte.
+  person:
+    title: Informations personnelles
+    salutation: Civilité
+    mr: M.
+    ms: Mme
+    first_name: Prénom
+    last_name: Nom
+    address: Adresse
+    postcode: Code postal
+    city: Ville
+    country: Pays
+    countries: { NL: Pays-Bas, BE: Belgique, DE: Allemagne, FR: France, UK: Royaume-Uni }
+    birthdate: Date de naissance
+    phone: Téléphone
+    emergency_phone: Téléphone en cas d’urgence
+    email: E-mail
+    email_hint: Nous y enverrons la confirmation. Vous pouvez utiliser la même adresse pour plusieurs participants.
+  passengers:
+    title: Passagers
+    intro: Par exemple, une personne installée dans le side-car ou qui suit le parcours en voiture. Plus de trois passagers ? Envoyez-nous un e-mail.
+    count: Nombre de passagers
+    name: Nom complet du passager
+  vehicle:
+    title: Moto
+    type: Type de moto
+    types: { solo: Solo, sidecar: Side-car, forecar: Forecar, tricycle: Tricycle }
+    brand: Marque
+    model: Modèle
+    engine_cc: Cylindrée (cm³)
+    power: Puissance (ch)
+    build_year: Année de construction
+    build_year_hint: Jusqu’en 1920 inclus
+    plate: Immatriculation
+    participated_before: La moto a-t-elle déjà participé à la HorsePowerRun ?
+    vehicle_info: Informations supplémentaires sur la moto
+  technical:
+    title: Informations complémentaires
+    intro: Elles nous permettent de vérifier que la moto est admise au départ.
+    pioneer_certificate: Numéro du certificat Pioneer
+    frame_number: Numéro de cadre
+    engine_number: Numéro de moteur
+    engine_type: Type de moteur
+    engine_types: [Soupape automatique (AIV), Soupapes latérales (SV), Soupapes en tête (OHV), F-head (IOE), Deux-temps]
+    engine_brand: Marque du moteur
+    own_engine: Même marque que la moto
+  finish:
+    title: Pour terminer
+    pay_in_advance: Réglez-vous les frais d’inscription à l’avance ?
+    pay_hint: En cas de paiement à l’avance, les informations de paiement figurent dans l’e-mail de confirmation. Sinon, vous réglez sur place.
+    medal: Souhaitez-vous recevoir une médaille si vous terminez tout le parcours ?
+    remarks: Remarques
+    privacy: Votre nom et les informations sur votre moto figureront dans la liste publique des participants sur ce site. Nous n’utilisons vos autres données que pour organiser l’événement.
+    total: Total
+    submit: S’inscrire
+  messages:
+    sending: Envoi en cours…
+    invalid: Vérifiez les champs signalés.
+    too_many: Trop d’inscriptions ont été envoyées à la suite. Réessayez dans une heure.
+    closed: Les inscriptions viennent d’être fermées.
+    failed: L’envoi a échoué. Réessayez ; vous ne serez pas inscrit deux fois.
+  success:
+    title: Votre inscription a bien été enregistrée !
+    number: Votre numéro d’inscription est
+    text: "Nous envoyons une confirmation avec les informations de paiement à :"
+    spam: Rien reçu ? Vérifiez aussi vos courriers indésirables.
+    another: Inscrire une autre personne

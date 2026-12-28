@@ -1,2 +1,162 @@
-<style>iframe{width:100%; height: 100vh}</style>
-<iframe src="https://docs.google.com/forms/d/e/1FAIpQLScuS3sfopN1LlIbysSYQ9B7D4vfGkQxE8dMsggHkEOirI-t0Q/viewform?embedded=true" frameborder="0" marginheight="0" marginwidth="0" id="signup">Laden…</iframe>
+{% comment %}
+The sign-up form. Texts: _data/signup.yml. Behaviour: assets/js/signup.js. It sends to the API in api/.
+Field names are the same as in api/src/registrations.ts.
+{% endcomment %}
+{% assign lang = page.url | slice: 1, 2 %}
+{% assign t = site.data.signup[lang] %}
+<link rel="stylesheet" href="/assets/css/signup.css">
+
+<div id="signup-language">
+  <p>{{ t.language }}</p>
+  {% include language_switcher.html class="on-light" %}
+</div>
+
+<p id="signup-status" role="status">{{ t.loading }}</p>
+<noscript><p>{{ t.noscript }}</p></noscript>
+
+<form id="signup" lang="{{ lang }}" hidden>
+  <fieldset>
+    <legend>{{ t.rules.title }}</legend>
+    <ul>{% for rule in t.rules.items %}<li>{{ rule }}</li>{% endfor %}</ul>
+    <p>
+      {{ t.rules.per_participant }}: <strong data-cost="participant"></strong><br>
+      {{ t.rules.per_passenger }}: <strong data-cost="passenger"></strong>
+    </p>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="signup-agree" name="agree" required>
+      <label class="form-check-label" for="signup-agree">{{ t.rules.agree }} *</label>
+    </div>
+    <p class="text-muted small mt-3 mb-0">{{ t.required_note }}</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ t.person.title }}</legend>
+    <div class="form-row">
+      <div class="form-group col-md-2">
+        <label for="signup-salutation">{{ t.person.salutation }} *</label>
+        <select class="custom-select" id="signup-salutation" name="salutation" required>
+          <option value="">{{ t.choose }}</option>
+          <option value="mr">{{ t.person.mr }}</option>
+          <option value="ms">{{ t.person.ms }}</option>
+        </select>
+      </div>
+      {% include signup_field.html name="first_name" label=t.person.first_name col="col-md-5" attributes='autocomplete="given-name" maxlength="100"' %}
+      {% include signup_field.html name="last_name" label=t.person.last_name col="col-md-5" attributes='autocomplete="family-name" maxlength="100"' %}
+      {% include signup_field.html name="address" label=t.person.address col="col-12" attributes='autocomplete="street-address" maxlength="200"' %}
+      {% include signup_field.html name="postcode" label=t.person.postcode col="col-md-3" attributes='autocomplete="postal-code" maxlength="20"' %}
+      {% include signup_field.html name="city" label=t.person.city col="col-md-5" attributes='autocomplete="address-level2" maxlength="100"' %}
+      <div class="form-group col-md-4">
+        <label for="signup-country">{{ t.person.country }} *</label>
+        <select class="custom-select" id="signup-country" name="country" required>
+          <option value="">{{ t.choose }}</option>
+          {% for country in t.person.countries %}<option value="{{ country[0] }}">{{ country[1] }}</option>{% endfor %}
+          <option value="other">{{ t.other }}</option>
+        </select>
+        <input class="form-control mt-2" data-other="country" aria-label="{{ t.other_label }}" placeholder="{{ t.other_label }}" maxlength="60" required hidden disabled>
+      </div>
+      {% include signup_field.html name="birthdate" label=t.person.birthdate type="date" attributes='autocomplete="bday" min="1900-01-01"' %}
+      {% include signup_field.html name="email" label=t.person.email type="email" hint=t.person.email_hint attributes='autocomplete="email" maxlength="200"' %}
+      {% include signup_field.html name="phone" label=t.person.phone type="tel" attributes='autocomplete="tel" minlength="6" maxlength="25" pattern="\+?[\d \(\)\/.\-]+"' %}
+      {% include signup_field.html name="emergency_phone" label=t.person.emergency_phone type="tel" attributes='autocomplete="off" minlength="6" maxlength="25" pattern="\+?[\d \(\)\/.\-]+"' %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ t.passengers.title }}</legend>
+    <p>{{ t.passengers.intro }}</p>
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="signup-passenger-count">{{ t.passengers.count }} *</label>
+        <select class="custom-select" id="signup-passenger-count">
+          <option>0</option><option>1</option><option>2</option><option>3</option>
+        </select>
+      </div>
+    </div>
+    {% for n in (1..3) %}
+    <div class="form-group" data-passenger="{{ n }}" hidden>
+      <label for="signup-passenger-{{ n }}">{{ t.passengers.name }} {{ n }} *</label>
+      <input class="form-control" id="signup-passenger-{{ n }}" name="passengers" maxlength="100" autocomplete="off" required disabled>
+    </div>
+    {% endfor %}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ t.vehicle.title }}</legend>
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="signup-vehicle_type">{{ t.vehicle.type }} *</label>
+        <select class="custom-select" id="signup-vehicle_type" name="vehicle_type" required>
+          <option value="">{{ t.choose }}</option>
+          {% for type in t.vehicle.types %}<option value="{{ type[0] }}">{{ type[1] }}</option>{% endfor %}
+        </select>
+      </div>
+      {% include signup_field.html name="brand" label=t.vehicle.brand col="col-md-4" attributes='maxlength="100"' %}
+      {% include signup_field.html name="model" label=t.vehicle.model col="col-md-4" attributes='maxlength="100"' %}
+      {% include signup_field.html name="build_year" label=t.vehicle.build_year hint=t.vehicle.build_year_hint type="number" col="col-md-3" attributes='min="1880" max="1920"' %}
+      {% include signup_field.html name="engine_cc" label=t.vehicle.engine_cc type="number" col="col-md-3" attributes='min="1" max="30000"' %}
+      {% include signup_field.html name="power" label=t.vehicle.power col="col-md-3" attributes='maxlength="20"' %}
+      {% include signup_field.html name="plate" label=t.vehicle.plate col="col-md-3" attributes='maxlength="20"' %}
+    </div>
+    {% include signup_yes_no.html name="participated_before" label=t.vehicle.participated_before %}
+    <div class="form-row">
+      {% include signup_field.html name="vehicle_info" label=t.vehicle.vehicle_info col="col-12" lines=3 optional=true %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ t.technical.title }}</legend>
+    <p>{{ t.technical.intro }}</p>
+    <div class="form-row">
+      {% include signup_field.html name="frame_number" label=t.technical.frame_number col="col-md-4" attributes='maxlength="100"' %}
+      {% include signup_field.html name="engine_number" label=t.technical.engine_number col="col-md-4" attributes='maxlength="100"' %}
+      {% include signup_field.html name="pioneer_certificate" label=t.technical.pioneer_certificate col="col-md-4" attributes='maxlength="100"' optional=true %}
+      <div class="form-group col-md-6">
+        <label for="signup-engine_type">{{ t.technical.engine_type }}</label>
+        <select class="custom-select" id="signup-engine_type" name="engine_type">
+          <option value="">{{ t.choose }}</option>
+          {% comment %} The same value in every language, so the list can be sorted {% endcomment %}
+          {% assign engine_codes = "AIV,SV,OHV,IOE,2T" | split: "," %}
+          {% for type in t.technical.engine_types %}<option value="{{ engine_codes[forloop.index0] }}">{{ type }}</option>{% endfor %}
+          <option value="other">{{ t.other }}</option>
+        </select>
+        <input class="form-control mt-2" data-other="engine_type" aria-label="{{ t.other_label }}" placeholder="{{ t.other_label }}" maxlength="100" required hidden disabled>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="signup-engine_brand">{{ t.technical.engine_brand }}</label>
+        <select class="custom-select" id="signup-engine_brand" name="engine_brand">
+          <option value="">{{ t.choose }}</option>
+          <option value="Eigen blok">{{ t.technical.own_engine }}</option>
+          {% assign brands = "AKD,De Dion-Bouton,Fafnir,JAP,Minerva,Moser,Peugeot,Precision,Villiers,Zedel" | split: "," %}
+          {% for brand in brands %}<option>{{ brand }}</option>{% endfor %}
+          <option value="other">{{ t.other }}</option>
+        </select>
+        <input class="form-control mt-2" data-other="engine_brand" aria-label="{{ t.other_label }}" placeholder="{{ t.other_label }}" maxlength="100" required hidden disabled>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{ t.finish.title }}</legend>
+    {% include signup_yes_no.html name="pay_in_advance" label=t.finish.pay_in_advance hint=t.finish.pay_hint %}
+    {% include signup_yes_no.html name="medal" label=t.finish.medal %}
+    <div class="form-row">
+      {% include signup_field.html name="remarks" label=t.finish.remarks col="col-12" lines=3 optional=true %}
+    </div>
+    <p class="small">{{ t.finish.privacy }}</p>
+    <p class="h5">{{ t.finish.total }}: <span id="signup-total"></span></p>
+    <div id="signup-error" class="alert alert-danger" role="alert" hidden></div>
+    <button class="btn btn-dark btn-lg" type="submit">{{ t.finish.submit }}</button>
+  </fieldset>
+</form>
+
+<div id="signup-success" tabindex="-1" hidden>
+  <h2>{{ t.success.title }}</h2>
+  <p>{{ t.success.number }} <strong data-success="number"></strong>.</p>
+  <p>{{ t.success.text }} <strong data-success="email"></strong></p>
+  <p>{{ t.success.spam }}</p>
+  <a class="btn btn-dark" href="{{ page.url }}">{{ t.success.another }}</a>
+</div>
+
+<script type="application/json" id="signup-messages">{{ t.messages | jsonify }}</script>
+<script type="application/json" id="signup-unavailable">{"closed": {{ t.closed | jsonify }}, "unavailable": {{ t.unavailable | jsonify }}}</script>
+<script src="/assets/js/signup.js"></script>

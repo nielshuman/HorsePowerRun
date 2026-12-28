@@ -1,0 +1,126 @@
+// The sign-up form (_includes/formulier.html). The API checks everything again and sets the price.
+(() => {
+  const form = document.getElementById("signup");
+  const status = document.getElementById("signup-status");
+  const errorBox = document.getElementById("signup-error");
+  const button = form.querySelector("[type=submit]");
+  const passengerCount = document.getElementById("signup-passenger-count");
+  const messages = JSON.parse(document.getElementById("signup-messages").textContent);
+  const unavailable = JSON.parse(document.getElementById("signup-unavailable").textContent);
+
+  // Stays the same when sending again, so nobody is registered twice
+  const submissionId = crypto.randomUUID();
+  let costs;
+
+  const euro = (cents) =>
+    (cents / 100).toLocaleString(form.lang === "en" ? "en-GB" : form.lang, { style: "currency", currency: "EUR" });
+
+  function show(element, visible) {
+    element.hidden = !visible;
+    // Hidden fields must not be required or sent
+    const inputs = element.matches("input") ? [element] : element.querySelectorAll("input");
+    inputs.forEach((input) => (input.disabled = !visible));
+  }
+
+  function update() {
+    const passengers = Number(passengerCount.value);
+    form.querySelectorAll("[data-passenger]").forEach((row) => show(row, row.dataset.passenger <= passengers));
+    form.querySelectorAll("[data-other]").forEach((input) => show(input, form.elements[input.dataset.other].value === "other"));
+    document.getElementById("signup-total").textContent = euro(costs.participant + passengers * costs.passenger);
+  }
+
+  function collect() {
+    const data = new FormData(form);
+    const values = Object.fromEntries(data);
+    form.querySelectorAll("[data-other]:not([disabled])").forEach((input) => (values[input.dataset.other] = input.value));
+    return {
+      ...values,
+      submission_id: submissionId,
+      lang: form.lang,
+      agree: form.elements.agree.checked,
+      passengers: data.getAll("passengers"),
+      build_year: Number(values.build_year),
+      engine_cc: Number(values.engine_cc),
+      participated_before: values.participated_before === "yes",
+      pay_in_advance: values.pay_in_advance === "yes",
+      medal: values.medal === "yes",
+    };
+  }
+
+  function showError(message, fields = []) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+    const wrong = fields.flatMap((name) => {
+      const [field, index] = name.split("."); // "passengers.0" is the first passenger
+      if (index !== undefined) return [form.querySelector(`[data-passenger="${Number(index) + 1}"] input`)];
+      return [...form.querySelectorAll(`[name="${field}"], [data-other="${field}"]:not([disabled])`)];
+    });
+    wrong.forEach((input) => input.classList.add("is-invalid"));
+    (wrong[0] || errorBox).scrollIntoView({ block: "center" });
+    if (wrong[0]) wrong[0].focus({ preventScroll: true });
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    const label = button.textContent;
+    const values = collect();
+    errorBox.hidden = true;
+    form.querySelectorAll(".is-invalid").forEach((input) => input.classList.remove("is-invalid"));
+    button.disabled = true;
+    button.textContent = messages.sending;
+
+    try {
+      const response = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        showError(messages[result.error] || messages.failed, result.fields);
+        return;
+      }
+      const success = document.getElementById("signup-success");
+      success.querySelector("[data-success=number]").textContent = result.number;
+      success.querySelector("[data-success=email]").textContent = values.email;
+      form.hidden = true;
+      document.getElementById("signup-language").hidden = true;
+      success.hidden = false;
+      success.scrollIntoView({ block: "center" });
+      success.focus({ preventScroll: true });
+    } catch (error) {
+      console.error(error);
+      showError(messages.failed);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }
+
+  async function start() {
+    try {
+      const response = await fetch("/api/edition");
+      if (!response.ok) throw new Error(`The API answered ${response.status}`);
+      const edition = await response.json();
+      if (!edition.open) {
+        status.textContent = unavailable.closed;
+        return;
+      }
+      costs = { participant: edition.cost_per_participant, passenger: edition.cost_per_passenger };
+    } catch (error) {
+      console.error(error);
+      status.textContent = unavailable.unavailable;
+      return;
+    }
+    form.querySelector("[data-cost=participant]").textContent = euro(costs.participant);
+    form.querySelector("[data-cost=passenger]").textContent = euro(costs.passenger);
+    form.elements.birthdate.max = new Date().toISOString().slice(0, 10);
+    form.addEventListener("change", update);
+    form.addEventListener("submit", submit);
+    update();
+    status.hidden = true;
+    form.hidden = false;
+  }
+
+  start();
+})();

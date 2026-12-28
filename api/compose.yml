@@ -1,0 +1,50 @@
+# The API and its database, deployed by Dokploy (see README.md)
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env # written by Dokploy from its Environment tab
+    environment:
+      DATABASE_URL: postgres://signup:${POSTGRES_PASSWORD:?}@signup-db:5432/signup
+    depends_on:
+      signup-db:
+        condition: service_healthy
+    expose:
+      - 3000
+
+  signup-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: signup
+      POSTGRES_DB: signup
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - /srv/db/hpr_api:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U signup -d signup
+      interval: 5s
+      retries: 10
+
+  # Backrest picks up the dumps
+  signup-db-backup:
+    image: prodrigestivill/postgres-backup-local:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: signup-db
+      POSTGRES_DB: signup
+      POSTGRES_USER: signup
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      SCHEDULE: "@hourly"
+      BACKUP_ON_START: "TRUE"
+      BACKUP_KEEP_DAYS: 7
+      BACKUP_KEEP_WEEKS: 4
+      BACKUP_KEEP_MONTHS: 3
+      TZ: Europe/Amsterdam
+    depends_on:
+      signup-db:
+        condition: service_healthy
+    volumes:
+      - /srv/dumps/hpr_api:/backups
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"

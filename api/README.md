@@ -1,0 +1,64 @@
+# Sign-up API
+
+Receives the sign-up form of the website, saves it in Postgres and sends the confirmation email.
+Hono on Node 24, which runs the TypeScript directly: there is no build step.
+
+- `_includes/formulier.html`, `assets/js/signup.js`: the form. Its texts are in `_data/signup.yml`.
+- `src/schema.ts`: all tables of the database, with Drizzle. Start here to see what is stored.
+- `src/registrations.ts`: what the form may send, and saving it.
+- `src/email.ts`: the confirmation email in four languages.
+- `src/mailer.ts`: sends it, and tries again later if that fails.
+- `migrations/`: made from `schema.ts`, and run by themselves at startup. Do not edit them by hand.
+
+The website reaches the API through Netlify (`/api/*` in `_redirects`), so to visitors it is one site.
+
+## Put it online with Dokploy
+
+`compose.yml` holds the API and its Postgres database.
+
+1. Create a Compose service from this repository: type Docker Compose, branch `master`, compose path
+   `./api/compose.yml`. Set the watch path to `api/**`, so that a change to the website does not
+   redeploy the API. A push to `api/` then updates it by itself; the database keeps running and its
+   data is in `/srv/db/hpr_api` on the server.
+2. Fill in the variables from `.env.example` under Environment. With a missing or wrong one the
+   API does not start, and the log says which.
+3. Add the domain `api.horsepowerrun.nl` to the service `api` with container port 3000 and HTTPS,
+   and point its DNS record to the VPS. For another domain, change `_redirects` as well.
+4. Check that the first dump is in `/srv/dumps/hpr_api`. `signup-db-backup` makes one at every start and
+   every hour, and Backrest takes them off the server.
+5. Check https://api.horsepowerrun.nl/api/health and, once the website is deployed,
+   https://horsepowerrun.nl/api/health.
+
+### Restore a dump
+
+Stop the API and restore into an empty database, before the API has made its tables in it:
+
+    zcat /srv/dumps/hpr_api/last/signup-latest.sql.gz | docker exec -i <signup-db container> psql -U signup -d signup -v ON_ERROR_STOP=1
+
+## Open sign-up
+
+1. Check `EVENT_DATE`, `PAY_BEFORE` and the prices, set `SIGNUP_OPEN=true` and redeploy the API.
+2. Put `{% include formulier.html %}` in `nl/inschrijven.md` and publish the page. The translations follow.
+
+`SIGNUP_OPEN=false` closes it: the page then says so instead of showing the form.
+The old Google Form is still there as `{% include formulier_google.html %}`.
+
+## Work on it
+
+    npm install
+    npm run check     # types
+    npm test          # needs no database
+
+### Change the database
+
+Change `src/schema.ts`, then run `npm run migration -- --name what_changed` and commit the new files in
+`migrations/` with it. Read the SQL first: a new required column needs a default if there are sign-ups already.
+
+`npm run studio` shows the tables in the browser. Set `DATABASE_URL` to a database your computer can reach;
+the live one is not open to the internet.
+
+### Try the form
+
+Build the website with a page that includes the form, then run `node test/preview.ts`
+(or `node test/preview.ts path/to/_site`). It keeps data in memory and prints emails instead of
+sending them.

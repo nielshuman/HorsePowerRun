@@ -1,0 +1,53 @@
+/* Bootstrap's display classes would otherwise win from the hidden attribute */
+#signup [hidden], #signup[hidden], #signup-success[hidden] {
+  display: none !important;
+}
+#signup fieldset {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+}
+#signup legend {
+  width: auto;
+  margin: 0 0 0 -.5rem;
+  padding: 0 .5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+#signup-success:focus {
+  outline: none;
+}
+
+/* the language switcher of the header, on a white page */
+#signup-language {
+  margin-bottom: 1.5rem;
+}
+#signup-language p {
+  margin-bottom: .5rem;
+}
+.language-switcher.on-light {
+  width: fit-content;
+  margin: 0;
+  background: #e9ecef;
+}
+.language-switcher.on-light a:not(.selected), .language-switcher.on-light a:not(.selected):hover {
+  color: #495057;
+}
+.language-switcher.on-light a:not(.selected):hover {
+  background: #dee2e6;
+}
+.language-switcher.on-light a.selected {
+  color: #212529;
+  background: #fff;
+}
+.language-switcher.on-light a:focus-visible {
+  outline-color: #212529;
+}
+.language-switcher.on-light img {
+  opacity: 1;
+}
+/* the header leaves out names when the menu needs the room; here there is room */
+.language-switcher.on-light a:not(.selected) span {
+  display: inline;
+}

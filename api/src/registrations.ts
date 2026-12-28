@@ -1,0 +1,91 @@
+import { eq, max, sql } from "drizzle-orm";
+import { z } from "zod";
+import type { Config } from "./config.ts";
+import type { Db } from "./db.ts";
+import { registrations, type Registration } from "./schema.ts";
+
+const MAX_PASSENGERS = 3;
+
+const required = (max = 100) => z.string().trim().min(1).max(max);
+const optional = (max = 100) => z.string().trim().max(max).default("");
+const phone = z.string().trim().regex(/^\+?[\d ()\/.-]{6,25}$/);
+
+/** What the form sends. The names are the same as the columns in schema.ts. */
+export const registrationInput = z.object({
+  submission_id: z.uuid(),
+  lang: z.enum(registrations.lang.enumValues),
+  agree: z.literal(true),
+
+  salutation: z.enum(registrations.salutation.enumValues),
+  first_name: required(),
+  last_name: required(),
+  address: required(200),
+  postcode: required(20),
+  city: required(),
+  country: required(60),
+  birthdate: z.iso
+    .date()
+    .refine((date) => date >= "1900-01-01" && date < new Date().toISOString().slice(0, 10)),
+  phone,
+  emergency_phone: phone,
+  email: z.email().max(200),
+  passengers: z.array(required()).max(MAX_PASSENGERS),
+
+  vehicle_type: z.enum(registrations.vehicle_type.enumValues),
+  brand: required(),
+  model: required(),
+  engine_cc: z.int().min(1).max(30000),
+  power: required(20),
+  build_year: z.int().min(1880).max(1920),
+  plate: required(20),
+  vehicle_info: optional(2000),
+  participated_before: z.boolean(),
+  pioneer_certificate: optional(),
+  frame_number: required(),
+  engine_number: required(),
+  engine_type: optional(),
+  engine_brand: optional(),
+
+  pay_in_advance: z.boolean(),
+  medal: z.boolean(),
+  remarks: optional(2000),
+});
+
+export type RegistrationInput = z.infer<typeof registrationInput>;
+
+export function registrationNumber(r: Pick<Registration, "edition" | "number">) {
+  return `HPR${r.edition % 100}-${String(r.number).padStart(3, "0")}`;
+}
+
+/** Save a sign-up. Sending the same form again returns the registration that is already there. */
+export async function register(db: Db, config: Config, input: RegistrationInput): Promise<Registration> {
+  const { agree, ...values } = input;
+  const edition = Number(config.EVENT_DATE.slice(0, 4));
+
+  return db.transaction(async (tx) => {
+    // One at a time, so that numbers are unique and have no gaps
+    await tx.execute(sql`select pg_advisory_xact_lock(1)`);
+
+    const [existing] = await tx
+      .select()
+      .from(registrations)
+      .where(eq(registrations.submission_id, input.submission_id));
+    if (existing) return existing;
+
+    const [last] = await tx
+      .select({ number: max(registrations.number) })
+      .from(registrations)
+      .where(eq(registrations.edition, edition));
+
+    const [registration] = await tx
+      .insert(registrations)
+      .values({
+        ...values,
+        edition,
+        number: (last.number ?? 0) + 1,
+        amount_cents: config.COST_PER_PARTICIPANT + input.passengers.length * config.COST_PER_PASSENGER,
+      })
+      .returning();
+    return registration;
+  });
+}

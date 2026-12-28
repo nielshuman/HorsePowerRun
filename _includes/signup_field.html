@@ -1,0 +1,13 @@
+{% comment %}
+One text field of the sign-up form.
+name, label; optional: type, hint, attributes, col (Bootstrap width), optional (true = not required), lines (makes it a textarea)
+{% endcomment %}
+<div class="form-group {{ include.col | default: "col-md-6" }}">
+  <label for="signup-{{ include.name }}">{{ include.label }}{% unless include.optional %} *{% endunless %}</label>
+  {% if include.lines %}
+  <textarea class="form-control" id="signup-{{ include.name }}" name="{{ include.name }}" rows="{{ include.lines }}" maxlength="2000"></textarea>
+  {% else %}
+  <input class="form-control" id="signup-{{ include.name }}" name="{{ include.name }}" type="{{ include.type | default: "text" }}" {{ include.attributes }}{% unless include.optional %} required{% endunless %}{% if include.hint %} aria-describedby="signup-{{ include.name }}-hint"{% endif %}>
+  {% endif %}
+  {% if include.hint %}<small class="form-text text-muted" id="signup-{{ include.name }}-hint">{{ include.hint }}</small>{% endif %}
+</div>
