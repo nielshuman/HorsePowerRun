@@ -14,10 +14,10 @@
 
         <ul class="fa-ul">
           <li class="mb-3">
-            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2">(+31) 050 3140662 <br> ({% for language in site.data.languages %}{% assign home = "/" | append: language.code | append: "/" %}{% if page.url contains home %}{{ language.secretary }}{% endif %}{% endfor %})</span>
+            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2"><a href="tel:+31503140662" style="color: white;">(+31) 050 3140662</a> <br> ({% for language in site.data.languages %}{% assign home = "/" | append: language.code | append: "/" %}{% if page.url contains home %}{{ language.secretary }}{% endif %}{% endfor %})</span>
           </li>
           <li class="mb-3">
-            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2">(+31) 06 25034686</span>
+            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2"><a href="tel:+31625034686" style="color: white;">(+31) 06 25034686</a></span>
           </li>
         </ul>
   </div>
@@ -28,6 +28,6 @@
     {% if page.url contains "/de/" %} Diese Veranstaltung wird unterstützt von den <a href="https://horsepowerrun.nl/de/links"> Freunden des HorsePowerRun. </a> {% endif %}
     {% if page.url contains "/fr/" %} Cet événement est rendu possible grâce aux <a href="https://horsepowerrun.nl/fr/links"> Amis de la HorsePowerRun. </a> {% endif %}
     <br>
-    Copyright © 2020 Stichting HorsePowerRun.
+    Copyright © {{ site.time | date: "%Y" }} Stichting HorsePowerRun.
   </div>
 </footer>
