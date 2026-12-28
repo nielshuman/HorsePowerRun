@@ -15,6 +15,11 @@ interface Strings {
   model: string;
   year: string;
   none: string;
+  payOnline: (amount: string) => string;
+  payButton: string;
+  buttonFails: string;
+  alreadyPaid: string;
+  transferInstead: (iban: string, name: string, reference: string) => string;
   transfer: (amount: string, iban: string, name: string, reference: string) => string;
   payBefore: (date: string) => string;
   payAtEvent: (amount: string) => string;
@@ -33,6 +38,12 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Model",
     year: "Bouwjaar",
     none: "geen",
+    payOnline: (amount) => `U kunt het inschrijfgeld van ${amount} online betalen met deze knop:`,
+    payButton: "Online betalen",
+    buttonFails: "Werkt de knop niet? Ga naar:",
+    alreadyPaid: "Hebt u al betaald? Dan hoeft u niets meer te doen.",
+    transferInstead: (iban, name, reference) =>
+      `Liever zelf overmaken? Dat kan naar IBAN ${iban} ten name van ${name}, onder vermelding van ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `U kunt het inschrijfgeld van ${amount} overmaken naar IBAN ${iban} ten name van ${name}, onder vermelding van ${reference}.`,
     payBefore: (date) => `Wij verzoeken u om dit vóór ${date} te doen.`,
@@ -50,6 +61,12 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Model",
     year: "Year of manufacture",
     none: "none",
+    payOnline: (amount) => `You can pay the registration fee of ${amount} online with this button:`,
+    payButton: "Pay online",
+    buttonFails: "Button not working? Go to:",
+    alreadyPaid: "Have you already paid? Then there is nothing more to do.",
+    transferInstead: (iban, name, reference) =>
+      `Prefer a bank transfer? Please use IBAN ${iban} in the name of ${name}, quoting ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `You can transfer the registration fee of ${amount} to IBAN ${iban} in the name of ${name}, quoting ${reference}.`,
     payBefore: (date) => `We kindly ask you to do this before ${date}.`,
@@ -67,6 +84,12 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Modell",
     year: "Baujahr",
     none: "keine",
+    payOnline: (amount) => `Sie können die Anmeldegebühr von ${amount} mit diesem Button online bezahlen:`,
+    payButton: "Online bezahlen",
+    buttonFails: "Funktioniert der Button nicht? Gehen Sie zu:",
+    alreadyPaid: "Haben Sie schon bezahlt? Dann brauchen Sie nichts mehr zu tun.",
+    transferInstead: (iban, name, reference) =>
+      `Möchten Sie lieber überweisen? Das geht auf das Konto IBAN ${iban} von ${name} mit dem Verwendungszweck ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `Sie können die Anmeldegebühr von ${amount} auf das Konto IBAN ${iban} von ${name} überweisen. Bitte geben Sie ${reference} als Verwendungszweck an.`,
     payBefore: (date) => `Wir bitten Sie, dies vor dem ${date} zu tun.`,
@@ -84,6 +107,12 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Modèle",
     year: "Année de construction",
     none: "aucun",
+    payOnline: (amount) => `Vous pouvez régler les frais d’inscription de ${amount} en ligne avec ce bouton :`,
+    payButton: "Payer en ligne",
+    buttonFails: "Le bouton ne fonctionne pas ? Rendez-vous sur :",
+    alreadyPaid: "Vous avez déjà payé ? Vous n’avez plus rien à faire.",
+    transferInstead: (iban, name, reference) =>
+      `Vous préférez un virement ? Utilisez le compte IBAN ${iban} au nom de ${name}, en indiquant la référence ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `Vous pouvez virer les frais d’inscription de ${amount} sur le compte IBAN ${iban} au nom de ${name}, en indiquant la référence ${reference}.`,
     payBefore: (date) => `Nous vous prions de le faire avant le ${date}.`,
@@ -110,12 +139,17 @@ export function confirmationEmail(r: Registration, config: Config) {
     [s.model, r.model],
     [s.year, String(r.build_year)],
   ];
-  const payment = r.pay_in_advance
-    ? [
-        s.transfer(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference),
-        s.payBefore(date(config.PAY_BEFORE, { day: "numeric", month: "long" })),
-      ]
-    : [s.payAtEvent(amount)];
+  const before = s.payBefore(date(config.PAY_BEFORE, { day: "numeric", month: "long" }));
+  // This link keeps working: it leads to a new payment when an earlier one has expired
+  const link = config.MOLLIE_API_KEY && r.pay_in_advance ? `${config.SITE_URL}/api/pay/${r.pay_token}` : undefined;
+  let payment: string[];
+  if (link) {
+    payment = [s.transferInstead(config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before, s.alreadyPaid];
+  } else if (r.pay_in_advance) {
+    payment = [s.transfer(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before];
+  } else {
+    payment = [s.payAtEvent(amount)];
+  }
 
   return {
     subject: `HorsePowerRun ${r.edition} – ${reference}`,
@@ -123,6 +157,7 @@ export function confirmationEmail(r: Registration, config: Config) {
       s.title,
       s.intro,
       details.map(([label, value]) => `${label}: ${value}`).join("\n"),
+      ...(link ? [`${s.payOnline(amount)}\n${link}`] : []),
       payment.join("\n"),
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
@@ -130,10 +165,24 @@ export function confirmationEmail(r: Registration, config: Config) {
       `<h2>${escapeHtml(s.title)}</h2>`,
       `<p>${escapeHtml(s.intro)}</p>`,
       ...details.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`),
+      ...(link
+        ? [
+            `<p><strong>${escapeHtml(s.payOnline(amount))}</strong></p>`,
+            button(link, s.payButton),
+            `<p>${escapeHtml(s.buttonFails)} <a href="${link}">${link}</a></p>`,
+          ]
+        : []),
       `<p>${payment.map(escapeHtml).join("<br>")}</p>`,
       `<p>${escapeHtml(s.greetings)}<br>Team HorsePowerRun</p>`,
     ].join("\n"),
   };
+}
+
+/** A table, because Outlook ignores padding on a link. */
+function button(link: string, text: string) {
+  return `<table cellspacing="0" cellpadding="0"><tr><td style="border-radius: 2px;" bgcolor="#262941">
+<a href="${link}" target="_blank" style="padding: 8px 20px; border: 1px solid #262941; border-radius: 2px; font-family: Helvetica, Arial, sans-serif; font-size: 14px; color: #ffffff; text-decoration: none; font-weight: bold; display: inline-block;">${escapeHtml(text)}</a>
+</td></tr></table>`;
 }
 
 function escapeHtml(text: string) {

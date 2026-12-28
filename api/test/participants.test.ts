@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
-import { addToSheet, participantList, TAB } from "../src/participants.ts";
+import { updateSheet, participantList, TAB } from "../src/participants.ts";
 import { account, fakeGoogle } from "./fake-google.ts";
 import { setup, signUp, testConfig } from "./helpers.ts";
 
@@ -12,7 +12,7 @@ test("adds one row per sign-up and never touches it again", async () => {
   const { db, post } = await setup();
   const google = fakeGoogle();
   await post(signUp({ passengers: ["Een Ander", "Nog Iemand"], vehicle_info: "=1+1" }));
-  await addToSheet(db, google.sheet);
+  await updateSheet(db, google.sheet);
 
   const rows = google.rows(TAB);
   assert.deepEqual(column(rows, "Nummer"), ["HPR27-001"]);
@@ -26,15 +26,15 @@ test("adds one row per sign-up and never touches it again", async () => {
   rows.forEach((row) => row.reverse());
   rows.forEach((row, index) => row.unshift(index ? "prijs" : "Eigen kolom"));
   await post(signUp({ brand: "Ariel" }));
-  await addToSheet(db, google.sheet);
-  await addToSheet(db, google.sheet);
+  await updateSheet(db, google.sheet);
+  await updateSheet(db, google.sheet);
   assert.deepEqual(column(rows, "Nummer"), ["HPR27-001", "HPR27-002"]);
   assert.deepEqual(column(rows, "Merk"), ["Verbeterd", "Ariel"]);
   assert.deepEqual(column(rows, "Eigen kolom"), ["prijs", ""]);
 
   // A row the organiser removed does not come back
   rows.splice(1, 1);
-  await addToSheet(db, google.sheet);
+  await updateSheet(db, google.sheet);
   assert.deepEqual(column(rows, "Nummer"), ["HPR27-002"]);
 });
 
@@ -43,15 +43,15 @@ test("tries again when Google fails, without adding someone twice", async () => 
   const google = fakeGoogle();
   await post(signUp());
   google.down = true;
-  await assert.rejects(addToSheet(db, google.sheet), /503/);
+  await assert.rejects(updateSheet(db, google.sheet), /503/);
   google.down = false;
-  await addToSheet(db, google.sheet);
+  await updateSheet(db, google.sheet);
 
   await post(signUp());
   google.loseAnswer = true;
-  await assert.rejects(addToSheet(db, google.sheet), /500/);
+  await assert.rejects(updateSheet(db, google.sheet), /500/);
   google.loseAnswer = false;
-  await addToSheet(db, google.sheet);
+  await updateSheet(db, google.sheet);
   assert.deepEqual(column(google.rows(TAB), "Nummer"), ["HPR27-001", "HPR27-002"]);
 });
 
@@ -59,7 +59,7 @@ test("the public list shows the organiser's corrections and no personal details"
   const { db, config, post } = await setup();
   const google = fakeGoogle();
   t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
-  const app = createApp({ db, config, participants: participantList(google.sheet), onRegistered: () => {} });
+  const app = createApp({ db, config, participants: participantList(google.sheet), onChange: () => {} });
   const get = async () => {
     const response = await app.request("/api/participants");
     return { status: response.status, body: (await response.json()) as any };
@@ -68,7 +68,7 @@ test("the public list shows the organiser's corrections and no personal details"
 
   await post(signUp({ first_name: "Jan" }));
   await post(signUp({ first_name: "Afgemelde" }));
-  await addToSheet(db, google.sheet);
+  await updateSheet(db, google.sheet);
   const rows = google.rows(TAB);
   rows[1][rows[0].indexOf("Model")] = "Type 2";
   rows[2][rows[0].indexOf("Afgemeld")] = true;

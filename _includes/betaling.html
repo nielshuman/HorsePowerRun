@@ -1,0 +1,27 @@
+{% comment %}
+The API in api/ sends people here when a payment did not finish: ?status=open&pay=<secret of their link>.
+Texts: _data/payment.yml
+{% endcomment %}
+{% assign lang = page.url | slice: 1, 2 %}
+{% assign t = site.data.payment[lang] %}
+<p id="payment-text" role="status">{{ t.open }}</p>
+<div id="payment-again" hidden>
+  <p>{{ t.later }}</p>
+  <a class="btn btn-dark" href="/">{{ t.again }}</a>
+</div>
+<script type="application/json" id="payment-texts">{{ t | jsonify }}</script>
+<script>
+  (() => {
+    const texts = JSON.parse(document.getElementById("payment-texts").textContent);
+    const params = new URLSearchParams(location.search);
+    const status = (params.get("status") || "open").replace("partly_", "");
+    const pay = params.get("pay") || "";
+    if (["open", "pending", "error", "returned"].includes(status)) {
+      document.getElementById("payment-text").textContent = texts[status];
+    }
+    if (["open", "error"].includes(status) && /^[0-9a-f-]{36}$/.test(pay)) {
+      document.querySelector("#payment-again a").href = `/api/pay/${pay}`;
+      document.getElementById("payment-again").hidden = false;
+    }
+  })();
+</script>

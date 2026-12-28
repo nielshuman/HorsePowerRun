@@ -75,7 +75,7 @@ export const signUp = (changes: Record<string, unknown> = {}) => ({
 export async function setup(changes: Record<string, string> = {}) {
   await db.delete(registrations);
   const config = testConfig(changes);
-  const app = createApp({ db, config, onRegistered: () => {} });
+  const app = createApp({ db, config, onChange: () => {} });
   const post = async (body: unknown, headers: Record<string, string> = {}) => {
     const response = await app.request("/api/registrations", {
       method: "POST",

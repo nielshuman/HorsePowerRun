@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createApp } from "../src/app.ts";
+import { confirmationEmail } from "../src/email.ts";
+import { TAB, updateSheet } from "../src/participants.ts";
+import { paymentService } from "../src/payments.ts";
+import { registrations } from "../src/schema.ts";
+import { fakeGoogle } from "./fake-google.ts";
+import { fakeMollie } from "./fake-mollie.ts";
+import { setup, signUp } from "./helpers.ts";
+
+const SITE = "https://horsepowerrun.nl";
+
+async function setupPayments() {
+  const base = await setup({ MOLLIE_API_KEY: "test_key" });
+  const fake = fakeMollie();
+  const payments = paymentService(base.db, base.config, fake.mollie);
+  const app = createApp({ db: base.db, config: base.config, payments, onChange: () => {} });
+  const register = async (changes = {}) => {
+    const response = await app.request("/api/registrations", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(signUp(changes)),
+    });
+    return (await response.json()) as { pay_url?: string };
+  };
+  /** Open a link, and return where it leads. */
+  const open = async (url: string) => (await app.request(url)).headers.get("location");
+  const webhook = async (id: string) =>
+    (await app.request("/api/mollie/webhook", { method: "POST", body: new URLSearchParams({ id }) })).status;
+  return { ...base, fake, register, open, webhook };
+}
+
+test("goes from sign-up to Mollie and back to the thank-you page", async () => {
+  const { fake, register, open } = await setupPayments();
+  const { pay_url } = await register({ passengers: ["Een Ander"], lang: "de" });
+  const token = pay_url!.split("/").at(-1)!;
+  assert.equal(await open(pay_url!), "https://mollie.example/checkout/tr_1");
+
+  const { asked } = fake.payments.get("tr_1")!;
+  assert.deepEqual(asked.amount, { currency: "EUR", value: "65.00" });
+  assert.equal(asked.description, "HorsePowerRun HPR27-001 Test Rijder");
+  assert.equal(asked.locale, "de_DE");
+  assert.equal(asked.redirectUrl, `${SITE}/api/paid/${token}`);
+  assert.equal(asked.webhookUrl, `${SITE}/api/mollie/webhook`);
+
+  // The visitor can be back before the webhook
+  fake.change("tr_1", { status: "paid", method: "ideal", paidAt: "2027-01-02T10:00:00+00:00" });
+  assert.equal(await open(`/api/paid/${token}`), `${SITE}/de/bedankt`);
+  assert.equal(await open(pay_url!), `${SITE}/de/bedankt`, "nobody pays twice");
+  assert.equal(fake.payments.size, 1);
+});
+
+test("the same link gives the open payment again, and a new one after it was cancelled", async () => {
+  const { fake, register, open } = await setupPayments();
+  const pay = (await register()).pay_url!;
+  const paid = pay.replace("/pay/", "/paid/");
+  const token = pay.split("/").at(-1);
+
+  assert.deepEqual(await Promise.all([open(pay), open(pay)]), Array(2).fill("https://mollie.example/checkout/tr_1"));
+  fake.change("tr_1", { status: "canceled" });
+  assert.equal(await open(paid), `${SITE}/nl/betaling?status=open&pay=${token}`);
+  assert.equal(await open(pay), "https://mollie.example/checkout/tr_2");
+
+  fake.change("tr_2", { status: "pending", method: "banktransfer" });
+  assert.equal(await open(paid), `${SITE}/nl/betaling?status=pending&pay=${token}`);
+  assert.equal(await open(pay), `${SITE}/nl/betaling?status=pending&pay=${token}`, "money is on its way");
+  assert.equal(fake.payments.size, 2);
+});
+
+test("a partly refunded payment is not asked for again", async () => {
+  const { fake, register, open, webhook } = await setupPayments();
+  const pay = (await register()).pay_url!;
+  await open(pay);
+  fake.change("tr_1", { status: "paid", amountRefunded: { value: "10.00" } });
+  await webhook("tr_1");
+  assert.match((await open(pay))!, /status=partly_returned/);
+  assert.equal(fake.payments.size, 1);
+});
+
+test("the webhook asks Mollie, ignores unknown payments and wants a retry when Mollie fails", async () => {
+  const { fake, register, open, webhook } = await setupPayments();
+  await open((await register()).pay_url!);
+  assert.equal(await webhook("tr_unknown"), 200);
+  fake.down = true;
+  assert.equal(await webhook("tr_1"), 500);
+  assert.match((await open((await register()).pay_url!))!, /\/nl\/betaling\?status=error/);
+});
+
+test("no link without paying in advance, without a key, or with a wrong token", async () => {
+  const { register, open } = await setupPayments();
+  assert.equal((await register({ pay_in_advance: false })).pay_url, undefined);
+  assert.equal(await open("/api/pay/00000000-0000-4000-8000-000000000000"), SITE);
+  assert.equal(await open("/api/pay/nonsense"), SITE);
+  const without = await setup({ MOLLIE_API_KEY: "" });
+  assert.equal((await without.post(signUp())).body.pay_url, undefined);
+});
+
+test("the email has the link to pay, and still the bank details", async () => {
+  const { db, config, register } = await setupPayments();
+  const { pay_url } = await register();
+  const [registration] = await db.select().from(registrations);
+  for (const lang of ["nl", "en", "de", "fr"] as const) {
+    const mail = confirmationEmail({ ...registration, lang }, config);
+    assert.ok(mail.text.includes(SITE + pay_url) && mail.html.includes(`href="${SITE + pay_url}"`), lang);
+    assert.match(mail.text, /NL00 TEST.*HPR27-001/);
+  }
+  assert.doesNotMatch(confirmationEmail({ ...registration, pay_in_advance: false }, config).text, /api\/pay/);
+});
+
+test("the sheet follows the payment, without touching the organiser's row", async () => {
+  const { db, fake, register, open, webhook } = await setupPayments();
+  const google = fakeGoogle();
+  await register({ pay_in_advance: false });
+  const pay = (await register()).pay_url!;
+  await updateSheet(db, google.sheet);
+
+  const status = () => google.rows("Betalingen").map((row) => row.slice(0, 4));
+  assert.deepEqual(status(), [
+    ["Nummer", "Naam", "Status", "Ontvangen"],
+    ["HPR27-001", "Test Rijder", "", 0],
+    ["HPR27-002", "Test Rijder", "Nog niet betaald", 0],
+  ]);
+  const list = google.rows(TAB);
+  const column = list[0].indexOf("Online betaling");
+  assert.deepEqual(list.slice(1).map((row) => row[column]), ["=Betalingen!$C$2", "=Betalingen!$C$3"]);
+  const before = JSON.stringify(list);
+
+  await open(pay);
+  fake.change("tr_1", { status: "paid", method: "ideal", paidAt: "2027-01-02T10:00:00+00:00" });
+  await webhook("tr_1");
+  await updateSheet(db, google.sheet);
+  assert.deepEqual(google.rows("Betalingen")[2], ["HPR27-002", "Test Rijder", "Betaald", 37.5, 46389, "ideal"]);
+
+  fake.change("tr_1", { amountRefunded: { value: "37.50" } });
+  await webhook("tr_1");
+  await updateSheet(db, google.sheet);
+  assert.deepEqual(status()[2], ["HPR27-002", "Test Rijder", "Terugbetaald", 0]);
+  assert.equal(JSON.stringify(list), before);
+
+  const { reads } = google;
+  await updateSheet(db, google.sheet);
+  assert.equal(google.reads, reads, "nothing changed, nothing asked");
+});

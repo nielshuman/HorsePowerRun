@@ -1,9 +1,12 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { z } from "zod";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Participant } from "./participants.ts";
+import type { PaymentService, PaymentStatus } from "./payments.ts";
 import { register, registrationInput, registrationNumber } from "./registrations.ts";
+import type { Registration } from "./schema.ts";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -12,11 +15,13 @@ interface Options {
   config: Config;
   /** The public list, or undefined while it cannot be read. */
   participants?: () => Promise<Participant[] | undefined>;
-  /** Called after a sign-up is saved; not waited for. */
-  onRegistered: () => void;
+  /** Online payment, if it is set up. */
+  payments?: PaymentService;
+  /** Called after a sign-up is saved or a payment changed; not waited for. */
+  onChange: () => void;
 }
 
-export function createApp({ db, config, participants, onRegistered }: Options) {
+export function createApp({ db, config, participants, payments, onChange }: Options) {
   const app = new Hono().basePath("/api");
   // Every sign-up sends an email to an address someone typed, so limit abuse
   const perVisitor = rateLimit(10, HOUR);
@@ -64,8 +69,60 @@ export function createApp({ db, config, participants, onRegistered }: Options) {
     if (!perVisitor(visitor) || !everyone("everyone")) return c.json({ error: "too_many" }, 429);
 
     const registration = await register(db, config, input.data);
-    onRegistered();
-    return c.json({ number: registrationNumber(registration), amount_cents: registration.amount_cents }, 201);
+    onChange();
+    return c.json(
+      {
+        number: registrationNumber(registration),
+        amount_cents: registration.amount_cents,
+        pay_url: payments && registration.pay_in_advance ? `/api/pay/${registration.pay_token}` : undefined,
+      },
+      201,
+    );
+  });
+
+  // The links below are opened in the browser, so they always lead to a page
+
+  const page = (registration: Registration, status: PaymentStatus | "error") => {
+    const home = `${config.SITE_URL}/${registration.lang}`;
+    return status === "paid" ? `${home}/bedankt` : `${home}/betaling?status=${status}&pay=${registration.pay_token}`;
+  };
+  const findByToken = async (token: string) =>
+    z.uuid().safeParse(token).success ? await payments?.find(token) : undefined;
+
+  /** The link in the email. It stays the same, whatever happens to earlier payments. */
+  app.get("/pay/:token", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const registration = await findByToken(c.req.param("token"));
+    if (!payments || !registration) return c.redirect(config.SITE_URL);
+    try {
+      return c.redirect((await payments.checkout(registration)) ?? page(registration, await payments.status(registration)));
+    } catch (error) {
+      console.error(`Starting the payment of ${registrationNumber(registration)} failed:`, error);
+      return c.redirect(page(registration, "error"));
+    }
+  });
+
+  /** Mollie sends people here afterwards, also when they did not pay. */
+  app.get("/paid/:token", async (c) => {
+    c.header("Cache-Control", "no-store");
+    const registration = await findByToken(c.req.param("token"));
+    if (!payments || !registration) return c.redirect(config.SITE_URL);
+    try {
+      const status = await payments.status(registration);
+      onChange();
+      return c.redirect(page(registration, status));
+    } catch (error) {
+      console.error(`Checking the payment of ${registrationNumber(registration)} failed:`, error);
+      return c.redirect(page(registration, "pending"));
+    }
+  });
+
+  /** If this fails, the answer is an error and Mollie tries again later. */
+  app.post("/mollie/webhook", bodyLimit({ maxSize: 1024 }), async (c) => {
+    const { id } = await c.req.parseBody();
+    if (typeof id === "string") await payments?.webhook(id);
+    onChange();
+    return c.text("ok");
   });
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));

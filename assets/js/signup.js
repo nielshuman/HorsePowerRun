@@ -68,6 +68,7 @@
     form.querySelectorAll(".is-invalid").forEach((input) => input.classList.remove("is-invalid"));
     button.disabled = true;
     button.textContent = messages.sending;
+    let leaving = false;
 
     try {
       const response = await fetch("/api/registrations", {
@@ -78,6 +79,13 @@
       const result = await response.json();
       if (!response.ok) {
         showError(messages[result.error] || messages.failed, result.fields);
+        return;
+      }
+      if (result.pay_url) {
+        // The confirmation email has the same link, for who stops here
+        leaving = true;
+        button.textContent = messages.to_payment;
+        location.assign(result.pay_url);
         return;
       }
       const success = document.getElementById("signup-success");
@@ -92,8 +100,10 @@
       console.error(error);
       showError(messages.failed);
     } finally {
-      button.disabled = false;
-      button.textContent = label;
+      if (!leaving) {
+        button.disabled = false;
+        button.textContent = label;
+      }
     }
   }
 
@@ -121,6 +131,9 @@
     status.hidden = true;
     form.hidden = false;
   }
+
+  // Back from the payment page: a browser may show this page as it was, with the button still off
+  window.addEventListener("pageshow", (event) => event.persisted && location.reload());
 
   start();
 })();

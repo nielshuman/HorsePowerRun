@@ -25,6 +25,9 @@ const schema = z.object({
   COST_PER_PARTICIPANT: amount,
   COST_PER_PASSENGER: amount,
 
+  SITE_URL: z.url().default("https://horsepowerrun.nl"),
+  // Without a key, people who pay in advance only get the bank details
+  MOLLIE_API_KEY: z.string().regex(/^(test|live)_\w+$/, "a Mollie key starts with test_ or live_").optional(),
   PAYMENT_IBAN: z.string().min(1),
   PAYMENT_NAME: z.string().min(1),
 

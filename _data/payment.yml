@@ -1,0 +1,29 @@
+# Texts of the page after a payment that did not finish (_includes/betaling.html), per language
+nl:
+  open: De betaling is niet afgerond. Uw inschrijving is wel bewaard.
+  pending: Uw betaling wordt nog verwerkt. U hoeft niets te doen; bij een overboeking kan dit een paar dagen duren.
+  error: De betaalpagina is op dit moment niet bereikbaar. Uw inschrijving is wel bewaard. Probeer het later nog eens.
+  returned: Deze betaling is (deels) terugbetaald. Neem contact met ons op als u opnieuw wilt betalen.
+  later: U kunt ook later betalen, met de knop in de bevestigingsmail.
+  again: Opnieuw proberen
+en:
+  open: The payment was not completed. Your registration has been saved.
+  pending: Your payment is still being processed. There is nothing you need to do; a bank transfer can take a few days.
+  error: The payment page cannot be reached at the moment. Your registration has been saved. Please try again later.
+  returned: This payment has been (partly) refunded. Please contact us if you want to pay again.
+  later: You can also pay later, with the button in the confirmation email.
+  again: Try again
+de:
+  open: Die Zahlung wurde nicht abgeschlossen. Ihre Anmeldung ist gespeichert.
+  pending: Ihre Zahlung wird noch bearbeitet. Sie brauchen nichts zu tun; eine Überweisung kann einige Tage dauern.
+  error: Die Zahlungsseite ist zurzeit nicht erreichbar. Ihre Anmeldung ist gespeichert. Bitte versuchen Sie es später noch einmal.
+  returned: Diese Zahlung wurde (teilweise) erstattet. Bitte kontaktieren Sie uns, wenn Sie erneut bezahlen möchten.
+  later: Sie können auch später bezahlen, mit dem Button in der Bestätigungsmail.
+  again: Noch einmal versuchen
+fr:
+  open: Le paiement n’a pas été finalisé. Votre inscription est bien enregistrée.
+  pending: Votre paiement est en cours de traitement. Vous n’avez rien à faire ; un virement peut prendre quelques jours.
+  error: La page de paiement est actuellement inaccessible. Votre inscription est bien enregistrée. Réessayez plus tard.
+  returned: Ce paiement a été remboursé (en partie). Contactez-nous si vous souhaitez payer à nouveau.
+  later: Vous pouvez aussi payer plus tard, avec le bouton de l’e-mail de confirmation.
+  again: Réessayer

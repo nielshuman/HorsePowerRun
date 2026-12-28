@@ -15,6 +15,13 @@
       "when": 1798463716324,
       "tag": "0001_sheet_added_at",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798465594406,
+      "tag": "0002_payments",
+      "breakpoints": true
     }
   ]
 }

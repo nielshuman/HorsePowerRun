@@ -8,7 +8,8 @@ Hono on Node 24, which runs the TypeScript directly: there is no build step.
 - `src/registrations.ts`: what the form may send, and saving it.
 - `src/email.ts`: the confirmation email in four languages.
 - `src/mailer.ts`: sends it, and tries again later if that fails.
-- `src/participants.ts`: adds sign-ups to the organiser's Google Sheet, and reads the public list from it.
+- `src/payments.ts`: paying with Mollie: the link to pay, and what Mollie reports back.
+- `src/participants.ts`: keeps the organiser's Google Sheet up to date, and reads the public list from it.
 - `migrations/`: made from `schema.ts`, and run by themselves at startup. Do not edit them by hand.
 
 The website reaches the API through Netlify (`/api/*` in `_redirects`), so to visitors it is one site.
@@ -43,6 +44,16 @@ The API makes the tab `Deelnemers` with the first sign-up. Sign-ups from before 
 
 For a new edition, make a new sheet and change `GOOGLE_SHEET_ID`.
 
+### Turn on online payment
+
+1. In the Mollie dashboard, under Developers > API keys, copy the test key.
+2. Set `MOLLIE_API_KEY` in Dokploy and deploy. The log says `Online payment: test`.
+3. Sign up with "pay in advance" and try it: Mollie's test page lets you choose how the payment ends.
+4. Before the real opening, delete the test sign-ups and change to the live key. Payments made with the
+   test key cannot be read with the live one.
+
+There is nothing to set up in Mollie for the webhook: every payment tells Mollie where to report.
+
 ### Restore a dump
 
 Stop the API and restore into an empty database, before the API has made its tables in it:
@@ -57,12 +68,23 @@ Stop the API and restore into an empty database, before the API has made its tab
 `SIGNUP_OPEN=false` closes it: the page then says so instead of showing the form.
 The old Google Form is still there as `{% include formulier_google.html %}`.
 
+## Payments
+
+Who pays in advance goes to Mollie right after signing up. The email has a link (`/api/pay/...`) that keeps
+working: it gives the open payment, or a new one if that was cancelled or expired. Nobody can pay twice.
+Afterwards people land on `/nl/bedankt`, or on `/nl/betaling` if the payment did not finish.
+
+The tab `Betalingen` in the sheet shows what came in through Mollie, also refunds made in the Mollie
+dashboard. Only the API changes that tab. A bank transfer outside Mollie is not seen: the organiser ticks
+`Overboeking ontvangen` in `Deelnemers`.
+
 ## The organiser's list
 
 Every sign-up becomes one row in the tab `Deelnemers`. After that the API never changes the row, so it can be
 corrected, sorted, coloured and copied freely.
 
 - Columns may be moved, removed or added. Do not rename them: the API finds them by name.
+- `Online betaling` shows the status from the tab `Betalingen`. Copies of the tab in the same file show it too.
 - Do not change `Nummer`, and keep the names of the tab, `Nummer` and `Afgemeld` as they are.
 - Tick `Afgemeld` to take someone off the public list.
 - Someone who signed up by email can be added by hand, without a number.

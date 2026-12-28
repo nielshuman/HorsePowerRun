@@ -54,9 +54,29 @@ export const registrations = pgTable(
     confirmation_attempts: integer().notNull().default(0),
     confirmation_next_try: timestamp({ withTimezone: true }).notNull().defaultNow(),
 
-    sheet_added_at: timestamp({ withTimezone: true }), // in the organiser's Google Sheet
+    // Google Sheet
+    sheet_added_at: timestamp({ withTimezone: true }), // when it was added to the organiser's list
+    sheet_payment: text(), // what the payments tab says now
+
+    pay_token: uuid().notNull().unique().defaultRandom(), // secret part of the link to pay
   },
   (table) => [unique().on(table.edition, table.number)],
 );
 
+/** Attempts to pay online. A registration can have several: cancelled, expired, and then paid. */
+export const payments = pgTable("payments", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  registration_id: integer()
+    .notNull()
+    .references(() => registrations.id, { onDelete: "cascade" }),
+  mollie_id: text().notNull().unique(),
+  created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  amount_cents: integer().notNull(),
+  returned_cents: integer().notNull().default(0), // refunds and chargebacks
+  status: text({ enum: ["open", "pending", "authorized", "paid", "canceled", "expired", "failed"] }).notNull(),
+  method: text(), // ideal, creditcard...
+  paid_at: timestamp({ withTimezone: true }),
+});
+
+export type Payment = typeof payments.$inferSelect;
 export type Registration = typeof registrations.$inferSelect;

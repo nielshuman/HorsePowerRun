@@ -1,28 +1,38 @@
-import { asc, eq, isNull } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { Db } from "./db.ts";
 import type { Cell, GoogleSheet } from "./google.ts";
+import { paymentState } from "./payments.ts";
 import { registrationNumber } from "./registrations.ts";
-import { registrations, type Registration } from "./schema.ts";
+import { payments, registrations, type Payment, type Registration } from "./schema.ts";
 
 // The organiser's list in Google Sheets. We add one row per sign-up and never touch it again:
 // from then on the row is the organiser's. Columns are found by their name in the first row, so
 // they may be moved, removed or added.
+//
+// What was paid online is in a second tab, which only we change. The organiser's list refers to it.
 
 export const TAB = "Deelnemers";
 const NUMBER = "Nummer";
 const CANCELLED = "Afgemeld";
 
-type Value = Cell | { date: string } | { euros: number };
+const PAYMENTS_TAB = "Betalingen";
+const PAYMENT_STATUS = "Online betaling";
+
+type Value = Cell | { date: string } | { euros: number } | { formula: string };
 
 const yesNo = (value: boolean) => (value ? "Ja" : "Nee");
 const TYPES = { solo: "Solo", sidecar: "Zijspan", forecar: "Forecar", tricycle: "Driewieler" };
 
 /** The columns of a new list, in order. true and false become a checkbox. */
-const COLUMNS: Record<string, (r: Registration) => Value> = {
+const COLUMNS: Record<string, (r: Registration, paymentRow: number) => Value> = {
   [NUMBER]: registrationNumber,
   Voornaam: (r) => r.first_name,
   Achternaam: (r) => r.last_name,
   Aanwezig: () => false,
+  Bedrag: (r) => ({ euros: r.amount_cents / 100 }),
+  // Fixed to one cell, so it still fits after sorting; without , or ; it works in every language
+  [PAYMENT_STATUS]: (_, paymentRow) => ({ formula: `=${PAYMENTS_TAB}!$C$${paymentRow}` }),
+  "Overboeking ontvangen": () => false,
   "Ter plaatse betaald": () => false,
   [CANCELLED]: () => false,
   Merk: (r) => r.brand,
@@ -42,7 +52,6 @@ const COLUMNS: Record<string, (r: Registration) => Value> = {
   "Aantal passagiers": (r) => r.passengers.length,
   Passagiers: (r) => r.passengers.join(", "),
   "Betaalt vooraf": (r) => yesNo(r.pay_in_advance),
-  Bedrag: (r) => ({ euros: r.amount_cents / 100 }),
   Medaille: (r) => yesNo(r.medal),
   Opmerkingen: (r) => r.remarks,
   Aanhef: (r) => (r.salutation === "mr" ? "Dhr." : "Mevr."),
@@ -55,72 +64,111 @@ const COLUMNS: Record<string, (r: Registration) => Value> = {
   Noodtelefoon: (r) => r.emergency_phone,
   "E-mail": (r) => r.email,
   Taal: (r) => r.lang,
-  Ingeschreven: (r) => ({ date: r.created_at.toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" }) }),
+  Ingeschreven: (r) => ({ date: dutchDate(r.created_at) }),
 };
 
-/** Add the sign-ups that are not in the list yet. The database remembers which ones are. */
-export async function addToSheet(db: Db, sheet: GoogleSheet) {
-  const waiting = await db
-    .select()
-    .from(registrations)
-    .where(isNull(registrations.sheet_added_at))
-    .orderBy(asc(registrations.id));
-  if (waiting.length === 0) return;
+const STATUS = {
+  open: "Nog niet betaald",
+  pending: "In behandeling",
+  paid: "Betaald",
+  partly_returned: "Deels terugbetaald",
+  returned: "Terugbetaald",
+};
 
-  let tabId = (await sheet.tabs()).get(TAB);
-  if (tabId === undefined) {
-    tabId = Math.floor(Math.random() * 2 ** 31);
-    await sheet.update(newTab(tabId));
-  }
-  const [header = [], ...rows] = await sheet.rows(TAB);
-  const numberColumn = header.indexOf(NUMBER);
-  if (numberColumn < 0) throw new Error(`The tab ${TAB} has no column ${NUMBER} in its first row`);
+const PAYMENT_COLUMNS = [NUMBER, "Naam", "Status", "Ontvangen", "Betaald op", "Betaalwijze"];
 
-  // If we did not hear back from Google last time, the row may be there after all
-  const present = new Set(rows.map((row) => row[numberColumn]));
-  const missing = waiting.filter((r) => !present.has(registrationNumber(r)));
-  if (missing.length > 0) {
-    await sheet.update([
-      {
-        appendCells: {
-          sheetId: tabId,
-          rows: missing.map((r) => ({ values: header.map((name) => cell(COLUMNS[String(name)]?.(r))) })),
-          fields: "userEnteredValue,userEnteredFormat.numberFormat,dataValidation",
-        },
-      },
-    ]);
-  }
-  for (const { id } of waiting) {
-    await db.update(registrations).set({ sheet_added_at: new Date() }).where(eq(registrations.id, id));
-  }
-}
-
-function newTab(sheetId: number) {
-  const names = Object.keys(COLUMNS);
+function paymentCells(r: Registration, all: Payment[]): Value[] {
+  const { status, received } = paymentState(r.amount_cents, all);
+  const paid = all.findLast((payment) => payment.status === "paid");
   return [
-    {
-      addSheet: {
-        properties: {
-          sheetId,
-          title: TAB,
-          gridProperties: { rowCount: 200, columnCount: names.length, frozenRowCount: 1 },
-        },
-      },
-    },
-    {
-      appendCells: {
-        sheetId,
-        rows: [
-          { values: names.map((name) => ({ ...cell(name), userEnteredFormat: { textFormat: { bold: true } } })) },
-        ],
-        fields: "userEnteredValue,userEnteredFormat.textFormat.bold",
-      },
-    },
+    registrationNumber(r),
+    `${r.first_name} ${r.last_name}`,
+    status === "open" && !r.pay_in_advance ? "" : STATUS[status],
+    { euros: received / 100 },
+    paid?.paid_at ? { date: dutchDate(paid.paid_at) } : "",
+    paid?.method ?? "",
   ];
 }
 
+const dutchDate = (time: Date) => time.toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+
+/**
+ * Add new sign-ups to the organiser's list, and bring the payments tab up to date.
+ * The database remembers what the sheet says, so nothing is sent when nothing changed.
+ */
+export async function updateSheet(db: Db, sheet: GoogleSheet) {
+  const all = await db.select().from(registrations).orderBy(asc(registrations.id));
+  const allPayments = Map.groupBy(
+    await db.select().from(payments).orderBy(asc(payments.id)),
+    (payment) => payment.registration_id,
+  );
+  const changed = all
+    .map((r) => ({ r, cells: paymentCells(r, allPayments.get(r.id) ?? []) }))
+    .filter(({ r, cells }) => !r.sheet_added_at || r.sheet_payment !== JSON.stringify(cells));
+  if (changed.length === 0) return;
+
+  const tabs = await sheet.tabs();
+  const listTab = tabs.get(TAB) ?? (await makeTab(sheet, TAB, Object.keys(COLUMNS)));
+  const paymentsTab = tabs.get(PAYMENTS_TAB) ?? (await makeTab(sheet, PAYMENTS_TAB, PAYMENT_COLUMNS, true));
+
+  const [header = [], ...list] = await sheet.rows(TAB);
+  const numberColumn = header.indexOf(NUMBER);
+  if (numberColumn < 0) throw new Error(`The tab ${TAB} has no column ${NUMBER} in its first row`);
+  // If we did not hear back from Google last time, the row may be there after all
+  const listed = new Set(list.map((row) => row[numberColumn]));
+
+  const paymentNumbers = (await sheet.rows(PAYMENTS_TAB)).map((row) => row[0]);
+  const requests: object[] = [];
+  const newRows: object[] = [];
+  for (const { r, cells } of changed) {
+    const number = registrationNumber(r);
+    if (!paymentNumbers.includes(number)) paymentNumbers.push(number);
+    const rowIndex = paymentNumbers.indexOf(number);
+    requests.push({
+      updateCells: {
+        start: { sheetId: paymentsTab, rowIndex, columnIndex: 0 },
+        rows: [{ values: cells.map(cell) }],
+        fields: "userEnteredValue,userEnteredFormat.numberFormat",
+      },
+    });
+    if (!r.sheet_added_at && !listed.has(number)) {
+      newRows.push({ values: header.map((name) => cell(COLUMNS[String(name)]?.(r, rowIndex + 1))) });
+    }
+  }
+  if (newRows.length > 0) {
+    const fields = "userEnteredValue,userEnteredFormat.numberFormat,dataValidation";
+    requests.push({ appendCells: { sheetId: listTab, rows: newRows, fields } });
+  }
+  await sheet.update(requests);
+
+  for (const { r, cells } of changed) {
+    await db
+      .update(registrations)
+      .set({ sheet_added_at: r.sheet_added_at ?? new Date(), sheet_payment: JSON.stringify(cells) })
+      .where(eq(registrations.id, r.id));
+  }
+}
+
+async function makeTab(sheet: GoogleSheet, title: string, names: string[], warnOnEdit = false) {
+  const sheetId = Math.floor(Math.random() * 2 ** 31);
+  const gridProperties = { rowCount: 1000, columnCount: names.length, frozenRowCount: 1 };
+  const header = names.map((name) => ({ ...cell(name), userEnteredFormat: { textFormat: { bold: true } } }));
+  await sheet.update([
+    { addSheet: { properties: { sheetId, title, gridProperties } } },
+    {
+      appendCells: {
+        sheetId,
+        rows: [{ values: header }],
+        fields: "userEnteredValue,userEnteredFormat.textFormat.bold",
+      },
+    },
+    ...(warnOnEdit ? [{ addProtectedRange: { protectedRange: { range: { sheetId }, warningOnly: true } } }] : []),
+  ]);
+  return sheetId;
+}
+
 /** Typed values, so that Google never reads what someone filled in as a formula. */
-function cell(value: Value | undefined) {
+function cell(value: Value | undefined): object {
   switch (typeof value) {
     case "undefined":
       return {};
@@ -131,6 +179,7 @@ function cell(value: Value | undefined) {
     case "boolean":
       return { userEnteredValue: { boolValue: value }, dataValidation: { condition: { type: "BOOLEAN" } } };
   }
+  if ("formula" in value) return { userEnteredValue: { formulaValue: value.formula } };
   if ("date" in value) {
     // Sheets counts days since 30 December 1899
     const days = Date.parse(value.date) / 86_400_000 + 25_569;

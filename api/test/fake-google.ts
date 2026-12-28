@@ -8,6 +8,8 @@ const { privateKey, publicKey } = generateKeyPairSync("rsa", {
 });
 export const account = { client_email: "test@example.iam.gserviceaccount.com", private_key: privateKey };
 
+const value = (cell: any) => Object.values(cell.userEnteredValue ?? { empty: "" })[0];
+
 /** Stands in for Google: replaces fetch, checks the login and keeps the tabs in memory. */
 export function fakeGoogle() {
   const tabs = new Map<string, { id: number; rows: any[][] }>();
@@ -43,13 +45,17 @@ export function fakeGoogle() {
       return tab ? Response.json({ values: tab.rows }) : new Response("no such tab", { status: 400 });
     }
     if (path === ":batchUpdate") {
-      for (const { addSheet, appendCells } of JSON.parse(String(init!.body)).requests) {
+      for (const { addSheet, appendCells, updateCells } of JSON.parse(String(init!.body)).requests) {
         if (addSheet) tabs.set(addSheet.properties.title, { id: addSheet.properties.sheetId, rows: [] });
         if (appendCells) {
           const tab = [...tabs.values()].find(({ id }) => id === appendCells.sheetId)!;
           for (const { values } of appendCells.rows) {
-            tab.rows.push(values.map((cell: any) => Object.values(cell.userEnteredValue ?? { empty: "" })[0]));
+            tab.rows.push(values.map(value));
           }
+        }
+        if (updateCells) {
+          const { sheetId, rowIndex } = updateCells.start;
+          [...tabs.values()].find(({ id }) => id === sheetId)!.rows[rowIndex] = updateCells.rows[0].values.map(value);
         }
       }
       return google.loseAnswer ? new Response("lost", { status: 500 }) : Response.json({ replies: [] });
