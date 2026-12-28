@@ -8,6 +8,7 @@ Hono on Node 24, which runs the TypeScript directly: there is no build step.
 - `src/registrations.ts`: what the form may send, and saving it.
 - `src/email.ts`: the confirmation email in four languages.
 - `src/mailer.ts`: sends it, and tries again later if that fails.
+- `src/participants.ts`: adds sign-ups to the organiser's Google Sheet, and reads the public list from it.
 - `migrations/`: made from `schema.ts`, and run by themselves at startup. Do not edit them by hand.
 
 The website reaches the API through Netlify (`/api/*` in `_redirects`), so to visitors it is one site.
@@ -29,6 +30,19 @@ The website reaches the API through Netlify (`/api/*` in `_redirects`), so to vi
 5. Check https://api.horsepowerrun.nl/api/health and, once the website is deployed,
    https://horsepowerrun.nl/api/health.
 
+### Connect the Google Sheet
+
+1. In https://console.cloud.google.com, make a project and turn on the **Google Sheets API** for it.
+2. Under IAM & Admin > Service Accounts, create a service account. It needs no roles.
+3. Open it, and under Keys add a key of the type JSON. A file is downloaded. It is a password: keep it out of this repository.
+4. Make an empty Google Sheet and share it with the email address of the service account, as Editor.
+   Share it with nobody else than the organisers: it holds addresses and phone numbers.
+5. In Dokploy, set `GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT` (see `.env.example`) and deploy.
+
+The API makes the tab `Deelnemers` with the first sign-up. Sign-ups from before are added too.
+
+For a new edition, make a new sheet and change `GOOGLE_SHEET_ID`.
+
 ### Restore a dump
 
 Stop the API and restore into an empty database, before the API has made its tables in it:
@@ -42,6 +56,20 @@ Stop the API and restore into an empty database, before the API has made its tab
 
 `SIGNUP_OPEN=false` closes it: the page then says so instead of showing the form.
 The old Google Form is still there as `{% include formulier_google.html %}`.
+
+## The organiser's list
+
+Every sign-up becomes one row in the tab `Deelnemers`. After that the API never changes the row, so it can be
+corrected, sorted, coloured and copied freely.
+
+- Columns may be moved, removed or added. Do not rename them: the API finds them by name.
+- Do not change `Nummer`, and keep the names of the tab, `Nummer` and `Afgemeld` as they are.
+- Tick `Afgemeld` to take someone off the public list.
+- Someone who signed up by email can be added by hand, without a number.
+- Changes show up on the website within a minute or two. They do not go back to the database.
+
+The public list (`{% include table.html %}`, on the page Deelnemers) shows only name, make, model, year and
+engine capacity.
 
 ## Work on it
 

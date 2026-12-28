@@ -53,6 +53,8 @@ export const registrations = pgTable(
     confirmation_sent_at: timestamp({ withTimezone: true }),
     confirmation_attempts: integer().notNull().default(0),
     confirmation_next_try: timestamp({ withTimezone: true }).notNull().defaultNow(),
+
+    sheet_added_at: timestamp({ withTimezone: true }), // in the organiser's Google Sheet
   },
   (table) => [unique().on(table.edition, table.number)],
 );

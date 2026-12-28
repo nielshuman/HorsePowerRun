@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createApp } from "../src/app.ts";
+import { loadConfig } from "../src/config.ts";
+import { addToSheet, participantList, TAB } from "../src/participants.ts";
+import { account, fakeGoogle } from "./fake-google.ts";
+import { setup, signUp, testConfig } from "./helpers.ts";
+
+const column = (rows: any[][], name: string) => rows.slice(1).map((row) => row[rows[0].indexOf(name)]);
+
+test("adds one row per sign-up and never touches it again", async () => {
+  const { db, post } = await setup();
+  const google = fakeGoogle();
+  await post(signUp({ passengers: ["Een Ander", "Nog Iemand"], vehicle_info: "=1+1" }));
+  await addToSheet(db, google.sheet);
+
+  const rows = google.rows(TAB);
+  assert.deepEqual(column(rows, "Nummer"), ["HPR27-001"]);
+  assert.deepEqual(column(rows, "Passagiers"), ["Een Ander, Nog Iemand"]);
+  assert.deepEqual(column(rows, "Bedrag"), [92.5]);
+  assert.deepEqual(column(rows, "Geboortedatum"), [22040], "4 May 1960 as Sheets counts it");
+  assert.deepEqual(column(rows, "Extra informatie"), ["=1+1"]);
+
+  // The organiser corrects a row and moves the columns around; a new sign-up still fits
+  rows[1][rows[0].indexOf("Merk")] = "Verbeterd";
+  rows.forEach((row) => row.reverse());
+  rows.forEach((row, index) => row.unshift(index ? "prijs" : "Eigen kolom"));
+  await post(signUp({ brand: "Ariel" }));
+  await addToSheet(db, google.sheet);
+  await addToSheet(db, google.sheet);
+  assert.deepEqual(column(rows, "Nummer"), ["HPR27-001", "HPR27-002"]);
+  assert.deepEqual(column(rows, "Merk"), ["Verbeterd", "Ariel"]);
+  assert.deepEqual(column(rows, "Eigen kolom"), ["prijs", ""]);
+
+  // A row the organiser removed does not come back
+  rows.splice(1, 1);
+  await addToSheet(db, google.sheet);
+  assert.deepEqual(column(rows, "Nummer"), ["HPR27-002"]);
+});
+
+test("tries again when Google fails, without adding someone twice", async () => {
+  const { db, post } = await setup();
+  const google = fakeGoogle();
+  await post(signUp());
+  google.down = true;
+  await assert.rejects(addToSheet(db, google.sheet), /503/);
+  google.down = false;
+  await addToSheet(db, google.sheet);
+
+  await post(signUp());
+  google.loseAnswer = true;
+  await assert.rejects(addToSheet(db, google.sheet), /500/);
+  google.loseAnswer = false;
+  await addToSheet(db, google.sheet);
+  assert.deepEqual(column(google.rows(TAB), "Nummer"), ["HPR27-001", "HPR27-002"]);
+});
+
+test("the public list shows the organiser's corrections and no personal details", async (t) => {
+  const { db, config, post } = await setup();
+  const google = fakeGoogle();
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  const app = createApp({ db, config, participants: participantList(google.sheet), onRegistered: () => {} });
+  const get = async () => {
+    const response = await app.request("/api/participants");
+    return { status: response.status, body: (await response.json()) as any };
+  };
+  assert.deepEqual((await get()).body, { participants: [] }, "no tab yet");
+
+  await post(signUp({ first_name: "Jan" }));
+  await post(signUp({ first_name: "Afgemelde" }));
+  await addToSheet(db, google.sheet);
+  const rows = google.rows(TAB);
+  rows[1][rows[0].indexOf("Model")] = "Type 2";
+  rows[2][rows[0].indexOf("Afgemeld")] = true;
+  rows.push(rows[0].map((name) => (name === "Achternaam" ? "Handmatig" : ""))); // added by hand
+  rows.push(["", ""]);
+
+  t.mock.timers.tick(61_000);
+  const expected = [
+    { name: "Jan Rijder", brand: "Eysink", model: "Type 2", build_year: "1912", engine_cc: "365" },
+    { name: "Handmatig", brand: "", model: "", build_year: "", engine_cc: "" },
+  ];
+  assert.deepEqual((await get()).body.participants, expected);
+
+  const { reads } = google;
+  await Promise.all([get(), get()]);
+  assert.equal(google.reads, reads, "at most one read a minute");
+  google.down = true;
+  t.mock.timers.tick(61_000);
+  assert.deepEqual((await get()).body.participants, expected, "keeps the last list when Google fails");
+
+  // Renaming the column must not bring back who cancelled
+  google.down = false;
+  rows[0][rows[0].indexOf("Afgemeld")] = "Weg";
+  t.mock.timers.tick(61_000);
+  assert.deepEqual((await get()).body.participants, expected);
+});
+
+test("without a sheet the list is unavailable; a wrong key stops the start", async () => {
+  const { app } = await setup({ GOOGLE_SHEET_ID: "", GOOGLE_SERVICE_ACCOUNT: "" });
+  assert.equal((await app.request("/api/participants")).status, 503);
+
+  const key = Buffer.from(JSON.stringify(account)).toString("base64");
+  assert.deepEqual(testConfig({ GOOGLE_SERVICE_ACCOUNT: key }).GOOGLE_SERVICE_ACCOUNT, account);
+  assert.throws(() => testConfig({ GOOGLE_SERVICE_ACCOUNT: "nonsense" }), /base64/);
+  assert.throws(() => loadConfig({}), /DATABASE_URL/);
+});

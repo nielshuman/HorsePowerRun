@@ -1,0 +1,1 @@
+ALTER TABLE "registrations" ADD COLUMN "sheet_added_at" timestamp with time zone;

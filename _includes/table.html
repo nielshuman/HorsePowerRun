@@ -1,19 +1,14 @@
-<div id="participants-table"></div>
-<script src="/assets/js/csv.js"></script>
-<script type="text/javascript">
-	// let url = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1AIj81gCogM80A8Tl5ShboPhXEpU2K7_cwtcYzqh1WDYAj0IP7vAxKMRciZTEFeMan3cToeliHryb/pub?gid=318886033&single=true&output=csv';
-	const pageUrl = '{{ page.url }}';
-	const lang = pageUrl.includes('/nl/') ? 'nl' : 'en';
-	let url = `https://hprtemp.stefan.justniels.nl/participants/${lang}.csv`;
-	let request = new XMLHttpRequest();
-	request.open("GET", url, true);
-	request.onload = () => {
-	    if (request.status != 200) return;
-	    document.getElementById('participants-table').innerHTML = buildTable(request.response);
-		// get number of participants from csv file
-		window.numberOfParticipants = request.response.split('\n').length - 2;
-		window.deelnemersTick.value = window.numberOfParticipants;
-	};
-
-	request.send();
-</script>
+{% comment %} The public list of participants, from the API in api/. Texts: _data/participants.yml {% endcomment %}
+{% assign lang = page.url | slice: 1, 2 %}
+{% assign t = site.data.participants[lang] %}
+<p id="participants-status" role="status">{{ t.loading }}</p>
+<div class="table-responsive">
+  <table id="participants" hidden>
+    <thead>
+      <tr>{% for column in t.columns %}<th scope="col" data-column="{{ column[0] }}">{{ column[1] }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+<script type="application/json" id="participants-texts">{{ t | jsonify }}</script>
+<script src="/assets/js/participants.js"></script>

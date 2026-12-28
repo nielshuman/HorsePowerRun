@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
+import type { Participant } from "./participants.ts";
 import { register, registrationInput, registrationNumber } from "./registrations.ts";
 
 const HOUR = 60 * 60 * 1000;
@@ -9,11 +10,13 @@ const HOUR = 60 * 60 * 1000;
 interface Options {
   db: Db;
   config: Config;
+  /** The public list, or undefined while it cannot be read. */
+  participants?: () => Promise<Participant[] | undefined>;
   /** Called after a sign-up is saved; not waited for. */
   onRegistered: () => void;
 }
 
-export function createApp({ db, config, onRegistered }: Options) {
+export function createApp({ db, config, participants, onRegistered }: Options) {
   const app = new Hono().basePath("/api");
   // Every sign-up sends an email to an address someone typed, so limit abuse
   const perVisitor = rateLimit(10, HOUR);
@@ -36,6 +39,12 @@ export function createApp({ db, config, onRegistered }: Options) {
       { "Cache-Control": "no-store" },
     ),
   );
+
+  app.get("/participants", async (c) => {
+    const list = await participants?.();
+    if (!list) return c.json({ error: "unavailable" }, 503);
+    return c.json({ participants: list }, 200, { "Cache-Control": "no-store" });
+  });
 
   app.post("/registrations", bodyLimit({ maxSize: 32 * 1024, onError: (c) => c.json({ error: "invalid" }, 413) }), async (c) => {
     if (!config.SIGNUP_OPEN) return c.json({ error: "closed" }, 403);

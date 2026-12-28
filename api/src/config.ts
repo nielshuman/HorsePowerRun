@@ -1,9 +1,19 @@
 import { z } from "zod";
+import type { ServiceAccount } from "./google.ts";
 
 const amount = z
   .string()
   .regex(/^\d+(\.\d{1,2})?$/, "use an amount like 37.50")
   .transform((value) => Math.round(Number(value) * 100));
+
+const serviceAccount = z.string().transform((value, context) => {
+  try {
+    const { client_email, private_key } = JSON.parse(Buffer.from(value, "base64").toString("utf8"));
+    if (client_email && private_key) return { client_email, private_key } as ServiceAccount;
+  } catch {}
+  context.addIssue("use the JSON key file of the service account, in base64");
+  return z.NEVER;
+});
 
 const schema = z.object({
   PORT: z.coerce.number().default(3000),
@@ -24,12 +34,17 @@ const schema = z.object({
   SMTP_PASSWORD: z.string().min(1),
   MAIL_FROM: z.string().min(1),
   MAIL_BCC: z.string().optional(),
+
+  // Without these two, everything works except the organiser's list and the public list
+  GOOGLE_SHEET_ID: z.string().optional(),
+  GOOGLE_SERVICE_ACCOUNT: serviceAccount.optional(),
 });
 
 export type Config = z.infer<typeof schema>;
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
-  const result = schema.safeParse(env);
+  // Left empty means not set
+  const result = schema.safeParse(Object.fromEntries(Object.entries(env).filter(([, value]) => value !== "")));
   if (!result.success) {
     throw new Error(`Environment variables are not right:\n${z.prettifyError(result.error)}`);
   }
