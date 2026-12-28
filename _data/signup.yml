@@ -72,6 +72,9 @@ nl:
     payment: Hoe wilt u het inschrijfgeld betalen?
     pay_online: Vooraf, online
     pay_online_hint: Direct na het inschrijven met iDEAL/Wero, Bancontact, creditcard, debitcard of PayPal. Later betalen of zelf overmaken kan ook, via de bevestigingsmail.
+    currency: Valuta
+    in_euros: In euro’s
+    in_pounds: In Britse ponden
     pay_at_event: Op het evenement
     medal: Wilt u een medaille ontvangen als u de volledige route afrondt?
     remarks: Opmerkingen
@@ -165,6 +168,9 @@ en:
     payment: How would you like to pay the registration fee?
     pay_online: In advance, online
     pay_online_hint: Right after signing up, with iDEAL/Wero, Bancontact, credit card, debit card or PayPal. You can also pay later or by bank transfer, using the confirmation email.
+    currency: Currency
+    in_euros: In euros
+    in_pounds: In pounds
     pay_at_event: At the event
     medal: Would you like to receive a medal if you complete the full route?
     remarks: Remarks
@@ -258,6 +264,9 @@ de:
     payment: Wie möchten Sie die Anmeldegebühr bezahlen?
     pay_online: Im Voraus, online
     pay_online_hint: Direkt nach der Anmeldung mit iDEAL/Wero, Bancontact, Kreditkarte, Debitkarte oder PayPal. Sie können auch später oder per Überweisung bezahlen, über die Bestätigungsmail.
+    currency: Währung
+    in_euros: In Euro
+    in_pounds: In Britischen Pfund
     pay_at_event: Bei der Veranstaltung
     medal: Möchten Sie eine Medaille erhalten, wenn Sie die gesamte Strecke absolvieren?
     remarks: Bemerkungen
@@ -351,6 +360,9 @@ fr:
     payment: Comment souhaitez-vous régler les frais d’inscription ?
     pay_online: À l’avance, en ligne
     pay_online_hint: Juste après l’inscription, par iDEAL/Wero, Bancontact, carte de crédit, carte de débit ou PayPal. Vous pouvez aussi payer plus tard ou par virement, grâce à l’e-mail de confirmation.
+    currency: Devise
+    in_euros: En euros
+    in_pounds: En livres sterling
     pay_at_event: Sur place, le jour de l’événement
     medal: Souhaitez-vous recevoir une médaille si vous terminez tout le parcours ?
     remarks: Remarques

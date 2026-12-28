@@ -1,0 +1,1 @@
+ALTER TABLE "registrations" ADD COLUMN "amount_gbp_pence" integer;

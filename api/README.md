@@ -77,6 +77,9 @@ Who pays in advance goes to Mollie right after signing up. The email has a link 
 working: it gives the open payment, or a new one if that was cancelled or expired. Nobody can pay twice.
 Afterwards people land on `/nl/bedankt`, or on `/nl/betaling` if the payment did not finish.
 
+With prices in pounds set (`COST_PER_..._GBP`), people from the United Kingdom can choose to pay online in
+pounds. Mollie takes those by card and PayPal, and converts them to euros. A bank transfer is always in euros.
+
 The tab `Betalingen` in the sheet shows what came in through Mollie, also refunds made in the Mollie
 dashboard. Only the API changes that tab. A bank transfer outside Mollie is not seen: the organiser ticks
 `Overboeking ontvangen` in `Deelnemers`.

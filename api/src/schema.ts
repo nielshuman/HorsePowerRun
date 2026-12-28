@@ -47,7 +47,8 @@ export const registrations = pgTable(
     pay_in_advance: boolean().notNull(),
     medal: boolean().notNull(),
     remarks: text().notNull(),
-    amount_cents: integer().notNull(), // the price when signing up
+    amount_cents: integer().notNull(), // the price in euros when signing up
+    amount_gbp_pence: integer(), // only for who chose to pay online in pounds: the price for that
 
     // Confirmation email
     confirmation_sent_at: timestamp({ withTimezone: true }),
@@ -73,7 +74,7 @@ export const payments = pgTable("payments", {
     .references(() => registrations.id, { onDelete: "cascade" }),
   mollie_id: text().notNull().unique(),
   created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  amount_cents: integer().notNull(),
+  amount_cents: integer().notNull(), // in pence when the registration has a price in pounds
   returned_cents: integer().notNull().default(0), // refunds and chargebacks
   status: text({ enum: ["open", "pending", "authorized", "paid", "canceled", "expired", "failed"] }).notNull(),
   method: text(), // ideal, creditcard...

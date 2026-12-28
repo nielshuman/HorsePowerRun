@@ -12,8 +12,8 @@
   const submissionId = crypto.randomUUID();
   let costs;
 
-  const euro = (cents) =>
-    (cents / 100).toLocaleString(form.lang === "en" ? "en-GB" : form.lang, { style: "currency", currency: "EUR" });
+  const money = (cents, currency = "EUR") =>
+    (cents / 100).toLocaleString(form.lang === "en" ? "en-GB" : form.lang, { style: "currency", currency });
 
   function show(element, visible) {
     element.hidden = !visible;
@@ -24,10 +24,20 @@
 
   function update() {
     const passengers = Number(passengerCount.value);
-    const extra = form.elements.pay_in_advance.value === "no" ? costs.extra : 0;
+    const payment = form.elements.pay_in_advance.value;
+    const extra = payment === "no" ? costs.extra : 0;
+    const totals = { EUR: costs.participant + passengers * costs.passenger + extra };
+    if (costs.pounds) totals.GBP = costs.pounds.participant + passengers * costs.pounds.passenger;
+    const canChoose = Boolean(costs.pounds) && payment === "yes" && form.elements.country.value === "UK";
+    show(document.getElementById("signup-currency"), canChoose);
+    form.querySelectorAll("[data-total]").forEach((place) => {
+      const currency = place.dataset.total;
+      if (currency in totals) place.textContent = money(totals[currency], currency);
+    });
+    const currency = canChoose ? form.elements.currency.value : "EUR";
     form.querySelectorAll("[data-passenger]").forEach((row) => show(row, row.dataset.passenger <= passengers));
     form.querySelectorAll("[data-other]").forEach((input) => show(input, form.elements[input.dataset.other].value === "other"));
-    document.getElementById("signup-total").textContent = euro(costs.participant + passengers * costs.passenger + extra);
+    document.getElementById("signup-total").textContent = money(totals[currency], currency);
     updateButton();
   }
 
@@ -122,13 +132,13 @@
         status.textContent = unavailable.closed;
         return;
       }
-      costs = { participant: edition.cost_per_participant, passenger: edition.cost_per_passenger, extra: edition.extra_cost_pay_at_event || 0 };
+      costs = { pounds: edition.pounds, participant: edition.cost_per_participant, passenger: edition.cost_per_passenger, extra: edition.extra_cost_pay_at_event || 0 };
     } catch (error) {
       console.error(error);
       status.textContent = unavailable.unavailable;
       return;
     }
-    form.querySelectorAll("[data-cost]").forEach((place) => (place.textContent = euro(costs[place.dataset.cost])));
+    form.querySelectorAll("[data-cost]").forEach((place) => (place.textContent = money(costs[place.dataset.cost])));
     form.querySelectorAll("[data-extra]").forEach((place) => (place.hidden = !costs.extra));
     form.elements.birthdate.max = new Date().toISOString().slice(0, 10);
     form.addEventListener("change", update);

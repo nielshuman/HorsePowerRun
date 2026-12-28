@@ -80,7 +80,7 @@ function sendNext(db: Db, config: Config, sendMail: SendMail): Promise<boolean> 
         await update({ paid_email_sent_at: now });
       } else {
         const all = await tx.select().from(payments).where(eq(payments.registration_id, registration.id));
-        const { status } = paymentState(registration.amount_cents, all);
+        const { status } = paymentState(registration, all);
         await sendMail({ to: registration.email, ...confirmationEmail(registration, config, status) });
         await update({
           confirmation_sent_at: now,

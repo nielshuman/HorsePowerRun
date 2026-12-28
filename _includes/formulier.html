@@ -144,6 +144,17 @@ Field names are the same as in api/src/registrations.ts.
         <input class="form-check-input" type="radio" name="pay_in_advance" id="signup-pay-online" value="yes" required aria-describedby="signup-pay-online-hint">
         <label class="form-check-label" for="signup-pay-online"><strong>{{ t.finish.pay_online }}</strong></label>
         <div id="signup-pay-online-hint">{{ t.finish.pay_online_hint }}</div>
+        {% comment %} For the United Kingdom, if the API has prices in pounds {% endcomment %}
+        <div id="signup-currency" class="mt-2" role="radiogroup" aria-label="{{ t.finish.currency }}" hidden>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="currency" id="signup-currency-eur" value="EUR" checked>
+            <label class="form-check-label" for="signup-currency-eur">{{ t.finish.in_euros }}: <strong data-total="EUR"></strong></label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="currency" id="signup-currency-gbp" value="GBP">
+            <label class="form-check-label" for="signup-currency-gbp">{{ t.finish.in_pounds }}: <strong data-total="GBP"></strong></label>
+          </div>
+        </div>
       </div>
       <div class="form-check">
         <input class="form-check-input" type="radio" name="pay_in_advance" id="signup-pay-at-event" value="no">

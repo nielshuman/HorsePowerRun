@@ -2,15 +2,16 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Mollie, MolliePayment } from "./mollie.ts";
-import { registrationNumber } from "./registrations.ts";
+import { onlinePrice, registrationNumber } from "./registrations.ts";
 import { payments, registrations, type Payment, type Registration } from "./schema.ts";
 
 const LOCALES = { nl: "nl_NL", en: "en_GB", de: "de_DE", fr: "fr_FR" };
 
-const cents = (amount?: { value: string }) => Math.round(Number(amount?.value ?? 0) * 100);
+const toCents = (amount?: { value: string }) => Math.round(Number(amount?.value ?? 0) * 100);
 
 /** Where a registration stands, from all payments made for it. */
-export function paymentState(amount: number, all: Payment[]) {
+export function paymentState(registration: Registration, all: Payment[]) {
+  const { cents: amount } = onlinePrice(registration);
   const paid = all.filter((payment) => payment.status === "paid");
   const returned = paid.reduce((sum, payment) => sum + payment.returned_cents, 0);
   const received = paid.reduce((sum, payment) => sum + payment.amount_cents, 0) - returned;
@@ -41,7 +42,7 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
         status: payment.status,
         method: payment.method,
         paid_at: payment.paidAt ? new Date(payment.paidAt) : null,
-        returned_cents: cents(payment.amountRefunded) + cents(payment.amountChargedBack),
+        returned_cents: toCents(payment.amountRefunded) + toCents(payment.amountChargedBack),
       })
       .where(eq(payments.mollie_id, mollieId))
       .returning({ registration_id: payments.registration_id });
@@ -73,12 +74,13 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
         const payment = await refresh(latest.mollie_id, tx);
         if (payment.status === "open" && payment._links.checkout) return payment._links.checkout.href;
       }
-      const { status } = paymentState(registration.amount_cents, await paymentsOf(registration, tx));
+      const { status } = paymentState(registration, await paymentsOf(registration, tx));
       if (status !== "open") return undefined;
 
       const number = registrationNumber(registration);
+      const { currency, cents } = onlinePrice(registration);
       const payment = await mollie.create({
-        amount: { currency: "EUR", value: (registration.amount_cents / 100).toFixed(2) },
+        amount: { currency, value: (cents / 100).toFixed(2) },
         description: `HorsePowerRun ${number} ${registration.first_name} ${registration.last_name}`,
         redirectUrl: `${config.SITE_URL}/api/paid/${registration.pay_token}`,
         webhookUrl: `${config.SITE_URL}/api/mollie/webhook`,
@@ -88,7 +90,7 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
       await tx.insert(payments).values({
         registration_id: registration.id,
         mollie_id: payment.id,
-        amount_cents: registration.amount_cents,
+        amount_cents: cents,
         status: payment.status,
       });
       return payment._links.checkout?.href;
@@ -99,7 +101,7 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
   async function status(registration: Registration): Promise<PaymentStatus> {
     const [latest] = await paymentsOf(registration);
     if (latest && ["open", "pending", "authorized"].includes(latest.status)) await refresh(latest.mollie_id);
-    return paymentState(registration.amount_cents, await paymentsOf(registration)).status;
+    return paymentState(registration, await paymentsOf(registration)).status;
   }
 
   /** Mollie says that something changed. It only tells which payment. */

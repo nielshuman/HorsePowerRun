@@ -12,8 +12,8 @@ import { setup, signUp } from "./helpers.ts";
 
 const SITE = "https://horsepowerrun.nl";
 
-async function setupPayments() {
-  const base = await setup({ MOLLIE_API_KEY: "test_key" });
+async function setupPayments(changes = {}) {
+  const base = await setup({ MOLLIE_API_KEY: "test_key", ...changes });
   const fake = fakeMollie();
   const payments = paymentService(base.db, base.config, fake.mollie);
   const app = createApp({ db: base.db, config: base.config, payments, onChange: () => {} });
@@ -188,4 +188,39 @@ test("the email waits for the payment, and has a link to pay only when that is n
   assert.equal(sent.length, 5, "and says once that the later payment was received");
   assert.match(sent[4].text, /^Betaling ontvangen\n.*37,50 ontvangen/s);
   assert.doesNotMatch(sent[4].html, /api\/pay|IBAN/);
+});
+
+test("people from the United Kingdom can choose to pay in pounds", async () => {
+  const pounds = { COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25" };
+  const { db, config, app, fake, post, register, open, webhook } = await setupPayments(pounds);
+  const edition = (await (await app.request("/api/edition")).json()) as any;
+  assert.deepEqual(edition.pounds, { participant: 3500, passenger: 2500 });
+
+  const british = { lang: "en", country: "UK", passengers: ["Someone Else"] };
+  const pay = (await register({ ...british, currency: "GBP" })).pay_url!;
+  await open(pay);
+  assert.deepEqual(fake.payments.get("tr_1")!.asked.amount, { currency: "GBP", value: "60.00" });
+
+  const [registration] = await db.select().from(registrations);
+  assert.equal(registration.amount_cents, 6500, "the price in euros is kept too");
+  const { text } = confirmationEmail(registration, config);
+  assert.match(text, /fee of £60\.00 online/);
+  assert.match(text, /transfer €65\.00 to IBAN/);
+
+  fake.change("tr_1", { status: "paid", method: "creditcard" });
+  await webhook("tr_1");
+  assert.equal(await open(pay), `${SITE}/en/bedankt`);
+  const google = fakeGoogle();
+  await updateSheet(db, google.sheet);
+  assert.deepEqual(google.rows("Betalingen")[1].slice(2, 4), ["Betaald", 60]);
+
+  await open((await register(british)).pay_url!);
+  assert.equal(fake.payments.get("tr_2")!.asked.amount.currency, "EUR", "only for who chooses it");
+
+  for (const changes of [{ country: "NL" }, { pay_in_advance: false }]) {
+    const { status, body } = await post(signUp({ ...british, currency: "GBP", ...changes }));
+    assert.deepEqual([status, body.fields], [422, ["currency"]]);
+  }
+  const without = await setup({ MOLLIE_API_KEY: "test_key" });
+  assert.equal((await without.post(signUp({ ...british, currency: "GBP" }))).status, 422);
 });

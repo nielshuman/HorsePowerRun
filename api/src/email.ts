@@ -1,6 +1,6 @@
 import type { Config } from "./config.ts";
 import type { PaymentStatus } from "./payments.ts";
-import { registrationNumber } from "./registrations.ts";
+import { onlinePrice, registrationNumber } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 
 const LOCALES = { nl: "nl-NL", en: "en-GB", de: "de-DE", fr: "fr-FR" };
@@ -23,7 +23,7 @@ interface Strings {
   payButton: string;
   buttonFails: string;
   alreadyPaid: string;
-  transferInstead: (iban: string, name: string, reference: string) => string;
+  transferInstead: (amount: string, iban: string, name: string, reference: string) => string;
   transfer: (amount: string, iban: string, name: string, reference: string) => string;
   payBefore: (date: string) => string;
   payAtEvent: (amount: string) => string;
@@ -49,8 +49,8 @@ const strings: Record<Registration["lang"], Strings> = {
     payButton: "Online betalen",
     buttonFails: "Werkt de knop niet? Ga naar:",
     alreadyPaid: "Hebt u al betaald? Dan hoeft u niets meer te doen.",
-    transferInstead: (iban, name, reference) =>
-      `Liever zelf overmaken? Dat kan naar IBAN ${iban} ten name van ${name}, onder vermelding van ${reference}.`,
+    transferInstead: (amount, iban, name, reference) =>
+      `Liever zelf overmaken? Maak dan ${amount} over naar IBAN ${iban} ten name van ${name}, onder vermelding van ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `U kunt het inschrijfgeld van ${amount} overmaken naar IBAN ${iban} ten name van ${name}, onder vermelding van ${reference}.`,
     payBefore: (date) => `Wij verzoeken u om dit vóór ${date} te doen.`,
@@ -75,8 +75,8 @@ const strings: Record<Registration["lang"], Strings> = {
     payButton: "Pay online",
     buttonFails: "Button not working? Go to:",
     alreadyPaid: "Have you already paid? Then there is nothing more to do.",
-    transferInstead: (iban, name, reference) =>
-      `Prefer a bank transfer? Please use IBAN ${iban} in the name of ${name}, quoting ${reference}.`,
+    transferInstead: (amount, iban, name, reference) =>
+      `Prefer a bank transfer? Please transfer ${amount} to IBAN ${iban} in the name of ${name}, quoting ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `You can transfer the registration fee of ${amount} to IBAN ${iban} in the name of ${name}, quoting ${reference}.`,
     payBefore: (date) => `We kindly ask you to do this before ${date}.`,
@@ -101,8 +101,8 @@ const strings: Record<Registration["lang"], Strings> = {
     payButton: "Online bezahlen",
     buttonFails: "Funktioniert der Button nicht? Gehen Sie zu:",
     alreadyPaid: "Haben Sie schon bezahlt? Dann brauchen Sie nichts mehr zu tun.",
-    transferInstead: (iban, name, reference) =>
-      `Möchten Sie lieber überweisen? Das geht auf das Konto IBAN ${iban} von ${name} mit dem Verwendungszweck ${reference}.`,
+    transferInstead: (amount, iban, name, reference) =>
+      `Möchten Sie lieber überweisen? Überweisen Sie ${amount} auf das Konto IBAN ${iban} von ${name} mit dem Verwendungszweck ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `Sie können die Anmeldegebühr von ${amount} auf das Konto IBAN ${iban} von ${name} überweisen. Bitte geben Sie ${reference} als Verwendungszweck an.`,
     payBefore: (date) => `Wir bitten Sie, dies vor dem ${date} zu tun.`,
@@ -127,8 +127,8 @@ const strings: Record<Registration["lang"], Strings> = {
     payButton: "Payer en ligne",
     buttonFails: "Le bouton ne fonctionne pas ? Rendez-vous sur :",
     alreadyPaid: "Vous avez déjà payé ? Vous n’avez plus rien à faire.",
-    transferInstead: (iban, name, reference) =>
-      `Vous préférez un virement ? Utilisez le compte IBAN ${iban} au nom de ${name}, en indiquant la référence ${reference}.`,
+    transferInstead: (amount, iban, name, reference) =>
+      `Vous préférez un virement ? Versez ${amount} sur le compte IBAN ${iban} au nom de ${name}, en indiquant la référence ${reference}.`,
     transfer: (amount, iban, name, reference) =>
       `Vous pouvez virer les frais d’inscription de ${amount} sur le compte IBAN ${iban} au nom de ${name}, en indiquant la référence ${reference}.`,
     payBefore: (date) => `Nous vous prions de le faire avant le ${date}.`,
@@ -144,7 +144,8 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
     new Date(iso).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
 
   const reference = registrationNumber(r);
-  const amount = euro(r);
+  const amount = money(r, { currency: "EUR", cents: r.amount_cents });
+  const online = money(r, onlinePrice(r));
 
   const details = [
     [s.number, reference],
@@ -161,9 +162,9 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
   const link = canPayOnline ? `${config.SITE_URL}/api/pay/${r.pay_token}` : undefined;
   let payment: string[];
   if (status === "paid" || status === "pending") {
-    payment = [s[status](amount)];
+    payment = [s[status](online)];
   } else if (link) {
-    payment = [s.transferInstead(config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before, s.alreadyPaid];
+    payment = [s.transferInstead(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before, s.alreadyPaid];
   } else if (r.pay_in_advance) {
     payment = [s.transfer(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before];
   } else {
@@ -176,7 +177,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
       s.title,
       s.intro,
       details.map(([label, value]) => `${label}: ${value}`).join("\n"),
-      ...(link ? [`${s.payOnline(amount)}\n${link}`] : []),
+      ...(link ? [`${s.payOnline(online)}\n${link}`] : []),
       payment.join("\n"),
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
@@ -186,7 +187,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
       ...details.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`),
       ...(link
         ? [
-            `<p><strong>${escapeHtml(s.payOnline(amount))}</strong></p>`,
+            `<p><strong>${escapeHtml(s.payOnline(online))}</strong></p>`,
             button(link, s.payButton),
             `<p>${escapeHtml(s.buttonFails)} <a href="${link}">${link}</a></p>`,
           ]
@@ -208,21 +209,21 @@ export function paidEmail(r: Registration) {
     subject: `HorsePowerRun ${r.edition}`,
     text: [
       s.paidTitle,
-      s.paid(euro(r)),
+      s.paid(money(r, onlinePrice(r))),
       details.map(([label, value]) => `${label}: ${value}`).join("\n"),
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
     html: [
       `<h2>${escapeHtml(s.paidTitle)}</h2>`,
-      `<p>${escapeHtml(s.paid(euro(r)))}</p>`,
+      `<p>${escapeHtml(s.paid(money(r, onlinePrice(r))))}</p>`,
       ...details.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`),
       `<p>${escapeHtml(s.greetings)}<br>Team HorsePowerRun</p>`,
     ].join("\n"),
   };
 }
 
-const euro = (r: Registration) =>
-  (r.amount_cents / 100).toLocaleString(LOCALES[r.lang], { style: "currency", currency: "EUR" });
+const money = (r: Registration, { currency, cents }: ReturnType<typeof onlinePrice>) =>
+  (cents / 100).toLocaleString(LOCALES[r.lang], { style: "currency", currency });
 
 /** A table, because Outlook ignores padding on a link. */
 function button(link: string, text: string) {

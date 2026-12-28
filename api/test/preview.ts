@@ -14,7 +14,7 @@ import { db, testConfig } from "./helpers.ts";
 
 const site = process.argv[2] ?? join(import.meta.dirname, "../../_site");
 const SITE_URL = "http://127.0.0.1:4100";
-const config = testConfig({ SIGNUP_OPEN: process.env.SIGNUP_OPEN ?? "true", MOLLIE_API_KEY: "test_key", SITE_URL, EXTRA_COST_PAY_AT_EVENT: "5.00" });
+const config = testConfig({ SIGNUP_OPEN: process.env.SIGNUP_OPEN ?? "true", MOLLIE_API_KEY: "test_key", SITE_URL, COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25", EXTRA_COST_PAY_AT_EVENT: "5.00" });
 
 const { sheet } = fakeGoogle();
 const fake = fakeMollie(`${SITE_URL}/fake-mollie`);

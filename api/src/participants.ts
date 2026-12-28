@@ -2,7 +2,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "./db.ts";
 import type { Cell, GoogleSheet } from "./google.ts";
 import { paymentState } from "./payments.ts";
-import { registrationNumber } from "./registrations.ts";
+import { onlinePrice, registrationNumber } from "./registrations.ts";
 import { payments, registrations, type Payment, type Registration } from "./schema.ts";
 
 // The organiser's list in Google Sheets. We add one row per sign-up and never touch it again:
@@ -18,7 +18,7 @@ const CANCELLED = "Afgemeld";
 const PAYMENTS_TAB = "Betalingen";
 const PAYMENT_STATUS = "Online betaling";
 
-type Value = Cell | { date: string } | { euros: number } | { formula: string };
+type Value = Cell | { date: string } | { euros: number } | { pounds: number } | { formula: string };
 
 const yesNo = (value: boolean) => (value ? "Ja" : "Nee");
 const TYPES = { solo: "Solo", sidecar: "Zijspan", forecar: "Forecar", tricycle: "Driewieler" };
@@ -78,13 +78,13 @@ const STATUS = {
 const PAYMENT_COLUMNS = [NUMBER, "Naam", "Status", "Ontvangen", "Betaald op", "Betaalwijze"];
 
 function paymentCells(r: Registration, all: Payment[]): Value[] {
-  const { status, received } = paymentState(r.amount_cents, all);
+  const { status, received } = paymentState(r, all);
   const paid = all.findLast((payment) => payment.status === "paid");
   return [
     registrationNumber(r),
     `${r.first_name} ${r.last_name}`,
     status === "open" && !r.pay_in_advance ? "" : STATUS[status],
-    { euros: received / 100 },
+    onlinePrice(r).currency === "GBP" ? { pounds: received / 100 } : { euros: received / 100 },
     paid?.paid_at ? { date: dutchDate(paid.paid_at) } : "",
     paid?.method ?? "",
   ];
@@ -188,9 +188,10 @@ function cell(value: Value | undefined): object {
       userEnteredFormat: { numberFormat: { type: "DATE", pattern: "dd-mm-yyyy" } },
     };
   }
+  const [amount, pattern] = "pounds" in value ? [value.pounds, "£ 0.00"] : [value.euros, "€ 0.00"];
   return {
-    userEnteredValue: { numberValue: value.euros },
-    userEnteredFormat: { numberFormat: { type: "CURRENCY", pattern: "€ 0.00" } },
+    userEnteredValue: { numberValue: amount },
+    userEnteredFormat: { numberFormat: { type: "CURRENCY", pattern } },
   };
 }
 
