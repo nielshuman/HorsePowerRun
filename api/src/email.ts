@@ -6,6 +6,7 @@ import type { Registration } from "./schema.ts";
 const LOCALES = { nl: "nl-NL", en: "en-GB", de: "de-DE", fr: "fr-FR" };
 
 interface Strings {
+  subject: string;
   title: string;
   intro: string;
   number: string;
@@ -32,6 +33,7 @@ interface Strings {
 
 const strings: Record<Registration["lang"], Strings> = {
   nl: {
+    subject: "Inschrijving gelukt",
     title: "De inschrijving is gelukt!",
     intro: "U bent nu ingeschreven voor de HorsePowerRun. We hebben de volgende informatie geregistreerd:",
     number: "Inschrijfnummer",
@@ -58,6 +60,7 @@ const strings: Record<Registration["lang"], Strings> = {
     greetings: "Groeten,",
   },
   en: {
+    subject: "Registration complete",
     title: "Your registration was successful!",
     intro: "You are now on the list of participants for the HorsePowerRun. We have received the following information:",
     number: "Registration number",
@@ -84,6 +87,7 @@ const strings: Record<Registration["lang"], Strings> = {
     greetings: "Kind regards,",
   },
   de: {
+    subject: "Anmeldung erfolgreich",
     title: "Ihre Anmeldung war erfolgreich!",
     intro: "Sie stehen jetzt auf der Teilnehmerliste des HorsePowerRun. Wir haben die folgenden Informationen erhalten:",
     number: "Anmeldenummer",
@@ -110,6 +114,7 @@ const strings: Record<Registration["lang"], Strings> = {
     greetings: "Mit freundlichen Grüßen",
   },
   fr: {
+    subject: "Inscription confirmée",
     title: "Votre inscription a bien été enregistrée !",
     intro: "Vous êtes désormais inscrit à la HorsePowerRun. Nous avons reçu les informations suivantes :",
     number: "Numéro d’inscription",
@@ -172,7 +177,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
   }
 
   return {
-    subject: `HorsePowerRun ${r.edition}`,
+    subject: `${s.subject} – HorsePowerRun ${r.edition}`,
     text: [
       s.title,
       s.intro,
@@ -181,54 +186,111 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
       payment.join("\n"),
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
-    html: [
-      `<h2>${escapeHtml(s.title)}</h2>`,
-      `<p>${escapeHtml(s.intro)}</p>`,
-      ...details.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`),
+    html: layout(r, config, s.title, [
+      text(s.intro),
+      table(details),
       ...(link
         ? [
-            `<p><strong>${escapeHtml(s.payOnline(online))}</strong></p>`,
-            button(link, s.payButton),
-            `<p>${escapeHtml(s.buttonFails)} <a href="${link}">${link}</a></p>`,
+            box([
+              text(s.payOnline(online), "font-weight: bold;"),
+              button(link, s.payButton),
+              `<p style="margin: 0; ${FONT} font-size: 13px; color: #5c636a;">${escapeHtml(s.buttonFails)}<br>
+<a href="${link}" style="color: #5c636a; word-break: break-all;">${link}</a></p>`,
+            ]),
+            payment.map((line) => text(line)).join(GAP),
           ]
-        : []),
-      `<p>${payment.map(escapeHtml).join("<br>")}</p>`,
-      `<p>${escapeHtml(s.greetings)}<br>Team HorsePowerRun</p>`,
-    ].join("\n"),
+        : [box([text(payment.join(" "), "font-weight: bold;")], status === "paid")]),
+    ]),
   };
 }
 
 /** For who pays after the confirmation was sent. */
-export function paidEmail(r: Registration) {
+export function paidEmail(r: Registration, config: Config) {
   const s = strings[r.lang];
   const details = [
     [s.number, registrationNumber(r)],
     [s.name, `${r.first_name} ${r.last_name}`],
   ];
   return {
-    subject: `HorsePowerRun ${r.edition}`,
+    subject: `${s.paidTitle} – HorsePowerRun ${r.edition}`,
     text: [
       s.paidTitle,
       s.paid(money(r, onlinePrice(r))),
       details.map(([label, value]) => `${label}: ${value}`).join("\n"),
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
-    html: [
-      `<h2>${escapeHtml(s.paidTitle)}</h2>`,
-      `<p>${escapeHtml(s.paid(money(r, onlinePrice(r))))}</p>`,
-      ...details.map(([label, value]) => `<p><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</p>`),
-      `<p>${escapeHtml(s.greetings)}<br>Team HorsePowerRun</p>`,
-    ].join("\n"),
+    html: layout(r, config, s.paidTitle, [
+      box([text(s.paid(money(r, onlinePrice(r))), "font-weight: bold;")], true),
+      table(details),
+    ]),
   };
 }
 
 const money = (r: Registration, { currency, cents }: ReturnType<typeof onlinePrice>) =>
   (cents / 100).toLocaleString(LOCALES[r.lang], { style: "currency", currency });
 
-/** A table, because Outlook ignores padding on a link. */
-function button(link: string, text: string) {
-  return `<table cellspacing="0" cellpadding="0"><tr><td style="border-radius: 2px;" bgcolor="#262941">
-<a href="${link}" target="_blank" style="padding: 8px 20px; border: 1px solid #262941; border-radius: 2px; font-family: Helvetica, Arial, sans-serif; font-size: 14px; color: #ffffff; text-decoration: none; font-weight: bold; display: inline-block;">${escapeHtml(text)}</a>
+// The look of the emails. Outlook for Windows shows them with Word, which ignores margins around tables,
+// padding on anything but a table cell, and max-width. So: tables, space from cells, and the font on
+// every piece of text. Rounded corners are extra, for who can show them.
+
+const FONT = "font-family: Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; color: #212529;";
+const TABLE = 'role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0"';
+const GAP = `<table ${TABLE}><tr><td height="12" style="height: 12px; font-size: 12px; line-height: 12px;">&nbsp;</td></tr></table>`;
+
+function layout(r: Registration, config: Config, title: string, parts: string[]) {
+  const signature = `<p style="margin: 0; ${FONT}">${escapeHtml(strings[r.lang].greetings)}<br>Team HorsePowerRun</p>`;
+  const heading = `<h1 style="margin: 0; ${FONT} font-size: 24px; line-height: 30px; font-weight: bold;">${escapeHtml(title)}</h1>`;
+  const rows = [heading, ...parts, signature].map(
+    (part) => `<tr><td bgcolor="#ffffff" style="padding: 0 24px 24px 24px;">${part}</td></tr>`,
+  );
+  return `<!DOCTYPE html>
+<html lang="${r.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${escapeHtml(title)}</title>
+</head>
+<body bgcolor="#f1f3f5" style="margin: 0; padding: 0; background-color: #f1f3f5;">
+<table ${TABLE} bgcolor="#f1f3f5"><tr><td align="center" style="padding: 24px 12px 24px 12px;">
+<!--[if mso]><table role="presentation" width="600" border="0" cellspacing="0" cellpadding="0" align="center"><tr><td><![endif]-->
+<table ${TABLE} bgcolor="#ffffff" style="max-width: 600px; text-align: left;">
+<tr><td bgcolor="#343a40" style="padding: 16px 24px 16px 24px; border-radius: 8px 8px 0 0;">
+<table role="presentation" border="0" cellspacing="0" cellpadding="0"><tr>
+<td width="55" valign="middle"><img src="${config.SITE_URL}/assets/img/logo_burned.png" width="39" height="50" alt="" border="0" style="display: block;"></td>
+<td valign="middle" style="${FONT} font-size: 20px; font-weight: bold; color: #ffffff;">HorsePowerRun ${r.edition}</td>
+</tr></table>
+</td></tr>
+<tr><td height="24" style="height: 24px; font-size: 24px; line-height: 24px;">&nbsp;</td></tr>
+${rows.join("\n")}
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body>
+</html>`;
+}
+
+const text = (content: string, style = "") => `<p style="margin: 0; ${FONT} ${style}">${escapeHtml(content)}</p>`;
+
+function table(rows: string[][]) {
+  const cell = `padding: 8px 12px 8px 0; border-bottom: 1px solid #dee2e6; ${FONT} font-size: 15px;`;
+  const lines = rows.map(
+    ([label, value]) =>
+      `<tr><td width="40%" valign="top" style="${cell} color: #5c636a;">${escapeHtml(label)}</td><td valign="top" style="${cell}">${escapeHtml(value)}</td></tr>`,
+  );
+  return `<table width="100%" border="0" cellspacing="0" cellpadding="0">${lines.join("\n")}</table>`;
+}
+
+/** Makes the payment stand out; green when it was received. */
+function box(parts: string[], good = false) {
+  const [background, line] = good ? ["#e6f4ea", "#2e7d32"] : ["#f1f3f5", "#343a40"];
+  return `<table ${TABLE}><tr><td bgcolor="${background}" style="padding: 16px 16px 16px 16px; border-left: 4px solid ${line};">${parts.join(GAP)}</td></tr></table>`;
+}
+
+/** Outlook takes the space around the text from the cell (mso-padding-alt), the others from the link. */
+function button(link: string, label: string) {
+  return `<table role="presentation" border="0" cellspacing="0" cellpadding="0"><tr><td align="center" bgcolor="#343a40" style="border-radius: 4px; mso-padding-alt: 12px 24px 12px 24px;">
+<a href="${link}" target="_blank" style="display: inline-block; padding: 12px 24px 12px 24px; ${FONT} font-weight: bold; color: #ffffff; text-decoration: none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 

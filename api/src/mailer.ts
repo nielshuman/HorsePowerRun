@@ -76,7 +76,7 @@ function sendNext(db: Db, config: Config, sendMail: SendMail): Promise<boolean> 
     try {
       const now = new Date();
       if (registration.confirmation_sent_at) {
-        await sendMail({ to: registration.email, ...paidEmail(registration) });
+        await sendMail({ to: registration.email, ...paidEmail(registration, config) });
         await update({ paid_email_sent_at: now });
       } else {
         const all = await tx.select().from(payments).where(eq(payments.registration_id, registration.id));
