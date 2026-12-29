@@ -111,11 +111,12 @@ corrected, sorted, coloured and copied freely.
 - Columns may be moved, removed or added. Do not rename them: the API finds them by name.
 - `Betaalt via` says what someone chose: `Online` or `Overboeking`.
 - `Online betaling` shows the status from the tab `Betalingen`. Copies of the tab in the same file show it too.
-- Do not change `Nummer`, and keep the names of the tab, `Nummer`, `Afgemeld` and `Te beoordelen` as they are.
-- Tick `Afgemeld` to take someone off the public list.
+- Do not change `Nummer`, and keep the names of the tab, `Nummer` and `Te beoordelen` as they are.
+- Someone cancels: delete the row, which also takes them off the public list. It does not come back. To keep the row,
+  add a column `Afgemeld` with checkboxes and tick it.
 - A motorcycle from 1921 up to 1929 is a request; newer ones are refused. `Te beoordelen` is then ticked, which keeps it off the public list.
-  Accepted: untick it, and send the person the link in `Betaallink` with the payment information. Refused: tick
-  `Afgemeld`. A list from before these columns existed gets them by typing their names in the first row.
+  Accepted: untick it, and send the person the link in `Betaallink` with the payment information. Refused: delete
+  the row. A list from before these columns existed gets them by typing their names in the first row.
 - Someone who signed up by email can be added by hand, without a number.
 - Changes show up on the website within a minute or two. They do not go back to the database.
 
@@ -139,7 +140,7 @@ the live one is not open to the internet.
 ### Try the form
 
 On the website, https://horsepowerrun.nl/testsignup opens the form with a button that fills it in. Sending it is a real
-sign-up, and with the live Mollie key also a real payment. Tick `Afgemeld` afterwards to take it off the public list.
+sign-up, and with the live Mollie key also a real payment. Delete the row afterwards to take it off the public list.
 
 On your own computer: build the website with a page that includes the form, then run `node test/preview.ts`
 (or `node test/preview.ts path/to/_site`). It keeps data in memory and prints emails instead of

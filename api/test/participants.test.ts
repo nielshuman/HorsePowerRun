@@ -67,11 +67,14 @@ test("the public list shows the organiser's corrections and no personal details"
   assert.deepEqual((await get()).body, { participants: [] }, "no tab yet");
 
   await post(signUp({ first_name: "Jan" }));
+  await post(signUp({ first_name: "Verwijderde" }));
   await post(signUp({ first_name: "Afgemelde" }));
   await updateSheet(db, google.sheet);
   const rows = google.rows(TAB);
   rows[1][rows[0].indexOf("Model")] = "Type 2";
-  rows[2][rows[0].indexOf("Afgemeld")] = true;
+  rows.splice(2, 1);
+  rows[0].push("Afgemeld"); // the organiser may add this column
+  rows[2].push(true);
   rows.push(rows[0].map((name) => (name === "Achternaam" ? "Handmatig" : ""))); // added by hand
   rows.push(["", ""]);
 
@@ -89,9 +92,9 @@ test("the public list shows the organiser's corrections and no personal details"
   t.mock.timers.tick(61_000);
   assert.deepEqual((await get()).body.participants, expected, "keeps the last list when Google fails");
 
-  // Renaming the column must not bring back who cancelled
+  // Without its first row the list cannot be read, so keep the last one
   google.down = false;
-  rows[0][rows[0].indexOf("Afgemeld")] = "Weg";
+  rows[0][rows[0].indexOf("Nummer")] = "Weg";
   t.mock.timers.tick(61_000);
   assert.deepEqual((await get()).body.participants, expected);
 });
