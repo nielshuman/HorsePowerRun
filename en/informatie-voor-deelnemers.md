@@ -76,7 +76,7 @@ The vehicle must have been manufactured no later than 31 December 1920. In consu
 5. **Check-in**\
    On the day of the event, participants must report to the event office between 08:30 and 09:30.
 6. The participant signs the *sign-on* list, accepting responsibility and liability for the rider and machine during the event and releasing the organiser from all liability.\
-   The organiser has liability insurance through the Veteraan Motoren Club.
+   The organiser has third-party liability insurance through the Veteraan Motoren Club.
 7. The participant receives the programme booklet, refreshment vouchers for the event and a rider number, which must be attached to the front of the vehicle.
 8. **Environmental mat**\
    The use of an environmental mat is mandatory. The mat must measure at least 80 x 50 centimetres. Participants may bring their own environmental mat or buy one for €5 from the Stichting HorsePower Run.
@@ -84,4 +84,4 @@ The vehicle must have been manufactured no later than 31 December 1920. In consu
    The participation fee is {% include price.html of="participant" %} per vehicle, preferably paid in advance.\
    Payment on the day of the event is also possible{% include price.html of="extra" %}. \
    The fee for a passenger is {% include price.html of="passenger" %} per person.\
-   Included for participants and passengers: coffee with a treat along the way and an extensive lunch.
+   Coffee and a treat along the way, as well as a full lunch, are included for participants and passengers.

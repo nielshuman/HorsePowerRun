@@ -40,7 +40,7 @@ Il n’y a pas de station-service directement sur le parcours. Les participants 
 
 #### Voiture-balai
 
-Une voiture-balai suivra le parcours pour récupérer les participants qui doivent abandonner, ainsi que leurs machines. Vous pouvez aussi appeler la voiture-balai si, par exemple, vous avez quitté le parcours et avez besoin d’aide pour le retrouver. Les coordonnées seront communiquées ultérieurement. La voiture-balai partira environ 15 min après le dernier participant.
+Une voiture-balai suivra le parcours pour récupérer les participants qui doivent abandonner, ainsi que leurs machines. Vous pouvez aussi appeler la voiture-balai si, par exemple, vous avez quitté le parcours et avez besoin d’aide pour le retrouver. Les coordonnées seront communiquées ultérieurement. La voiture-balai partira environ 15 min après le départ du dernier participant.
 
 #### Tenue
 
@@ -63,9 +63,9 @@ La 43e édition aura lieu le dimanche 19 avril 2026.
    * moto avec side-car
    * tricycle / forecar
 
-Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. En accord avec nous, une exception est possible jusqu’à l’année 1929 incluse, par exemple si le modèle a été lancé avant 1921 mais que le véhicule a été construit un peu plus tard. Si le véhicule n’a encore jamais pris le départ de la HorsePowerRun, vous devez prouver qu’il remplit les conditions de participation. Vous pouvez le faire de deux façons :
-   * en indiquant sur le formulaire d’inscription du site le numéro du certificat Pioneer délivré pour la machine ; ou
-   * en nous envoyant par e-mail des documents permettant de dater le véhicule (brochures, informations tirées de publications de la marque, certificat de datation du VMC, numéros de moteur et de cadre, etc.).
+Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. En accord avec nous, une exception est possible jusqu’à l’année 1929 incluse, par exemple si le modèle a été lancé avant 1921 mais que le véhicule a été construit un peu plus tard. Si le véhicule n’a encore jamais pris le départ de la HorsePowerRun, vous devez prouver qu’il remplit les conditions de participation. Pour cela, vous pouvez :
+   * indiquer sur le formulaire d’inscription du site le numéro du certificat Pioneer délivré pour la machine ; ou
+   * nous envoyer par e-mail des documents permettant de dater le véhicule (brochures, informations tirées de publications de la marque, certificat de datation du VMC, numéros de moteur et de cadre, etc.).
 2. **Permis de conduire**\
    Le participant doit être titulaire d’un permis de conduire valide pour le véhicule qu’il conduira.
 3. **Certificat d'immatriculation et assurance**\

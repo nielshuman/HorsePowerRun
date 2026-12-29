@@ -9,4 +9,4 @@ _template: pagina
 Fee per passenger: {% include price.html of="passenger" %}\
 You can also pay at the event{% include price.html of="extra" %}.
 
-Included for participants and passengers: coffee with a treat along the way and an extensive lunch.
+Included for participants and passengers: coffee with a treat along the way and a full lunch.
