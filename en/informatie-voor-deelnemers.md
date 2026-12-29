@@ -52,7 +52,7 @@ The closing event will take place in the centre of Jubbega.
 # HorsePowerRun regulations {#b}
 
 The International HorsePowerRun starts from Jubbega.\
-The 43rd edition will take place on Sunday 19 April 2026.
+The 44th edition will take place on {% include event_date.html %}.
 
 **The following rules apply.**
 

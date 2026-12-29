@@ -7,7 +7,7 @@ _template: pagina
 
 # Contact
 
-**Email**: [horsepowerrun@gmail.com](mailto:horsepowerrun@gmail.com)
+**Email**: [info@horsepowerrun.nl](mailto:info@horsepowerrun.nl)
 
 **Post**: Petrus Campersingel 19, 9713 AC Groningen 
 

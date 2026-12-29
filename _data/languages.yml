@@ -1,6 +1,7 @@
 # Used by the language switcher, the footer, the tags for search engines and message.html
 - code: nl
   name: Nederlands
+  countdown: [Dagen, Uren, Minuten, Seconden]
   description: De HorsePowerRun is een jaarlijkse toerrit in Noord-Nederland voor motorfietsen tot en met bouwjaar 1920.
   secretary: secretaris HPR
   unavailable:
@@ -12,6 +13,7 @@
   to_homepage: Naar de homepage
 - code: en
   name: English
+  countdown: [Days, Hours, Minutes, Seconds]
   description: The HorsePowerRun is a yearly touring ride in the north of the Netherlands for motorcycles built up to and including 1920.
   secretary: HPR secretary
   unavailable:
@@ -23,6 +25,7 @@
   to_homepage: Go to the homepage
 - code: de
   name: Deutsch
+  countdown: [Tage, Stunden, Minuten, Sekunden]
   description: Der HorsePowerRun ist eine jährliche Tourenfahrt im Norden der Niederlande für Motorräder bis einschließlich Baujahr 1920.
   secretary: Sekretariat HPR
   unavailable:
@@ -34,6 +37,7 @@
   to_homepage: Zur Startseite
 - code: fr
   name: Français
+  countdown: [Jours, Heures, Minutes, Secondes]
   description: La HorsePowerRun est une balade annuelle dans le nord des Pays-Bas, réservée aux motos construites jusqu’en 1920 inclus.
   secretary: secrétaire de la HPR
   unavailable:

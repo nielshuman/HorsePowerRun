@@ -6,6 +6,6 @@ _template: pagina
 
 <div class="alert alert-warning">Ceci est une version de test.</div>
 
-Le dimanche 18 avril 2027, nous prendrons le départ de la 44e édition de la HorsePowerRun à Jubbega.
+Le {% include event_date.html %}, nous prendrons le départ de la 44e édition de la HorsePowerRun à Jubbega.
 
 {% include formulier.html %}

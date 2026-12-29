@@ -7,4 +7,4 @@ _template: pagina
 
 Bedankt voor uw betaling! Uw registratie is nu compleet!
 
-Wij kijken er naar uit u te zien op deze editie van de HorsePowerRun!
+Wij kijken ernaar uit u op {% include event_date.html %} te zien bij de HorsePowerRun!
