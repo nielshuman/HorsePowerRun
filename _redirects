@@ -12,6 +12,10 @@
 /                    /en/    302  Language=en
 /                    /nl/    302
 
+# De voorvertoning heeft geen eigen editor
+https://hpr-preview.netlify.app/edit     https://horsepowerrun.nl/admin/    302!
+https://hpr-preview.netlify.app/admin    https://horsepowerrun.nl/admin/    302!
+
 /nl/edit             /edit/
 /en/edit			 /edit/
 /de/edit			 /edit/

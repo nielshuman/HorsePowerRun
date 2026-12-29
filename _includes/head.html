@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-{% if page.published == false or page.not_found %}<meta name="robots" content="noindex">{% endif %}
+{% if page.published == false or page.not_found or site.preview %}<meta name="robots" content="noindex">{% endif %}
 {% comment %} Tell search engines which translations of this page exist {% endcomment %}
 {% assign lang = page.url | slice: 0, 4 %}
 {% assign rest = page.url | slice: 4, 500 %}
@@ -32,5 +32,7 @@
 <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 <link rel="stylesheet" type="text/css" href="/assets/css/style.css">
 
+{% unless site.preview %}
 <!-- Analytics -->
 <script async src="https://hp-ackee.cisip.justniels.nl/tracker.js" data-ackee-server="https://hp-ackee.cisip.justniels.nl" data-ackee-domain-id="43c771a7-f45a-432c-9212-d9f0457cb446"></script>
+{% endunless %}

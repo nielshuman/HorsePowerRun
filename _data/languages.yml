@@ -11,6 +11,7 @@
     title: Pagina niet gevonden
     text: Deze pagina bestaat niet of is verplaatst.
   to_homepage: Naar de homepage
+  hidden: Dit is een testversie. Deze pagina staat nog niet online.
 - code: en
   name: English
   countdown: [Days, Hours, Minutes, Seconds]
@@ -23,6 +24,7 @@
     title: Page not found
     text: This page does not exist or has been moved.
   to_homepage: Go to the homepage
+  hidden: This is a test version. This page is not online yet.
 - code: de
   name: Deutsch
   countdown: [Tage, Stunden, Minuten, Sekunden]
@@ -35,6 +37,7 @@
     title: Seite nicht gefunden
     text: Diese Seite existiert nicht oder wurde verschoben.
   to_homepage: Zur Startseite
+  hidden: Dies ist eine Testversion. Diese Seite ist noch nicht online.
 - code: fr
   name: Français
   countdown: [Jours, Heures, Minutes, Secondes]
@@ -47,3 +50,4 @@
     title: Page introuvable
     text: Cette page n’existe pas ou a été déplacée.
   to_homepage: Aller à la page d’accueil
+  hidden: Ceci est une version de test. Cette page n’est pas encore en ligne.

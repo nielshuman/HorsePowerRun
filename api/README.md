@@ -72,11 +72,16 @@ Stop the API and restore into an empty database, before the API has made its tab
 ## Open sign-up
 
 1. Check `EVENT_DATE` and the prices, set `SIGNUP_OPEN=true` and redeploy the API.
-2. Put `{% include formulier.html %}` in `nl/inschrijven.md` and publish the page. The translations follow.
+2. Publish `nl/inschrijven.md`, which already has the form (`{% include formulier.html %}`), and the pages about prices,
+   participants and information. The translations follow.
+
+Until then these pages can be seen and tried on https://hpr-preview.netlify.app. That is a second Netlify project
+that builds the same `master`, with `SHOW_HIDDEN_PAGES=true` (`_plugins/hidden_pages.rb`). Its form uses the same API:
+a sign-up there is a real one.
 
 `EVENT_DATE` is also the date on the pages (`{% include event_date.html %}`) and of the countdown on the homepage.
 The website fills in dates and prices when it is built, and again in the browser. So after a change, also use
-"Trigger deploy" in Netlify, for who has no JavaScript and for search engines.
+"Trigger deploy" in Netlify (both projects), for who has no JavaScript and for search engines.
 `REFUND_BEFORE` is the date in the refund policy, in the form and on the pages (`{% include refund_policy.html %}`).
 Its text is in `_data/refund.yml`. Refunds themselves are made by hand, in the Mollie dashboard or by bank transfer.
 Which edition it is (the 44th) is typed in the pages.

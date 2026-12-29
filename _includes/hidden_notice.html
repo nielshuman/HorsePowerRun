@@ -1,0 +1,6 @@
+{% comment %} Above a hidden page on the preview site (_plugins/hidden_pages.rb) {% endcomment %}
+{% if page.hidden %}
+{% assign notice_lang = page.url | slice: 1, 2 %}
+{% assign language = site.data.languages | where: "code", notice_lang | first %}
+<div class="alert alert-warning">{{ language.hidden }}</div>
+{% endif %}

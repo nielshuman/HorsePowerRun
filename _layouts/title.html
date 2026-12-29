@@ -23,7 +23,7 @@
       <div class="container">
         <div class="row">
           <div class="col-lg-10 mx-auto">
-            {% if page.published == false %}{% include message.html kind="unavailable" %}{% else %}{{content}}{% endif %}
+            {% include hidden_notice.html %}{% if page.published == false %}{% include message.html kind="unavailable" %}{% else %}{{content}}{% endif %}
           </div>
         </div>
       </div>
