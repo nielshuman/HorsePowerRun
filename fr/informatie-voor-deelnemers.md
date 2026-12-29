@@ -84,7 +84,7 @@ La 44e édition aura lieu le {% include event_date.html %}.
    Le jour de l’événement, le participant doit se présenter au secrétariat entre 08 h 30 et 09 h 30.
 
 6. **Émargement et responsabilité**\
-   En signant la liste d’émargement (*sign-on*), le participant déclare assumer, sous sa propre responsabilité, les risques et les obligations liés au conducteur et à la machine pendant l’événement. Il décharge ainsi l’organisateur de toute responsabilité.\
+   En signant la liste d’émargement (*sign-on*), le participant reconnaît qu’il assume la responsabilité du conducteur et de la machine pendant l’événement. Il décharge ainsi l’organisateur de toute responsabilité.\
    L’organisation est couverte par une assurance de responsabilité civile par l’intermédiaire du Veteraan Motoren Club.
 
 7. **Livret du programme et numéro de participant**\
