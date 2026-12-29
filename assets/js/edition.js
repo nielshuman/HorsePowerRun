@@ -1,6 +1,7 @@
-// Fills in what the API knows about this edition: prices (_includes/price.html), the date
-// (_includes/event_date.html), until when people get a refund (_includes/refund_policy.html) and the
-// countdown on the homepage. Loaded as a module, so it runs once per page.
+// Brings the pages up to date with what the API knows about this edition: prices (_includes/price.html), the
+// date (_includes/event_date.html), until when people get a refund (_includes/refund_policy.html) and the
+// countdown on the homepage. The pages already have these texts from when they were built (_plugins/edition.rb),
+// so write them the same way as there. Loaded as a module, so it runs once per page.
 const lang = document.documentElement.lang;
 const euro = (cents) =>
   (cents / 100).toLocaleString(lang === "en" ? "en-GB" : lang, { style: "currency", currency: "EUR" });
