@@ -1,0 +1,6 @@
+# What happens to the registration fee when someone cancels (_includes/refund_policy.html), per language.
+# DATE comes from the API. The email address follows after the text.
+nl: "Annuleert u vóór DATE, dan krijgt u het volledige inschrijfgeld terug. Daarna betalen we het inschrijfgeld in principe niet meer terug, maar neem gerust contact met ons op om samen naar een oplossing te zoeken:"
+en: "If you cancel before DATE, we will refund the full registration fee. After that, we do not normally give refunds, but please contact us so we can look for a solution together:"
+de: "Wenn Sie vor dem DATE absagen, erstatten wir Ihnen die volle Anmeldegebühr. Danach erstatten wir die Anmeldegebühr grundsätzlich nicht mehr, aber melden Sie sich gern bei uns, damit wir gemeinsam eine Lösung finden:"
+fr: "Si vous annulez avant le DATE, nous vous remboursons l’intégralité des frais d’inscription. Après cette date, ces frais ne sont en principe plus remboursés, mais n’hésitez pas à nous contacter pour chercher une solution ensemble :"

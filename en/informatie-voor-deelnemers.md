@@ -84,3 +84,5 @@ The vehicle must have been manufactured no later than 31 December 1920. In consu
    You pay in advance; it is not possible to pay on the day of the event. \
    The fee for a passenger is {% include price.html of="passenger" %} per person.\
    Coffee and a treat along the way, as well as a full lunch, are included for participants and passengers.
+10. **Cancellation**\
+    {% include refund_policy.html %}

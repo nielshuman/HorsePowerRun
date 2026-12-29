@@ -14,8 +14,11 @@ import { payments, registrations, type Payment, type Registration } from "./sche
 
 export const TAB = "Deelnemers";
 const NUMBER = "Nummer";
-const CANCELLED = "Afgemeld";
+const CANCELLED = "Afgemeld"; // not made by us, but it works when the organiser adds it
 const TO_JUDGE = "Te beoordelen"; // a request, see isRequest
+
+/** The colour of the row of a request, so it stands out. */
+const YELLOW = { rgbColor: { red: 1, green: 0.95, blue: 0.7 } };
 
 const PAYMENTS_TAB = "Betalingen";
 const PAYMENT_STATUS = "Online betaling";
@@ -28,24 +31,26 @@ const TYPES = { solo: "Solo", sidecar: "Zijspan", forecar: "Forecar", tricycle: 
 /** The columns of a new list, in order. true and false become a checkbox. */
 const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Config) => Value> = {
   [NUMBER]: registrationNumber,
+  Ingeschreven: (r) => ({ date: dutchDate(r.created_at) }),
+  Aanhef: (r) => (r.salutation === "mr" ? "Dhr." : "Mevr."),
   Voornaam: (r) => r.first_name,
   Achternaam: (r) => r.last_name,
-  Aanwezig: () => false,
+  Merk: (r) => r.brand,
+  Model: (r) => r.model,
+  Cilinderinhoud: (r) => r.engine_cc,
+  Pk: (r) => r.power,
+  Bouwjaar: (r) => r.build_year,
   Bedrag: (r) => ({ euros: r.amount_cents / 100 }),
   // Fixed to one cell, so it still fits after sorting; without , or ; it works in every language
   [PAYMENT_STATUS]: (_, paymentRow) => ({ formula: `=${PAYMENTS_TAB}!$C$${paymentRow}` }),
   "Betaalt via": (r) => (r.pay_by === null ? "" : { online: "Online", transfer: "Overboeking" }[r.pay_by]),
   "Overboeking ontvangen": () => false,
-  [CANCELLED]: () => false,
+  // Stays when Te beoordelen is unticked
+  Aanvraag: (r) => (isRequest(r) ? "Ja" : ""),
   [TO_JUDGE]: isRequest,
   // To send to someone whose request is accepted
   Betaallink: (r, _, config) =>
     isRequest(r) && config?.MOLLIE_API_KEY ? `${config.SITE_URL}/api/pay/${r.pay_token}` : "",
-  Merk: (r) => r.brand,
-  Model: (r) => r.model,
-  Bouwjaar: (r) => r.build_year,
-  Cilinderinhoud: (r) => r.engine_cc,
-  Pk: (r) => r.power,
   Soort: (r) => TYPES[r.vehicle_type],
   Kenteken: (r) => r.plate,
   "Eerder meegedaan": (r) => yesNo(r.participated_before),
@@ -59,7 +64,6 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Con
   Passagiers: (r) => r.passengers.join(", "),
   Medaille: (r) => yesNo(r.medal),
   Opmerkingen: (r) => r.remarks,
-  Aanhef: (r) => (r.salutation === "mr" ? "Dhr." : "Mevr."),
   Adres: (r) => r.address,
   Postcode: (r) => r.postcode,
   Woonplaats: (r) => r.city,
@@ -69,7 +73,6 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Con
   Noodtelefoon: (r) => r.emergency_phone,
   "E-mail": (r) => r.email,
   Taal: (r) => r.lang,
-  Ingeschreven: (r) => ({ date: dutchDate(r.created_at) }),
 };
 
 const STATUS = {
@@ -137,11 +140,12 @@ export async function updateSheet(db: Db, sheet: GoogleSheet, config?: Config) {
       },
     });
     if (!r.sheet_added_at && !listed.has(number)) {
-      newRows.push({ values: header.map((name) => cell(COLUMNS[String(name)]?.(r, rowIndex + 1, config))) });
+      const values = header.map((name) => cell(COLUMNS[String(name)]?.(r, rowIndex + 1, config)));
+      newRows.push({ values: isRequest(r) ? values.map(inYellow) : values });
     }
   }
   if (newRows.length > 0) {
-    const fields = "userEnteredValue,userEnteredFormat.numberFormat,dataValidation";
+    const fields = "userEnteredValue,userEnteredFormat(numberFormat,backgroundColorStyle),dataValidation";
     requests.push({ appendCells: { sheetId: listTab, rows: newRows, fields } });
   }
   await sheet.update(requests);
@@ -171,6 +175,11 @@ async function makeTab(sheet: GoogleSheet, title: string, names: string[], warnO
   ]);
   return sheetId;
 }
+
+const inYellow = (cell: { userEnteredFormat?: object }) => ({
+  ...cell,
+  userEnteredFormat: { ...cell.userEnteredFormat, backgroundColorStyle: YELLOW },
+});
 
 /** Typed values, so that Google never reads what someone filled in as a formula. */
 function cell(value: Value | undefined): object {
@@ -212,7 +221,7 @@ export interface Participant {
 async function publicList(sheet: GoogleSheet): Promise<Participant[]> {
   if (!(await sheet.tabs()).has(TAB)) return []; // no sign-ups yet
   const [header = [], ...rows] = await sheet.rows(TAB);
-  if (!header.includes(CANCELLED)) throw new Error(`The tab ${TAB} has no column ${CANCELLED} in its first row`);
+  if (!header.includes(NUMBER)) throw new Error(`The tab ${TAB} has no column ${NUMBER} in its first row`);
 
   return rows
     .map((row) => (name: string) => row[header.indexOf(name)] ?? "")

@@ -84,3 +84,5 @@ Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein
    Sie bezahlen im Voraus; eine Zahlung am Tag der Veranstaltung ist nicht möglich. \
    Für Beifahrer kostet die Teilnahme {% include price.html of="passenger" %} pro Person.\
    Für Teilnehmer und Beifahrer sind unterwegs Kaffee mit einer Kleinigkeit dazu und ein ausgiebiges Mittagessen inbegriffen.
+10. **Absage**\
+    {% include refund_policy.html %}

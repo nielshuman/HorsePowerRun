@@ -19,7 +19,7 @@ Field names are the same as in api/src/registrations.ts.
 <form id="signup" lang="{{ lang }}" hidden>
   <fieldset>
     <legend>{{ t.rules.title }}</legend>
-    <ul>{% for rule in t.rules.items %}<li>{{ rule }}</li>{% endfor %}</ul>
+    <ul>{% for rule in t.rules.items %}<li>{{ rule }}</li>{% endfor %}<li>{% include refund_policy.html %}</li></ul>
     <p>
       {{ t.rules.per_participant }}: <strong data-cost="participant"></strong><br>
       {{ t.rules.per_passenger }}: <strong data-cost="passenger"></strong>

@@ -84,3 +84,5 @@ Het voertuig mag niet later dan 31 december 1920 zijn geproduceerd. In overleg k
    U betaalt vooraf; betalen op de dag van het evenement is niet mogelijk. \
    De kosten voor een bijrijder bedragen {% include price.html of="passenger" %} per persoon.\
    Inbegrepen voor deelnemers en passagiers: onderweg koffie met wat lekkers en een uitgebreide lunch.
+10. **Annuleren**\
+    {% include refund_policy.html %}

@@ -40,6 +40,7 @@ export function createApp({ db, config, participants, payments, warn, onChange }
       {
         open: config.SIGNUP_OPEN,
         event_date: config.EVENT_DATE,
+        refund_before: config.REFUND_BEFORE,
         cost_per_participant: config.COST_PER_PARTICIPANT,
         cost_per_passenger: config.COST_PER_PASSENGER,
         pounds: poundPrices(config),

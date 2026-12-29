@@ -21,6 +21,7 @@ const schema = z.object({
 
   SIGNUP_OPEN: z.enum(["true", "false"]).transform((value) => value === "true"),
   EVENT_DATE: z.iso.date(),
+  REFUND_BEFORE: z.iso.date().optional(), // who cancels before this day gets everything back
   COST_PER_PARTICIPANT: amount,
   COST_PER_PASSENGER: amount,
   // With both of these, people from the United Kingdom can choose to pay online in pounds
@@ -44,7 +45,10 @@ const schema = z.object({
   // Without these two, everything works except the organiser's list and the public list
   GOOGLE_SHEET_ID: z.string().optional(),
   GOOGLE_SERVICE_ACCOUNT: serviceAccount.optional(),
-});
+}).transform((config) => ({
+  ...config,
+  REFUND_BEFORE: config.REFUND_BEFORE ?? `${config.EVENT_DATE.slice(0, 4)}-04-01`,
+}));
 
 export type Config = z.infer<typeof schema>;
 

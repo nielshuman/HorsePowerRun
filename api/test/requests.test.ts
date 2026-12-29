@@ -45,6 +45,8 @@ test("a request is not on the public list until the organiser unticks it", async
   const link = header.indexOf("Betaallink");
   assert.match(String(request[link]), /\/api\/pay\/[0-9a-f-]{36}$/);
   assert.ok(!normal[link]);
+  const asked = header.indexOf("Aanvraag");
+  assert.deepEqual([normal[asked], request[asked]], ["", "Ja"]);
   request[header.indexOf("Te beoordelen")] = false;
   assert.deepEqual(await names(), ["Gewoon", "Aanvraag"]);
 
