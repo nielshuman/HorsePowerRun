@@ -85,3 +85,5 @@ Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. Avec 
    Le paiement se fait à l’avance ; il n’est pas possible de payer le jour de l’événement. \
    Le tarif pour un passager est de {% include price.html of="passenger" %} par personne.\
    Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux.
+10. **Annulation**\
+    {% include refund_policy.html %}

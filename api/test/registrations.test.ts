@@ -36,6 +36,15 @@ test("one email address can sign up several people, each with their own number a
   assert.match(sent[1].text, /HPR27-002[^]*Broer Twee/);
 });
 
+test("the refund date is 1 April of the year of the event, unless it is set", async () => {
+  const refundBefore = async (changes = {}) => {
+    const { app } = await setup(changes);
+    return ((await (await app.request("/api/edition")).json()) as any).refund_before;
+  };
+  assert.equal(await refundBefore(), "2027-04-01");
+  assert.equal(await refundBefore({ REFUND_BEFORE: "2027-03-15" }), "2027-03-15");
+});
+
 test("people from the Netherlands pay online, others can also choose a bank transfer", async () => {
   const { post } = await setup();
   const result = async (country: string, pay_by?: string) => {

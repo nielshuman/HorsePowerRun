@@ -75,6 +75,8 @@ Stop the API and restore into an empty database, before the API has made its tab
 2. Put `{% include formulier.html %}` in `nl/inschrijven.md` and publish the page. The translations follow.
 
 `EVENT_DATE` is also the date on the pages (`{% include event_date.html %}`) and of the countdown on the homepage.
+`REFUND_BEFORE` is the date in the refund policy, in the form and on the pages (`{% include refund_policy.html %}`).
+Its text is in `_data/refund.yml`. Refunds themselves are made by hand, in the Mollie dashboard or by bank transfer.
 Which edition it is (the 44th) is typed in the pages.
 
 `SIGNUP_OPEN=false` closes it: the page then says so instead of showing the form.
