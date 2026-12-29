@@ -75,7 +75,7 @@ Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. Avec 
    Il est interdit de changer de conducteur ou de véhicule pendant la balade.
 5. **Accueil des participants**\
    Le jour de l’événement, le participant doit se présenter au secrétariat entre 08 h 30 et 09 h 30.
-6. En signant la liste d’émargement (*sign-on*), le participant reconnaît qu’il assume la responsabilité du conducteur et de la machine pendant l’événement. Il décharge ainsi l’organisateur de toute responsabilité.\
+6. En signant la liste d’émargement (*sign-on*), le participant déclare assumer, sous sa propre responsabilité, les risques et les obligations liés au conducteur et à la machine pendant l’événement. Il décharge ainsi l’organisateur de toute responsabilité.\
    L’organisation est couverte par une assurance de responsabilité civile par l’intermédiaire du Veteraan Motoren Club.
 7. Le participant reçoit le livret du programme, des bons de consommation pour l’événement et un numéro de participant à fixer à l’avant du véhicule.
 8. **Tapis de protection environnementale**\
