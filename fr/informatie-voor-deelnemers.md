@@ -31,7 +31,7 @@ Depuis le parking, suivez les flèches orange habituelles pour rejoindre le dép
 
 #### Lieu de départ
 
-Les motos peuvent être rangées sur la partie couverte du canal.\
+Les motos peuvent être stationnées sur la partie couverte du canal.\
 Vous pouvez vous présenter au **bureau d'inscription à By de Kolk**, à l’angle.
 
 #### Carburant
