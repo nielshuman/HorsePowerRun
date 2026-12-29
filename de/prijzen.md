@@ -7,3 +7,5 @@ _template: pagina
 **Anmeldegebühr für Teilnehmer: {% include price.html of="participant" %}**\
 Kosten pro Beifahrer: {% include price.html of="passenger" %}\
 Sie können auch bei der Veranstaltung bezahlen{% include price.html of="extra" %}.
+
+Inbegriffen: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen.

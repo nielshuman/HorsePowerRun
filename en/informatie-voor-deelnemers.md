@@ -62,7 +62,7 @@ The 43rd edition will take place on Sunday 19 April 2026.
    * machine with sidecar
    * three-wheeler / forecar
 
-The vehicle must have been manufactured no later than 31 December 1920. If the vehicle has not taken part in the HorsePowerRun before, you must show that it is eligible to start. You can do this in two ways:
+The vehicle must have been manufactured no later than 31 December 1920. In consultation with us, an exception can be made, for example if the model was introduced before 1921 but the vehicle was built slightly later. If the vehicle has not taken part in the HorsePowerRun before, you must show that it is eligible to start. You can do this in two ways:
    * by entering the number of the Pioneer Certificate issued for the machine on the sign-up form on the website; or
    * by emailing us documentation that establishes the vehicle’s date of manufacture (brochures, information from marque publications, a VMC dating certificate, engine and frame numbers, etc.).
 2. **Driving licence**\
@@ -82,4 +82,5 @@ The vehicle must have been manufactured no later than 31 December 1920. If the v
 9. **Costs**\
    The participation fee is {% include price.html of="participant" %} per vehicle, preferably paid in advance.\
    Payment on the day of the event is also possible{% include price.html of="extra" %}. \
-   The fee for a passenger is {% include price.html of="passenger" %} per person.
+   The fee for a passenger is {% include price.html of="passenger" %} per person.\
+   Included: coffee with a treat along the way and an extensive lunch.

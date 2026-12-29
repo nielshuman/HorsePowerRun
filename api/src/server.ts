@@ -31,7 +31,7 @@ if (config.GOOGLE_SHEET_ID && config.GOOGLE_SERVICE_ACCOUNT) {
   jobs.push(
     background(
       "Updating the Google Sheet",
-      () => updateSheet(db, sheet),
+      () => updateSheet(db, sheet, config),
       (error) => warn?.("The Google Sheet cannot be updated", error),
     ),
   );

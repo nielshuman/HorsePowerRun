@@ -94,9 +94,15 @@
     });
   }
 
+  /** The organisers first have to judge a motorcycle that is too new, so it cannot be paid yet. */
+  const isRequest = () => Number(form.elements.build_year.value) > Number(form.elements.build_year.dataset.lastYear);
+
   function update() {
+    const request = isRequest();
+    form.querySelectorAll("[data-request-note]").forEach((note) => (note.hidden = !request));
+    show(document.getElementById("signup-payment"), !request);
     const passengers = Number(passengerCount.value);
-    const payment = form.elements.pay_in_advance.value;
+    const payment = request ? undefined : form.elements.pay_in_advance.value;
     const extra = payment === "no" ? costs.extra : 0;
     const totals = { EUR: costs.participant + passengers * costs.passenger + extra };
     if (costs.pounds) totals.GBP = costs.pounds.participant + passengers * costs.pounds.passenger;
@@ -115,7 +121,8 @@
 
   function updateButton() {
     if (button.disabled) return; // it shows that the form is being sent
-    button.textContent = form.elements.pay_in_advance.value === "yes" ? button.dataset.pay : button.dataset.submit;
+    if (isRequest()) button.textContent = button.dataset.request;
+    else button.textContent = form.elements.pay_in_advance.value === "yes" ? button.dataset.pay : button.dataset.submit;
   }
 
   function collect() {
@@ -188,6 +195,9 @@
         return;
       }
       const success = document.getElementById("signup-success");
+      if (result.request) {
+        success.querySelectorAll("[data-request]").forEach((place) => (place.textContent = place.dataset.request));
+      }
       success.querySelector("[data-success=number]").textContent = result.number;
       success.querySelector("[data-success=email]").textContent = values.email;
       form.hidden = true;
@@ -226,7 +236,10 @@
     form.elements.birthdate.max = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     form.noValidate = true; // our own messages, in the language of the page
     checkWhileTyping();
+    form.elements.build_year.max = new Date().getFullYear();
     form.addEventListener("change", update);
+    // While typing: on leaving the field, the note would move what someone is clicking
+    form.elements.build_year.addEventListener("input", update);
     form.addEventListener("submit", submit);
     update();
     status.hidden = true;

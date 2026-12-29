@@ -11,6 +11,8 @@ Field names are the same as in api/src/registrations.ts.
   {% include language_switcher.html class="on-light" %}
 </div>
 
+<p>{{ t.help }} <a href="mailto:horsepowerrun@gmail.com">horsepowerrun@gmail.com</a></p>
+
 <p id="signup-status" role="status">{{ t.loading }}</p>
 <noscript><p>{{ t.noscript }}</p></noscript>
 
@@ -23,6 +25,7 @@ Field names are the same as in api/src/registrations.ts.
       {{ t.rules.per_passenger }}: <strong data-cost="passenger"></strong>
       <span data-extra hidden><br>{{ t.rules.extra_at_event }}: <strong data-cost="extra"></strong></span>
     </p>
+    <p>{{ t.rules.included }}</p>
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="signup-agree" name="agree" required>
       <label class="form-check-label" for="signup-agree">{{ t.rules.agree }} *</label>
@@ -93,11 +96,21 @@ Field names are the same as in api/src/registrations.ts.
       </div>
       {% include signup_field.html name="brand" label=t.vehicle.brand col="col-md-4" attributes='maxlength="100"' %}
       {% include signup_field.html name="model" label=t.vehicle.model col="col-md-4" attributes='maxlength="100"' %}
-      {% include signup_field.html name="build_year" label=t.vehicle.build_year hint=t.vehicle.build_year_hint type="number" col="col-md-6 col-lg-3" attributes='min="1880" max="1920"' %}
+      {% include signup_field.html name="build_year" label=t.vehicle.build_year hint=t.vehicle.build_year_hint type="number" col="col-md-6 col-lg-3" attributes='min="1880" data-last-year="1920"' %}
       {% include signup_field.html name="engine_cc" label=t.vehicle.engine_cc type="number" col="col-md-6 col-lg-3" attributes='min="1" max="30000"' %}
-      {% include signup_field.html name="power" label=t.vehicle.power col="col-md-6 col-lg-3" attributes='maxlength="20"' %}
+      <div class="form-group col-md-6 col-lg-3">
+        <label for="signup-power">{{ t.vehicle.power }} *</label>
+        <select class="custom-select" id="signup-power" name="power" required>
+          <option value="">{{ t.choose }}</option>
+          {% assign powers = "2,2 ½,2 ¾,3 ½,5 - 7" | split: "," %}
+          {% for power in powers %}<option>{{ power }}</option>{% endfor %}
+          <option value="other">{{ t.other }}</option>
+        </select>
+        <input class="form-control mt-2" data-other="power" aria-label="{{ t.other_label }}" placeholder="{{ t.other_label }}" maxlength="20" required hidden disabled>
+      </div>
       {% include signup_field.html name="plate" label=t.vehicle.plate col="col-md-6 col-lg-3" attributes='maxlength="20"' %}
     </div>
+    <div data-request-note class="alert alert-info" role="status" hidden>{{ t.vehicle.request }}</div>
     {% include signup_yes_no.html name="participated_before" label=t.vehicle.participated_before %}
     <div class="form-row">
       {% include signup_field.html name="vehicle_info" label=t.vehicle.vehicle_info col="col-12" lines=3 optional=true %}
@@ -126,7 +139,7 @@ Field names are the same as in api/src/registrations.ts.
         <label for="signup-engine_brand">{{ t.technical.engine_brand }}</label>
         <select class="custom-select" id="signup-engine_brand" name="engine_brand">
           <option value="">{{ t.choose }}</option>
-          <option value="Eigen blok">{{ t.technical.own_engine }}</option>
+          <option value="Zelfde als motorfiets">{{ t.technical.own_engine }}</option>
           {% assign brands = "AKD,De Dion-Bouton,Fafnir,JAP,Minerva,Moser,Peugeot,Precision,Villiers,Zedel" | split: "," %}
           {% for brand in brands %}<option>{{ brand }}</option>{% endfor %}
           <option value="other">{{ t.other }}</option>
@@ -138,7 +151,8 @@ Field names are the same as in api/src/registrations.ts.
 
   <fieldset>
     <legend>{{ t.finish.title }}</legend>
-    <div class="form-group" role="radiogroup" aria-labelledby="signup-payment-label">
+    <p data-request-note hidden>{{ t.finish.request_payment }}</p>
+    <div class="form-group" id="signup-payment" role="radiogroup" aria-labelledby="signup-payment-label">
       <div id="signup-payment-label" class="mb-1">{{ t.finish.payment }} *</div>
       <div class="form-check mb-2">
         <input class="form-check-input" type="radio" name="pay_in_advance" id="signup-pay-online" value="yes" required aria-describedby="signup-pay-online-hint">
@@ -168,14 +182,14 @@ Field names are the same as in api/src/registrations.ts.
     <p class="small">{{ t.finish.privacy }}</p>
     <p class="h5">{{ t.finish.total }}: <span id="signup-total"></span></p>
     <div id="signup-error" class="alert alert-danger" role="alert" hidden></div>
-    <button class="btn btn-dark btn-lg" type="submit" data-submit="{{ t.finish.submit }}" data-pay="{{ t.finish.submit_and_pay }}">{{ t.finish.submit }}</button>
+    <button class="btn btn-dark btn-lg" type="submit" data-submit="{{ t.finish.submit }}" data-pay="{{ t.finish.submit_and_pay }}" data-request="{{ t.finish.submit_request }}">{{ t.finish.submit }}</button>
   </fieldset>
 </form>
 
 <div id="signup-success" tabindex="-1" hidden>
-  <h2>{{ t.success.title }}</h2>
+  <h2 data-request="{{ t.success.request_title }}">{{ t.success.title }}</h2>
   <p>{{ t.success.number }} <strong data-success="number"></strong>.</p>
-  <p>{{ t.success.text }} <strong data-success="email"></strong></p>
+  <p><span data-request="{{ t.success.request_text }}">{{ t.success.text }}</span> <strong data-success="email"></strong></p>
   <p>{{ t.success.spam }}</p>
   <a class="btn btn-dark" href="{{ page.url }}">{{ t.success.another }}</a>
 </div>

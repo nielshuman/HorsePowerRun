@@ -2,6 +2,7 @@
 # Prices and the date come from the API, not from here.
 nl:
   language: We gebruiken deze taal ook voor de e-mails die u van ons krijgt. Kies hier de taal van uw voorkeur voordat u het formulier invult.
+  help: "Lukt het inschrijven niet, wilt u iets laten uitzoeken of schrijft u zich liever per e-mail in? Mail ons gerust:"
   loading: Het formulier wordt geladen…
   closed: De inschrijving is op dit moment gesloten.
   unavailable: Het formulier is op dit moment niet beschikbaar. Probeer het later nog eens of stuur ons een e-mail.
@@ -16,11 +17,13 @@ nl:
     title: Regels en kosten
     items:
       - De HorsePowerRun staat open voor motorfietsen die geproduceerd zijn vóór 1 januari 1921.
+      - "In overleg is soms een uitzondering mogelijk, bijvoorbeeld als het model vóór 1921 is geïntroduceerd maar uw motorfiets net iets later is gebouwd."
       - Alle voertuigen moeten verkeersveilig zijn, voldoende verzekerd en voorzien van een geldig kenteken.
       - Voertuigen met een Nederlands ZZ-kenteken worden helaas niet geaccepteerd.
     per_participant: Per deelnemer
     per_passenger: Per passagier
     extra_at_event: Toeslag bij betalen op het evenement
+    included: "Bij de prijs inbegrepen: onderweg koffie met wat lekkers en een uitgebreide lunch."
     agree: Ik heb de regels en voorwaarden gelezen en ga hiermee akkoord.
   person:
     title: Persoonlijke gegevens
@@ -53,20 +56,21 @@ nl:
     engine_cc: Cilinderinhoud (cm³)
     power: Vermogen (pk)
     build_year: Bouwjaar
-    build_year_hint: Tot en met 1920
+    build_year_hint: "Tot en met 1920; nieuwer in overleg"
+    request: "Uw motorfiets is van na 1920. Daarom verloopt de inschrijving niet automatisch: u verstuurt een aanvraag. Wij beoordelen die en nemen contact met u op. Vertel hieronder waarom uw motorfiets toch bij de HorsePowerRun past."
     plate: Kenteken
     participated_before: Heeft de motorfiets eerder meegedaan aan de HorsePowerRun?
     vehicle_info: Extra informatie over de motorfiets
   technical:
     title: Aanvullende gegevens
     intro: Hiermee beoordelen we of de motorfiets startgerechtigd is.
-    pioneer_certificate: Nummer pioneercertificaat
+    pioneer_certificate: "Nummer pioneercertificaat (indien aanwezig)"
     frame_number: Framenummer
     engine_number: Motornummer
     engine_type: Motortype
     engine_types: [Snuffelklep (AIV), Zijklepper (SV), Kopklepper (OHV), F-head (IOE), Tweetakt]
     engine_brand: Merk motorblok
-    own_engine: Eigen blok
+    own_engine: Zelfde als motorfiets
   finish:
     title: Afronding
     payment: Hoe wilt u het inschrijfgeld betalen?
@@ -82,6 +86,8 @@ nl:
     total: Totaal
     submit: Inschrijven
     submit_and_pay: Inschrijven en betalen
+    submit_request: Aanvraag versturen
+    request_payment: "U hoeft nu nog niets te betalen. We beoordelen eerst uw aanvraag en nemen daarna contact met u op, ook over de betaling."
   messages:
     sending: Bezig met verzenden…
     to_payment: U gaat naar de betaalpagina…
@@ -101,11 +107,14 @@ nl:
     title: De inschrijving is gelukt!
     number: Uw inschrijfnummer is
     text: "We sturen een bevestiging met de betaalinformatie naar:"
+    request_title: We hebben uw aanvraag ontvangen
+    request_text: "We beoordelen uw aanvraag en nemen contact met u op. We sturen een bevestiging naar:"
     spam: Niets ontvangen? Kijk ook in uw spammap.
     another: Nog iemand inschrijven
 
 en:
   language: We will also use this language for the emails we send you. Please choose the language you prefer before you fill in the form.
+  help: "Having trouble signing up, need us to look into something, or prefer to sign up by email? Feel free to email us:"
   loading: Loading the form…
   closed: Registration is closed at the moment.
   unavailable: The form is not available at the moment. Please try again later or send us an email.
@@ -120,11 +129,13 @@ en:
     title: Rules and fees
     items:
       - The HorsePowerRun is open to motorcycles that were produced before 1 January 1921.
+      - "In consultation with us, an exception is sometimes possible, for example if the model was introduced before 1921 but your motorcycle was built slightly later."
       - All vehicles must be roadworthy, adequately insured and have a valid registration number.
       - Vehicles with a Dutch ZZ registration number are unfortunately not accepted.
     per_participant: Per participant
     per_passenger: Per passenger
     extra_at_event: Extra charge when paying at the event
+    included: "Included in the price: coffee with a treat along the way and an extensive lunch."
     agree: I have read and agree to the rules and conditions.
   person:
     title: Personal details
@@ -157,14 +168,15 @@ en:
     engine_cc: Engine capacity (cc)
     power: Power (hp)
     build_year: Year of manufacture
-    build_year_hint: Up to and including 1920
+    build_year_hint: "Up to and including 1920; newer in consultation"
+    request: "Your motorcycle was built after 1920. This means you cannot sign up automatically: you will send a request. We will assess it and contact you. Please tell us below why your motorcycle would still suit the HorsePowerRun."
     plate: Registration number
     participated_before: Has the motorcycle taken part in the HorsePowerRun before?
     vehicle_info: Extra information about the motorcycle
   technical:
     title: Additional details
     intro: We use these to assess whether the motorcycle is eligible to start.
-    pioneer_certificate: Pioneer Certificate number
+    pioneer_certificate: "Pioneer Certificate number (if available)"
     frame_number: Frame number
     engine_number: Engine number
     engine_type: Engine type
@@ -186,6 +198,8 @@ en:
     total: Total
     submit: Sign up
     submit_and_pay: Sign up and pay
+    submit_request: Send request
+    request_payment: "You do not have to pay anything now. We will assess your request first and then contact you, also about the payment."
   messages:
     sending: Sending…
     to_payment: Taking you to the payment page…
@@ -205,11 +219,14 @@ en:
     title: Your registration was successful!
     number: Your registration number is
     text: "We are sending a confirmation with the payment information to:"
+    request_title: We have received your request
+    request_text: "We will assess your request and contact you. We are sending a confirmation to:"
     spam: Nothing received? Please check your spam folder too.
     another: Sign up someone else
 
 de:
   language: In dieser Sprache schreiben wir Ihnen auch unsere E-Mails. Bitte wählen Sie Ihre bevorzugte Sprache, bevor Sie das Formular ausfüllen.
+  help: "Klappt die Anmeldung nicht, sollen wir etwas für Sie klären oder möchten Sie sich lieber per E-Mail anmelden? Schreiben Sie uns gern:"
   loading: Das Formular wird geladen…
   closed: Die Anmeldung ist zurzeit geschlossen.
   unavailable: Das Formular ist zurzeit nicht verfügbar. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns eine E-Mail.
@@ -224,11 +241,13 @@ de:
     title: Regeln und Kosten
     items:
       - Der HorsePowerRun ist offen für Motorräder, die vor dem 1. Januar 1921 hergestellt wurden.
+      - "In Absprache mit uns ist manchmal eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, Ihr Motorrad aber etwas später gebaut wurde."
       - Alle Fahrzeuge müssen verkehrssicher, ausreichend versichert und mit einem gültigen Kennzeichen versehen sein.
       - Fahrzeuge mit einem niederländischen ZZ-Kennzeichen werden leider nicht zugelassen.
     per_participant: Pro Teilnehmer
     per_passenger: Pro Beifahrer
     extra_at_event: Aufpreis bei Bezahlung vor Ort
+    included: "Im Preis enthalten: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen."
     agree: Ich habe die Regeln und Bedingungen gelesen und bin damit einverstanden.
   person:
     title: Persönliche Daten
@@ -261,14 +280,15 @@ de:
     engine_cc: Hubraum (cm³)
     power: Leistung (PS)
     build_year: Baujahr
-    build_year_hint: Bis einschließlich 1920
+    build_year_hint: "Bis einschließlich 1920; neuer nach Absprache"
+    request: "Ihr Motorrad wurde nach 1920 gebaut. Deshalb ist keine automatische Anmeldung möglich: Sie senden eine Anfrage. Wir prüfen sie und melden uns bei Ihnen. Bitte erklären Sie unten, warum Ihr Motorrad trotzdem zum HorsePowerRun passt."
     plate: Kennzeichen
     participated_before: Hat das Motorrad schon einmal am HorsePowerRun teilgenommen?
     vehicle_info: Zusätzliche Informationen zum Motorrad
   technical:
     title: Weitere Angaben
     intro: Damit beurteilen wir, ob das Motorrad startberechtigt ist.
-    pioneer_certificate: Pioneer-Zertifikat Nr.
+    pioneer_certificate: "Pioneer-Zertifikat Nr. (falls vorhanden)"
     frame_number: Rahmennummer
     engine_number: Motornummer
     engine_type: Motortyp
@@ -290,6 +310,8 @@ de:
     total: Gesamt
     submit: Anmelden
     submit_and_pay: Anmelden und bezahlen
+    submit_request: Anfrage senden
+    request_payment: "Sie brauchen jetzt noch nichts zu bezahlen. Wir prüfen zuerst Ihre Anfrage und melden uns dann bei Ihnen, auch wegen der Zahlung."
   messages:
     sending: Wird gesendet…
     to_payment: Sie werden zur Zahlungsseite weitergeleitet…
@@ -309,11 +331,14 @@ de:
     title: Ihre Anmeldung war erfolgreich!
     number: Ihre Anmeldenummer ist
     text: "Wir senden eine Bestätigung mit den Zahlungsinformationen an:"
+    request_title: Wir haben Ihre Anfrage erhalten
+    request_text: "Wir prüfen Ihre Anfrage und melden uns bei Ihnen. Wir senden eine Bestätigung an:"
     spam: Nichts erhalten? Bitte sehen Sie auch in Ihrem Spam-Ordner nach.
     another: Weitere Person anmelden
 
 fr:
   language: Nous utiliserons aussi cette langue pour les e-mails que nous vous enverrons. Choisissez la langue que vous préférez avant de remplir le formulaire.
+  help: "Vous n’arrivez pas à vous inscrire, vous avez une question ou vous préférez vous inscrire par e-mail ? Écrivez-nous :"
   loading: Chargement du formulaire…
   closed: Les inscriptions sont actuellement fermées.
   unavailable: Le formulaire n’est pas disponible pour le moment. Réessayez plus tard ou envoyez-nous un e-mail.
@@ -328,11 +353,13 @@ fr:
     title: Règlement et tarifs
     items:
       - La HorsePowerRun est ouverte aux motos construites avant le 1er janvier 1921.
+      - "En accord avec nous, une exception est parfois possible, par exemple si le modèle a été lancé avant 1921 mais que votre moto a été construite un peu plus tard."
       - Tous les véhicules doivent être en état de rouler en sécurité, suffisamment assurés et munis d’une immatriculation valable.
       - Les véhicules portant une plaque néerlandaise ZZ ne sont malheureusement pas acceptés.
     per_participant: Par participant
     per_passenger: Par passager
     extra_at_event: Supplément en cas de paiement sur place
+    included: "Compris dans le prix : un café accompagné d’une gourmandise en chemin et un déjeuner copieux."
     agree: J’ai lu le règlement et les conditions et je les accepte.
   person:
     title: Informations personnelles
@@ -365,14 +392,15 @@ fr:
     engine_cc: Cylindrée (cm³)
     power: Puissance (ch)
     build_year: Année de construction
-    build_year_hint: Jusqu’en 1920 inclus
+    build_year_hint: "Jusqu’en 1920 inclus ; plus récente : nous consulter"
+    request: "Votre moto a été construite après 1920. L’inscription n’est donc pas automatique : vous envoyez une demande. Nous l’examinerons et vous contacterons. Expliquez ci-dessous pourquoi votre moto aurait tout de même sa place à la HorsePowerRun."
     plate: Immatriculation
     participated_before: La moto a-t-elle déjà participé à la HorsePowerRun ?
     vehicle_info: Informations supplémentaires sur la moto
   technical:
     title: Informations complémentaires
     intro: Elles nous permettent de vérifier que la moto est admise au départ.
-    pioneer_certificate: Numéro du certificat Pioneer
+    pioneer_certificate: "Numéro du certificat Pioneer (le cas échéant)"
     frame_number: Numéro de cadre
     engine_number: Numéro de moteur
     engine_type: Type de moteur
@@ -394,6 +422,8 @@ fr:
     total: Total
     submit: S’inscrire
     submit_and_pay: S’inscrire et payer
+    submit_request: Envoyer la demande
+    request_payment: "Vous n’avez rien à payer pour l’instant. Nous examinerons d’abord votre demande, puis nous vous contacterons, y compris au sujet du paiement."
   messages:
     sending: Envoi en cours…
     to_payment: Redirection vers la page de paiement…
@@ -413,5 +443,7 @@ fr:
     title: Votre inscription a bien été enregistrée !
     number: Votre numéro d’inscription est
     text: "Nous envoyons une confirmation avec les informations de paiement à :"
+    request_title: Nous avons bien reçu votre demande
+    request_text: "Nous examinerons votre demande et vous contacterons. Nous envoyons une confirmation à :"
     spam: Rien reçu ? Vérifiez aussi vos courriers indésirables.
     another: Inscrire une autre personne

@@ -1,8 +1,9 @@
 import { asc, eq } from "drizzle-orm";
+import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Cell, GoogleSheet } from "./google.ts";
 import { paymentState } from "./payments.ts";
-import { onlinePrice, registrationNumber } from "./registrations.ts";
+import { isRequest, LAST_BUILD_YEAR, onlinePrice, registrationNumber } from "./registrations.ts";
 import { payments, registrations, type Payment, type Registration } from "./schema.ts";
 
 // The organiser's list in Google Sheets. We add one row per sign-up and never touch it again:
@@ -14,6 +15,7 @@ import { payments, registrations, type Payment, type Registration } from "./sche
 export const TAB = "Deelnemers";
 const NUMBER = "Nummer";
 const CANCELLED = "Afgemeld";
+const TO_JUDGE = "Te beoordelen"; // a request, see isRequest
 
 const PAYMENTS_TAB = "Betalingen";
 const PAYMENT_STATUS = "Online betaling";
@@ -24,7 +26,7 @@ const yesNo = (value: boolean) => (value ? "Ja" : "Nee");
 const TYPES = { solo: "Solo", sidecar: "Zijspan", forecar: "Forecar", tricycle: "Driewieler" };
 
 /** The columns of a new list, in order. true and false become a checkbox. */
-const COLUMNS: Record<string, (r: Registration, paymentRow: number) => Value> = {
+const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Config) => Value> = {
   [NUMBER]: registrationNumber,
   Voornaam: (r) => r.first_name,
   Achternaam: (r) => r.last_name,
@@ -35,6 +37,10 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number) => Value> = 
   "Overboeking ontvangen": () => false,
   "Ter plaatse betaald": () => false,
   [CANCELLED]: () => false,
+  [TO_JUDGE]: isRequest,
+  // To send to someone whose request is accepted
+  Betaallink: (r, _, config) =>
+    isRequest(r) && config?.MOLLIE_API_KEY ? `${config.SITE_URL}/api/pay/${r.pay_token}` : "",
   Merk: (r) => r.brand,
   Model: (r) => r.model,
   Bouwjaar: (r) => r.build_year,
@@ -96,7 +102,7 @@ const dutchDate = (time: Date) => time.toLocaleDateString("sv-SE", { timeZone: "
  * Add new sign-ups to the organiser's list, and bring the payments tab up to date.
  * The database remembers what the sheet says, so nothing is sent when nothing changed.
  */
-export async function updateSheet(db: Db, sheet: GoogleSheet) {
+export async function updateSheet(db: Db, sheet: GoogleSheet, config?: Config) {
   const all = await db.select().from(registrations).orderBy(asc(registrations.id));
   const allPayments = Map.groupBy(
     await db.select().from(payments).orderBy(asc(payments.id)),
@@ -132,7 +138,7 @@ export async function updateSheet(db: Db, sheet: GoogleSheet) {
       },
     });
     if (!r.sheet_added_at && !listed.has(number)) {
-      newRows.push({ values: header.map((name) => cell(COLUMNS[String(name)]?.(r, rowIndex + 1))) });
+      newRows.push({ values: header.map((name) => cell(COLUMNS[String(name)]?.(r, rowIndex + 1, config))) });
     }
   }
   if (newRows.length > 0) {
@@ -212,6 +218,8 @@ async function publicList(sheet: GoogleSheet): Promise<Participant[]> {
   return rows
     .map((row) => (name: string) => row[header.indexOf(name)] ?? "")
     .filter((get) => get(CANCELLED) !== true)
+    // A list from before there were requests may not have the column
+    .filter((get) => (header.includes(TO_JUDGE) ? get(TO_JUDGE) !== true : !(Number(get("Bouwjaar")) > LAST_BUILD_YEAR)))
     .map((get) => ({
       name: `${get("Voornaam")} ${get("Achternaam")}`.trim(),
       brand: String(get("Merk")),

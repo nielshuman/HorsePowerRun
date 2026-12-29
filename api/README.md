@@ -100,8 +100,11 @@ corrected, sorted, coloured and copied freely.
 
 - Columns may be moved, removed or added. Do not rename them: the API finds them by name.
 - `Online betaling` shows the status from the tab `Betalingen`. Copies of the tab in the same file show it too.
-- Do not change `Nummer`, and keep the names of the tab, `Nummer` and `Afgemeld` as they are.
+- Do not change `Nummer`, and keep the names of the tab, `Nummer`, `Afgemeld` and `Te beoordelen` as they are.
 - Tick `Afgemeld` to take someone off the public list.
+- A motorcycle from after 1920 is a request. `Te beoordelen` is then ticked, which keeps it off the public list.
+  Accepted: untick it, and send the person the link in `Betaallink` or let them pay at the event. Refused: tick
+  `Afgemeld`. A list from before these columns existed gets them by typing their names in the first row.
 - Someone who signed up by email can be added by hand, without a number.
 - Changes show up on the website within a minute or two. They do not go back to the database.
 

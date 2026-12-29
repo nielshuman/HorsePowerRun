@@ -7,3 +7,5 @@ _template: pagina
 **Registration fee for participants: {% include price.html of="participant" %}**\
 Fee per passenger: {% include price.html of="passenger" %}\
 You can also pay at the event{% include price.html of="extra" %}.
+
+Included: coffee with a treat along the way and an extensive lunch.
