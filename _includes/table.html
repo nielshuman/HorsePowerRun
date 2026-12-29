@@ -1,4 +1,5 @@
 {% comment %} The public list of participants, from the API in api/. Texts: _data/participants.yml {% endcomment %}
+<link rel="stylesheet" href="/assets/css/participants.css">
 {% assign lang = page.url | slice: 1, 2 %}
 {% assign t = site.data.participants[lang] %}
 <p id="participants-status" role="status">{{ t.loading }}</p>
@@ -11,4 +12,6 @@
   </table>
 </div>
 <script type="application/json" id="participants-texts">{{ t | jsonify }}</script>
+{% comment %} The countries of the sign-up form, for the flags {% endcomment %}
+<script type="application/json" id="participants-countries">{{ site.data.signup[lang].person.countries | jsonify }}</script>
 <script src="/assets/js/participants.js"></script>

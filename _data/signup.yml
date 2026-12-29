@@ -83,7 +83,7 @@ nl:
     transfer_hint: U krijgt een e-mail met onze bankgegevens. Wij ontvangen uw betaling graag binnen twee weken.
     medal: Wilt u een medaille ontvangen als u de volledige route afrondt?
     remarks: Opmerkingen
-    privacy: Uw naam en de gegevens van uw motorfiets komen in de openbare deelnemerslijst op deze website en in het programmaboekje. Uw overige gegevens gebruiken we alleen voor de organisatie van het evenement.
+    privacy: Uw naam, uw land en de gegevens van uw motorfiets komen in de openbare deelnemerslijst op deze website en in het programmaboekje. Uw overige gegevens gebruiken we alleen voor de organisatie van het evenement.
     total: Totaal
     submit: Inschrijven
     submit_and_pay: Inschrijven en betalen
@@ -197,7 +197,7 @@ en:
     transfer_hint: You will get an email with our bank details. Please make sure we receive your payment within two weeks.
     medal: Would you like to receive a medal if you complete the full route?
     remarks: Remarks
-    privacy: Your name and the details of your motorcycle will appear in the public list of participants on this website and in the programme booklet. We only use your other details to organise the event.
+    privacy: Your name, your country and the details of your motorcycle will appear in the public list of participants on this website and in the programme booklet. We only use your other details to organise the event.
     total: Total
     submit: Sign up
     submit_and_pay: Sign up and pay
@@ -311,7 +311,7 @@ de:
     transfer_hint: Sie erhalten eine E-Mail mit unserer Bankverbindung. Bitte bezahlen Sie innerhalb von zwei Wochen.
     medal: Möchten Sie eine Medaille erhalten, wenn Sie die gesamte Strecke absolvieren?
     remarks: Bemerkungen
-    privacy: Ihr Name und die Angaben zu Ihrem Motorrad erscheinen in der öffentlichen Teilnehmerliste auf dieser Website und im Programmheft. Ihre übrigen Daten verwenden wir nur für die Organisation der Veranstaltung.
+    privacy: Ihr Name, Ihr Land und die Angaben zu Ihrem Motorrad erscheinen in der öffentlichen Teilnehmerliste auf dieser Website und im Programmheft. Ihre übrigen Daten verwenden wir nur für die Organisation der Veranstaltung.
     total: Gesamt
     submit: Anmelden
     submit_and_pay: Anmelden und bezahlen
@@ -425,7 +425,7 @@ fr:
     transfer_hint: Vous recevrez un e-mail avec nos coordonnées bancaires. Merci de nous faire parvenir votre paiement dans les deux semaines.
     medal: Souhaitez-vous recevoir une médaille si vous terminez tout le parcours ?
     remarks: Remarques
-    privacy: Votre nom et les informations sur votre moto figureront dans la liste publique des participants sur ce site et dans le livret du programme. Nous n’utilisons vos autres données que pour organiser l’événement.
+    privacy: Votre nom, votre pays et les informations sur votre moto figureront dans la liste publique des participants sur ce site et dans le livret du programme. Nous n’utilisons vos autres données que pour organiser l’événement.
     total: Total
     submit: S’inscrire
     submit_and_pay: S’inscrire et payer

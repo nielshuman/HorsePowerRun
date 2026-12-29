@@ -211,10 +211,13 @@ function cell(value: Value | undefined): object {
 
 export interface Participant {
   name: string;
+  /** Two letters as in the form, such as NL. Empty when someone typed another country. */
+  country: string;
   brand: string;
   model: string;
   build_year: string;
   engine_cc: string;
+  power: string;
 }
 
 /** What everyone may see. Do not add personal details: the form says what is public. */
@@ -230,10 +233,12 @@ async function publicList(sheet: GoogleSheet): Promise<Participant[]> {
     .filter((get) => (header.includes(TO_JUDGE) ? get(TO_JUDGE) !== true : !(Number(get("Bouwjaar")) > LAST_BUILD_YEAR)))
     .map((get) => ({
       name: `${get("Voornaam")} ${get("Achternaam")}`.trim(),
+      country: String(get("Land")).match(/^\s*([A-Z]{2})\s*$/)?.[1] ?? "",
       brand: String(get("Merk")),
       model: String(get("Model")),
       build_year: String(get("Bouwjaar")),
       engine_cc: String(get("Cilinderinhoud")),
+      power: String(get("Pk")),
     }))
     .filter((participant) => participant.name);
 }
