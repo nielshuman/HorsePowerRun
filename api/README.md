@@ -138,6 +138,9 @@ the live one is not open to the internet.
 
 ### Try the form
 
-Build the website with a page that includes the form, then run `node test/preview.ts`
+On the website, https://horsepowerrun.nl/testsignup opens the form with a button that fills it in. Sending it is a real
+sign-up, and with the live Mollie key also a real payment. Tick `Afgemeld` afterwards to take it off the public list.
+
+On your own computer: build the website with a page that includes the form, then run `node test/preview.ts`
 (or `node test/preview.ts path/to/_site`). It keeps data in memory and prints emails instead of
 sending them.
