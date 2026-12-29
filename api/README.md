@@ -114,7 +114,8 @@ corrected, sorted, coloured and copied freely.
 - Do not change `Nummer`, and keep the names of the tab, `Nummer` and `Te beoordelen` as they are.
 - Someone cancels: delete the row, which also takes them off the public list. It does not come back. To keep the row,
   add a column `Afgemeld` with checkboxes and tick it.
-- A motorcycle from 1921 up to 1929 is a request; newer ones are refused. `Te beoordelen` is then ticked, which keeps it off the public list.
+- A motorcycle from 1921 up to 1929 is a request; newer ones are refused. Its row is yellow, `Aanvraag`
+  says `Ja`, and `Te beoordelen` is ticked, which keeps it off the public list.
   Accepted: untick it, and send the person the link in `Betaallink` with the payment information. Refused: delete
   the row. A list from before these columns existed gets them by typing their names in the first row.
 - Someone who signed up by email can be added by hand, without a number.

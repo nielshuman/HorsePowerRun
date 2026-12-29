@@ -17,6 +17,9 @@ const NUMBER = "Nummer";
 const CANCELLED = "Afgemeld"; // not made by us, but it works when the organiser adds it
 const TO_JUDGE = "Te beoordelen"; // a request, see isRequest
 
+/** The colour of the row of a request, so it stands out. */
+const YELLOW = { rgbColor: { red: 1, green: 0.95, blue: 0.7 } };
+
 const PAYMENTS_TAB = "Betalingen";
 const PAYMENT_STATUS = "Online betaling";
 
@@ -42,6 +45,8 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Con
   [PAYMENT_STATUS]: (_, paymentRow) => ({ formula: `=${PAYMENTS_TAB}!$C$${paymentRow}` }),
   "Betaalt via": (r) => (r.pay_by === null ? "" : { online: "Online", transfer: "Overboeking" }[r.pay_by]),
   "Overboeking ontvangen": () => false,
+  // Stays when Te beoordelen is unticked
+  Aanvraag: (r) => (isRequest(r) ? "Ja" : ""),
   [TO_JUDGE]: isRequest,
   // To send to someone whose request is accepted
   Betaallink: (r, _, config) =>
@@ -135,11 +140,12 @@ export async function updateSheet(db: Db, sheet: GoogleSheet, config?: Config) {
       },
     });
     if (!r.sheet_added_at && !listed.has(number)) {
-      newRows.push({ values: header.map((name) => cell(COLUMNS[String(name)]?.(r, rowIndex + 1, config))) });
+      const values = header.map((name) => cell(COLUMNS[String(name)]?.(r, rowIndex + 1, config)));
+      newRows.push({ values: isRequest(r) ? values.map(inYellow) : values });
     }
   }
   if (newRows.length > 0) {
-    const fields = "userEnteredValue,userEnteredFormat.numberFormat,dataValidation";
+    const fields = "userEnteredValue,userEnteredFormat(numberFormat,backgroundColorStyle),dataValidation";
     requests.push({ appendCells: { sheetId: listTab, rows: newRows, fields } });
   }
   await sheet.update(requests);
@@ -169,6 +175,11 @@ async function makeTab(sheet: GoogleSheet, title: string, names: string[], warnO
   ]);
   return sheetId;
 }
+
+const inYellow = (cell: { userEnteredFormat?: object }) => ({
+  ...cell,
+  userEnteredFormat: { ...cell.userEnteredFormat, backgroundColorStyle: YELLOW },
+});
 
 /** Typed values, so that Google never reads what someone filled in as a formula. */
 function cell(value: Value | undefined): object {
