@@ -81,7 +81,7 @@ Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. Avec 
 8. **Tapis de protection environnementale**\
    L’utilisation d’un tapis de protection environnementale est obligatoire. Le tapis doit mesurer au moins 80 x 50 cm. Vous pouvez apporter votre propre tapis ou en acheter un auprès de la Stichting HorsePower Run pour 5 €.
 9. **Tarifs**\
-   Les frais de participation s’élèvent à {% include price.html of="participant" %} par véhicule, de préférence à régler à l’avance.\
-   Il est également possible de payer le jour de l’événement{% include price.html of="extra" %}. \
+   Les frais de participation s’élèvent à {% include price.html of="participant" %} par véhicule.\
+   Le paiement se fait à l’avance ; il n’est pas possible de payer le jour de l’événement. \
    Le tarif pour un passager est de {% include price.html of="passenger" %} par personne.\
    Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux.

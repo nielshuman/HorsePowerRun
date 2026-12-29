@@ -34,8 +34,8 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Con
   Bedrag: (r) => ({ euros: r.amount_cents / 100 }),
   // Fixed to one cell, so it still fits after sorting; without , or ; it works in every language
   [PAYMENT_STATUS]: (_, paymentRow) => ({ formula: `=${PAYMENTS_TAB}!$C$${paymentRow}` }),
+  "Betaalt via": (r) => (r.pay_by === null ? "" : { online: "Online", transfer: "Overboeking" }[r.pay_by]),
   "Overboeking ontvangen": () => false,
-  "Ter plaatse betaald": () => false,
   [CANCELLED]: () => false,
   [TO_JUDGE]: isRequest,
   // To send to someone whose request is accepted
@@ -57,7 +57,6 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Con
   "Merk motorblok": (r) => r.engine_brand,
   "Aantal passagiers": (r) => r.passengers.length,
   Passagiers: (r) => r.passengers.join(", "),
-  "Betaalt vooraf": (r) => yesNo(r.pay_in_advance),
   Medaille: (r) => yesNo(r.medal),
   Opmerkingen: (r) => r.remarks,
   Aanhef: (r) => (r.salutation === "mr" ? "Dhr." : "Mevr."),
@@ -89,7 +88,7 @@ function paymentCells(r: Registration, all: Payment[]): Value[] {
   return [
     registrationNumber(r),
     `${r.first_name} ${r.last_name}`,
-    status === "open" && !r.pay_in_advance ? "" : STATUS[status],
+    status === "open" && r.pay_by !== "online" ? "" : STATUS[status],
     onlinePrice(r).currency === "GBP" ? { pounds: received / 100 } : { euros: received / 100 },
     paid?.paid_at ? { date: dutchDate(paid.paid_at) } : "",
     paid?.method ?? "",

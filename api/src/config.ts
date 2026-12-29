@@ -21,16 +21,14 @@ const schema = z.object({
 
   SIGNUP_OPEN: z.enum(["true", "false"]).transform((value) => value === "true"),
   EVENT_DATE: z.iso.date(),
-  PAY_BEFORE: z.iso.date(),
   COST_PER_PARTICIPANT: amount,
   COST_PER_PASSENGER: amount,
   // With both of these, people from the United Kingdom can choose to pay online in pounds
   COST_PER_PARTICIPANT_GBP: amount.optional(),
   COST_PER_PASSENGER_GBP: amount.optional(),
-  EXTRA_COST_PAY_AT_EVENT: amount.default(0), // once per sign-up, when not paying in advance
 
   SITE_URL: z.url().default("https://horsepowerrun.nl"),
-  // Without a key, people who pay in advance only get the bank details
+  // Without a key, everyone gets the bank details
   MOLLIE_API_KEY: z.string().regex(/^(test|live)_\w+$/, "a Mollie key starts with test_ or live_").optional(),
   PAYMENT_IBAN: z.string().min(1),
   PAYMENT_NAME: z.string().min(1),

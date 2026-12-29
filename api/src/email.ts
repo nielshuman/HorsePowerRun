@@ -1,15 +1,16 @@
 import type { Config } from "./config.ts";
 import type { PaymentStatus } from "./payments.ts";
-import { isRequest, onlinePrice, registrationNumber } from "./registrations.ts";
+import { isRequest, onlinePrice, paysWithIdeal, registrationNumber } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 
+const DAY = 24 * 60 * 60 * 1000;
 const LOCALES = { nl: "nl-NL", en: "en-GB", de: "de-DE", fr: "fr-FR" };
 
 interface Strings {
   subject: string;
   title: string;
   intro: string;
-  /** For who pays in advance, until the payment is in. */
+  /** Until the payment is in. */
   provisional: { subject: string; title: string; intro: string };
   /** The same, when the payment is on its way: do not ask for it again. */
   processing: { subject: string; title: string; intro: string };
@@ -27,13 +28,14 @@ interface Strings {
   paid: (amount: string) => string;
   pending: (amount: string) => string;
   payOnline: (amount: string) => string;
+  payOnlineInstead: (amount: string) => string; // for who chose a bank transfer
   payButton: string;
   buttonFails: string;
   alreadyPaid: string;
-  transferInstead: (amount: string, iban: string, name: string, reference: string) => string;
-  transfer: (amount: string, iban: string, name: string, reference: string) => string;
+  transfer: string;
+  transferInstead: string; // for who chose to pay online
+  bank: { amount: string; holder: string; reference: string };
   payBefore: (date: string) => string;
-  payAtEvent: (amount: string) => string;
   greetings: string;
 }
 
@@ -71,15 +73,14 @@ const strings: Record<Registration["lang"], Strings> = {
     paid: (amount) => `Wij hebben uw betaling van ${amount} ontvangen. U hoeft niets meer te doen.`,
     pending: (amount) => `Uw betaling van ${amount} wordt nog verwerkt. U hoeft niets te doen.`,
     payOnline: (amount) => `U kunt het inschrijfgeld van ${amount} online betalen met deze knop:`,
+    payOnlineInstead: (amount) => `Toch liever online betalen? Betaal ${amount} met deze knop:`,
     payButton: "Online betalen",
     buttonFails: "Werkt de knop niet? Ga naar:",
     alreadyPaid: "Hebt u al betaald? Dan hoeft u niets meer te doen.",
-    transferInstead: (amount, iban, name, reference) =>
-      `Liever zelf overmaken? Maak dan ${amount} over naar IBAN ${iban} ten name van ${name}, onder vermelding van ${reference}.`,
-    transfer: (amount, iban, name, reference) =>
-      `U kunt het inschrijfgeld van ${amount} overmaken naar IBAN ${iban} ten name van ${name}, onder vermelding van ${reference}.`,
-    payBefore: (date) => `Wij verzoeken u om dit vóór ${date} te doen.`,
-    payAtEvent: (amount) => `Op het evenement verzoeken wij u om ${amount} te betalen.`,
+    transfer: "Maak het inschrijfgeld over naar:",
+    transferInstead: "Liever zelf overmaken?",
+    bank: { amount: "Bedrag", holder: "Ten name van", reference: "Onder vermelding van" },
+    payBefore: (date) => `Wij ontvangen uw betaling graag uiterlijk op ${date}.`,
     greetings: "Groeten,",
   },
   en: {
@@ -115,15 +116,14 @@ const strings: Record<Registration["lang"], Strings> = {
     paid: (amount) => `We have received your payment of ${amount}. There is nothing more to do.`,
     pending: (amount) => `Your payment of ${amount} is still being processed. There is nothing you need to do.`,
     payOnline: (amount) => `You can pay the registration fee of ${amount} online with this button:`,
+    payOnlineInstead: (amount) => `Would you rather pay online after all? Pay ${amount} with this button:`,
     payButton: "Pay online",
     buttonFails: "Button not working? Go to:",
     alreadyPaid: "Have you already paid? Then there is nothing more to do.",
-    transferInstead: (amount, iban, name, reference) =>
-      `Prefer a bank transfer? Please transfer ${amount} to IBAN ${iban} in the name of ${name}, quoting ${reference}.`,
-    transfer: (amount, iban, name, reference) =>
-      `You can transfer the registration fee of ${amount} to IBAN ${iban} in the name of ${name}, quoting ${reference}.`,
-    payBefore: (date) => `We kindly ask you to do this before ${date}.`,
-    payAtEvent: (amount) => `The total fee payable at the event will be ${amount}.`,
+    transfer: "Please transfer the registration fee to:",
+    transferInstead: "Prefer a bank transfer?",
+    bank: { amount: "Amount", holder: "Account holder", reference: "Reference" },
+    payBefore: (date) => `Please make sure we receive your payment by ${date}.`,
     greetings: "Kind regards,",
   },
   de: {
@@ -159,15 +159,14 @@ const strings: Record<Registration["lang"], Strings> = {
     paid: (amount) => `Wir haben Ihre Zahlung von ${amount} erhalten. Sie brauchen nichts mehr zu tun.`,
     pending: (amount) => `Ihre Zahlung von ${amount} wird noch bearbeitet. Sie brauchen nichts zu tun.`,
     payOnline: (amount) => `Sie können die Anmeldegebühr von ${amount} mit diesem Button online bezahlen:`,
+    payOnlineInstead: (amount) => `Möchten Sie doch lieber online bezahlen? Bezahlen Sie ${amount} mit diesem Button:`,
     payButton: "Online bezahlen",
     buttonFails: "Funktioniert der Button nicht? Gehen Sie zu:",
     alreadyPaid: "Haben Sie schon bezahlt? Dann brauchen Sie nichts mehr zu tun.",
-    transferInstead: (amount, iban, name, reference) =>
-      `Möchten Sie lieber überweisen? Überweisen Sie ${amount} auf das Konto IBAN ${iban} von ${name} mit dem Verwendungszweck ${reference}.`,
-    transfer: (amount, iban, name, reference) =>
-      `Sie können die Anmeldegebühr von ${amount} auf das Konto IBAN ${iban} von ${name} überweisen. Bitte geben Sie ${reference} als Verwendungszweck an.`,
-    payBefore: (date) => `Wir bitten Sie, dies vor dem ${date} zu tun.`,
-    payAtEvent: (amount) => `Bei der Veranstaltung bitten wir Sie, ${amount} zu bezahlen.`,
+    transfer: "Bitte überweisen Sie die Anmeldegebühr an:",
+    transferInstead: "Möchten Sie lieber überweisen?",
+    bank: { amount: "Betrag", holder: "Kontoinhaber", reference: "Verwendungszweck" },
+    payBefore: (date) => `Bitte bezahlen Sie bis spätestens ${date}.`,
     greetings: "Mit freundlichen Grüßen",
   },
   fr: {
@@ -203,15 +202,14 @@ const strings: Record<Registration["lang"], Strings> = {
     paid: (amount) => `Nous avons bien reçu votre paiement de ${amount}. Vous n’avez plus rien à faire.`,
     pending: (amount) => `Votre paiement de ${amount} est en cours de traitement. Vous n’avez rien à faire.`,
     payOnline: (amount) => `Vous pouvez régler les frais d’inscription de ${amount} en ligne avec ce bouton :`,
+    payOnlineInstead: (amount) => `Vous préférez finalement payer en ligne ? Réglez ${amount} avec ce bouton :`,
     payButton: "Payer en ligne",
     buttonFails: "Le bouton ne fonctionne pas ? Rendez-vous sur :",
     alreadyPaid: "Vous avez déjà payé ? Vous n’avez plus rien à faire.",
-    transferInstead: (amount, iban, name, reference) =>
-      `Vous préférez un virement ? Versez ${amount} sur le compte IBAN ${iban} au nom de ${name}, en indiquant la référence ${reference}.`,
-    transfer: (amount, iban, name, reference) =>
-      `Vous pouvez virer les frais d’inscription de ${amount} sur le compte IBAN ${iban} au nom de ${name}, en indiquant la référence ${reference}.`,
-    payBefore: (date) => `Nous vous prions de le faire avant le ${date}.`,
-    payAtEvent: (amount) => `Nous vous prions de régler ${amount} sur place, le jour de l’événement.`,
+    transfer: "Merci de virer les frais d’inscription à :",
+    transferInstead: "Vous préférez un virement ?",
+    bank: { amount: "Montant", holder: "Titulaire du compte", reference: "Référence à indiquer" },
+    payBefore: (date) => `Merci de nous faire parvenir votre paiement au plus tard le ${date}.`,
     greetings: "Cordialement,",
   },
 };
@@ -220,7 +218,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
   const s = strings[r.lang];
   const kind = isRequest(r)
     ? s.request
-    : !r.pay_in_advance || status === "paid"
+    : status === "paid"
       ? s
       : status === "pending"
         ? s.processing
@@ -243,21 +241,41 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
     [s.model, r.model],
     [s.year, String(r.build_year)],
   ];
-  const before = s.payBefore(date(config.PAY_BEFORE, { day: "numeric", month: "long" }));
+  // Within two weeks, and always before the event
+  const twoWeeks = r.created_at.getTime() + 14 * DAY;
+  const deadline = new Date(Math.min(twoWeeks, Date.parse(config.EVENT_DATE) - DAY)).toISOString();
+  const before = s.payBefore(date(deadline, { day: "numeric", month: "long" }));
+  const bank: Part = {
+    rows: [
+      [s.bank.amount, amount],
+      ["IBAN", config.PAYMENT_IBAN],
+      [s.bank.holder, config.PAYMENT_NAME],
+      [s.bank.reference, reference],
+    ],
+  };
+
   // This link keeps working: it leads to a new payment when an earlier one has expired
-  const canPayOnline = config.MOLLIE_API_KEY && r.pay_in_advance && status !== "paid" && status !== "pending";
+  const canPayOnline = config.MOLLIE_API_KEY && r.pay_by && status !== "paid" && status !== "pending";
   const link = canPayOnline ? `${config.SITE_URL}/api/pay/${r.pay_token}` : undefined;
-  let payment: string[];
+  const payButton = (intro: string): Part[] =>
+    link ? [{ text: intro, bold: true }, { button: link, label: s.payButton, fails: s.buttonFails }] : [];
+
+  let main: Part[]; // stands out
+  let other: Part[] = []; // the other way to pay
+  let after: Part[] = [];
   if (status === "paid" || status === "pending") {
-    payment = [s[status](online)];
+    main = [{ text: s[status](online), bold: true }];
   } else if (isRequest(r)) {
-    payment = [s.request.payment];
-  } else if (link) {
-    payment = [s.transferInstead(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before, s.alreadyPaid];
-  } else if (r.pay_in_advance) {
-    payment = [s.transfer(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before];
+    main = [{ text: s.request.payment, bold: true }];
   } else {
-    payment = [s.payAtEvent(amount)];
+    if (link && r.pay_by === "online") {
+      main = [...payButton(s.payOnline(online)), { text: before }];
+      other = paysWithIdeal(r) ? [] : [{ text: s.transferInstead, bold: true }, bank];
+    } else {
+      main = [{ text: s.transfer, bold: true }, bank, { text: before }];
+      other = payButton(s.payOnlineInstead(online));
+    }
+    after = link ? [{ text: s.alreadyPaid }] : [];
   }
 
   return {
@@ -266,26 +284,33 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
       title,
       intro,
       details.map(([label, value]) => `${label}: ${value}`).join("\n"),
-      ...(link ? [`${s.payOnline(online)}\n${link}`] : []),
-      payment.join("\n"),
+      ...[main, other, after].filter((parts) => parts.length > 0).map((parts) => parts.map(partAsText).join("\n")),
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
     html: layout(r, config, title, [
       text(intro),
       table(details),
-      ...(link
-        ? [
-            box([
-              text(s.payOnline(online), "font-weight: bold;"),
-              button(link, s.payButton),
-              `<p style="margin: 0; ${FONT} font-size: 13px; color: #5c636a;">${escapeHtml(s.buttonFails)}<br>
-<a href="${link}" style="color: #5c636a; word-break: break-all;">${link}</a></p>`,
-            ]),
-            payment.map((line) => text(line)).join(GAP),
-          ]
-        : [box([text(payment.join(" "), "font-weight: bold;")], status === "paid")]),
+      box(main.map(partAsHtml), status === "paid" ? "good" : "main"),
+      ...(other.length > 0 ? [box(other.map(partAsHtml), "other")] : []),
+      ...after.map(partAsHtml),
     ]),
   };
+}
+
+/** A piece of the part about paying. */
+type Part = { text: string; bold?: boolean } | { rows: string[][] } | { button: string; label: string; fails: string };
+
+function partAsText(part: Part) {
+  if ("rows" in part) return part.rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+  return "button" in part ? part.button : part.text;
+}
+
+function partAsHtml(part: Part) {
+  if ("rows" in part) return table(part.rows, true);
+  if ("text" in part) return text(part.text, part.bold ? "font-weight: bold;" : "");
+  const { button: link, label, fails } = part;
+  return `${button(link, label)}${GAP}<p style="margin: 0; ${FONT} font-size: 13px; color: #5c636a;">${escapeHtml(fails)}<br>
+<a href="${link}" style="color: #5c636a; word-break: break-all;">${link}</a></p>`;
 }
 
 /** For who pays after the confirmation was sent. */
@@ -304,7 +329,7 @@ export function paidEmail(r: Registration, config: Config) {
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
     html: layout(r, config, s.paidTitle, [
-      box([text(s.paid(money(r, onlinePrice(r))), "font-weight: bold;")], true),
+      box([text(s.paid(money(r, onlinePrice(r))), "font-weight: bold;")], "good"),
       table(details),
     ]),
   };
@@ -356,19 +381,24 @@ ${rows.join("\n")}
 
 const text = (content: string, style = "") => `<p style="margin: 0; ${FONT} ${style}">${escapeHtml(content)}</p>`;
 
-function table(rows: string[][]) {
+function table(rows: string[][], bold = false) {
   const cell = `padding: 8px 12px 8px 0; border-bottom: 1px solid #dee2e6; ${FONT} font-size: 15px;`;
   const lines = rows.map(
     ([label, value]) =>
-      `<tr><td width="40%" valign="top" style="${cell} color: #5c636a;">${escapeHtml(label)}</td><td valign="top" style="${cell}">${escapeHtml(value)}</td></tr>`,
+      `<tr><td width="40%" valign="top" style="${cell} color: #5c636a;">${escapeHtml(label)}</td><td valign="top" style="${cell}${bold ? " font-weight: bold;" : ""}">${escapeHtml(value)}</td></tr>`,
   );
   return `<table width="100%" border="0" cellspacing="0" cellpadding="0">${lines.join("\n")}</table>`;
 }
 
-/** Makes the payment stand out; green when it was received. */
-function box(parts: string[], good = false) {
-  const [background, line] = good ? ["#e6f4ea", "#2e7d32"] : ["#f1f3f5", "#343a40"];
-  return `<table ${TABLE}><tr><td bgcolor="${background}" style="padding: 16px 16px 16px 16px; border-left: 4px solid ${line};">${parts.join(GAP)}</td></tr></table>`;
+const BOXES = {
+  main: { background: "#f1f3f5", border: "border-left: 4px solid #343a40;" },
+  good: { background: "#e6f4ea", border: "border-left: 4px solid #2e7d32;" }, // the payment was received
+  other: { background: "#ffffff", border: "border: 1px solid #ced4da;" }, // the other way to pay
+};
+
+function box(parts: string[], kind: keyof typeof BOXES) {
+  const { background, border } = BOXES[kind];
+  return `<table ${TABLE}><tr><td bgcolor="${background}" style="padding: 16px 16px 16px 16px; ${border}">${parts.join(GAP)}</td></tr></table>`;
 }
 
 /** Outlook takes the space around the text from the cell (mso-padding-alt), the others from the link. */

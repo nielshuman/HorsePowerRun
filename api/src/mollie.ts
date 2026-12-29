@@ -15,6 +15,8 @@ export interface NewPayment {
   redirectUrl: string;
   webhookUrl: string;
   locale: string;
+  /** Goes straight to this way of paying. Without it, people choose at Mollie. */
+  method?: "ideal";
   metadata: Record<string, string>;
 }
 

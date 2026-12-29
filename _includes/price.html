@@ -1,4 +1,3 @@
 {% comment %}
-A price from the API, so it is the same as in the sign-up form. of: participant, passenger, or extra
-(the extra charge for paying at the event, in brackets; shows nothing when there is none)
-{% endcomment %}{% if include.of == "extra" %}<span data-price="extra" hidden> (+ <span></span>)</span>{% else %}<span data-price="{{ include.of }}">€ …</span>{% endif %}<script type="module" src="/assets/js/edition.js"></script>
+A price from the API, so it is the same as in the sign-up form. of: participant or passenger
+{% endcomment %}<span data-price="{{ include.of }}">€ …</span><script type="module" src="/assets/js/edition.js"></script>

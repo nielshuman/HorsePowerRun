@@ -2,7 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Mollie, MolliePayment } from "./mollie.ts";
-import { onlinePrice, registrationNumber } from "./registrations.ts";
+import { onlinePrice, paysWithIdeal, registrationNumber } from "./registrations.ts";
 import { payments, registrations, type Payment, type Registration } from "./schema.ts";
 
 const LOCALES = { nl: "nl_NL", en: "en_GB", de: "de_DE", fr: "fr_FR" };
@@ -85,6 +85,7 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
         redirectUrl: `${config.SITE_URL}/api/paid/${registration.pay_token}`,
         webhookUrl: `${config.SITE_URL}/api/mollie/webhook`,
         locale: LOCALES[registration.lang],
+        method: paysWithIdeal(registration) ? "ideal" : undefined,
         metadata: { registration: number },
       });
       await tx.insert(payments).values({
