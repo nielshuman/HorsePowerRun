@@ -2,7 +2,7 @@
 # Prices and the date come from the API, not from here.
 nl:
   language: We gebruiken deze taal ook voor de e-mails die u van ons krijgt. Kies hier de taal van uw voorkeur voordat u het formulier invult.
-  help: "Lukt het inschrijven niet, wilt u iets laten uitzoeken of schrijft u zich liever per e-mail in? Mail ons gerust:"
+  help: "Lukt het inschrijven niet of heeft u vragen? Mail ons gerust:"
   loading: Het formulier wordt geladen…
   closed: De inschrijving is op dit moment gesloten.
   unavailable: Het formulier is op dit moment niet beschikbaar. Probeer het later nog eens of stuur ons een e-mail.
@@ -114,7 +114,7 @@ nl:
 
 en:
   language: We will also use this language for the emails we send you. Please choose the language you prefer before you fill in the form.
-  help: "Having trouble signing up, need us to look into something, or prefer to sign up by email? Feel free to email us:"
+  help: "Having trouble signing up, or do you have any questions? Feel free to email us:"
   loading: Loading the form…
   closed: Registration is closed at the moment.
   unavailable: The form is not available at the moment. Please try again later or send us an email.
@@ -226,7 +226,7 @@ en:
 
 de:
   language: In dieser Sprache schreiben wir Ihnen auch unsere E-Mails. Bitte wählen Sie Ihre bevorzugte Sprache, bevor Sie das Formular ausfüllen.
-  help: "Klappt die Anmeldung nicht, sollen wir etwas für Sie klären oder möchten Sie sich lieber per E-Mail anmelden? Schreiben Sie uns gern:"
+  help: "Klappt die Anmeldung nicht oder haben Sie Fragen? Schreiben Sie uns gern:"
   loading: Das Formular wird geladen…
   closed: Die Anmeldung ist zurzeit geschlossen.
   unavailable: Das Formular ist zurzeit nicht verfügbar. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns eine E-Mail.
@@ -338,7 +338,7 @@ de:
 
 fr:
   language: Nous utiliserons aussi cette langue pour les e-mails que nous vous enverrons. Choisissez la langue que vous préférez avant de remplir le formulaire.
-  help: "Vous n’arrivez pas à vous inscrire, vous avez une question ou vous préférez vous inscrire par e-mail ? Écrivez-nous :"
+  help: "Vous n’arrivez pas à vous inscrire ou vous avez des questions ? Écrivez-nous :"
   loading: Chargement du formulaire…
   closed: Les inscriptions sont actuellement fermées.
   unavailable: Le formulaire n’est pas disponible pour le moment. Réessayez plus tard ou envoyez-nous un e-mail.

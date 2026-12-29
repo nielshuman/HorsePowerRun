@@ -8,4 +8,4 @@ _template: pagina
 Kosten pro Beifahrer: {% include price.html of="passenger" %}\
 Sie können auch bei der Veranstaltung bezahlen{% include price.html of="extra" %}.
 
-Für Teilnehmer und Beifahrer inbegriffen: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen.
+Für Teilnehmer und Beifahrer inbegriffen: unterwegs Kaffee mit etwas Leckerem und ein ausgiebiges Mittagessen.
