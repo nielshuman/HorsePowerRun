@@ -5,4 +5,4 @@ published: false
 _template: pagina
 ---
 
-Am Sonntag, dem 19. April, fahren wir ab Jubbega die 43. Ausgabe des HorsePowerRun.
+Am Sonntag, dem 18. April 2027, fahren wir ab Jubbega die 44. Ausgabe des HorsePowerRun.

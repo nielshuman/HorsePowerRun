@@ -5,6 +5,10 @@ import type { Db } from "./db.ts";
 import { registrations, type Registration } from "./schema.ts";
 
 const MAX_PASSENGERS = 3;
+/** A newer motorcycle is a request: the organisers decide, so it cannot be paid yet. */
+export const LAST_BUILD_YEAR = 1920;
+
+export const isRequest = (r: { build_year: number }) => r.build_year > LAST_BUILD_YEAR;
 
 const required = (max = 100) => z.string().trim().min(1).max(max);
 const optional = (max = 100) => z.string().trim().max(max).default("");
@@ -36,7 +40,7 @@ export const registrationInput = z.object({
   model: required(),
   engine_cc: z.int().min(1).max(30000),
   power: required(20),
-  build_year: z.int().min(1880).max(1920),
+  build_year: z.int().min(1880).refine((year) => year <= new Date().getFullYear()),
   plate: required(20),
   vehicle_info: optional(2000),
   participated_before: z.boolean(),
@@ -63,7 +67,7 @@ export function poundPrices(config: Config) {
 /** The price in pounds in pence, or undefined when this person cannot choose that. */
 export function priceInPounds(config: Config, input: RegistrationInput) {
   const prices = poundPrices(config);
-  if (!prices || !input.pay_in_advance || input.country !== "UK") return undefined;
+  if (!prices || !input.pay_in_advance || isRequest(input) || input.country !== "UK") return undefined;
   return prices.participant + input.passengers.length * prices.passenger;
 }
 
@@ -81,13 +85,15 @@ export function registrationNumber(r: Pick<Registration, "edition" | "number">) 
 const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000);
 
 function price(config: Config, input: RegistrationInput) {
-  const extra = input.pay_in_advance ? 0 : config.EXTRA_COST_PAY_AT_EVENT;
+  // Who sends a request cannot choose to pay in advance, so does not pay extra either
+  const extra = input.pay_in_advance || isRequest(input) ? 0 : config.EXTRA_COST_PAY_AT_EVENT;
   return config.COST_PER_PARTICIPANT + input.passengers.length * config.COST_PER_PASSENGER + extra;
 }
 
 /** Save a sign-up. Sending the same form again returns the registration that is already there. */
 export async function register(db: Db, config: Config, input: RegistrationInput): Promise<Registration> {
   const { agree, currency, ...values } = input;
+  const payInAdvance = input.pay_in_advance && !isRequest(input);
   const edition = Number(config.EVENT_DATE.slice(0, 4));
 
   return db.transaction(async (tx) => {
@@ -109,12 +115,13 @@ export async function register(db: Db, config: Config, input: RegistrationInput)
       .insert(registrations)
       .values({
         ...values,
+        pay_in_advance: payInAdvance,
         edition,
         number: (last.number ?? 0) + 1,
         amount_cents: price(config, input),
         amount_gbp_pence: currency === "GBP" ? priceInPounds(config, input) : null,
         // Give people time to pay first, so the email can say that it was received. Paying sends it at once.
-        confirmation_next_try: config.MOLLIE_API_KEY && input.pay_in_advance ? minutesFromNow(10) : undefined,
+        confirmation_next_try: config.MOLLIE_API_KEY && payInAdvance ? minutesFromNow(10) : undefined,
       })
       .returning();
     return registration;

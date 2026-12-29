@@ -5,7 +5,7 @@ import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Participant } from "./participants.ts";
 import type { PaymentService, PaymentStatus } from "./payments.ts";
-import { poundPrices, priceInPounds, register, registrationInput, registrationNumber } from "./registrations.ts";
+import { isRequest, poundPrices, priceInPounds, register, registrationInput, registrationNumber } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 import type { Warn } from "./warnings.ts";
 
@@ -83,6 +83,7 @@ export function createApp({ db, config, participants, payments, warn, onChange }
       {
         number: registrationNumber(registration),
         amount_cents: registration.amount_cents,
+        request: isRequest(registration),
         pay_url: payments && registration.pay_in_advance ? `/api/pay/${registration.pay_token}` : undefined,
       },
       201,

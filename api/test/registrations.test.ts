@@ -9,7 +9,7 @@ test(
   const { db, post } = await setup();
   const { status, body } = await post(signUp({ passengers: ["Een Ander", "Nog Iemand"], amount_cents: 1 }));
   assert.equal(status, 201);
-  assert.deepEqual(body, { number: "HPR27-001", amount_cents: 9250 });
+  assert.deepEqual(body, { number: "HPR27-001", amount_cents: 9250, request: false });
 
   const rows = await db.select().from(registrations);
   assert.equal(rows[0].birthdate, "1960-05-04");

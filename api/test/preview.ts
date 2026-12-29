@@ -22,7 +22,7 @@ const jobs = [
   background("Emails", () =>
     sendEmails(db, config, async (mail) => console.log(`\nTo: ${mail.to}\n${mail.subject}\n\n${mail.text}\n`)),
   ),
-  background("Sheet", () => updateSheet(db, sheet)),
+  background("Sheet", () => updateSheet(db, sheet, config)),
 ];
 const app = createApp({
   db,

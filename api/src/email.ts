@@ -1,6 +1,6 @@
 import type { Config } from "./config.ts";
 import type { PaymentStatus } from "./payments.ts";
-import { onlinePrice, registrationNumber } from "./registrations.ts";
+import { isRequest, onlinePrice, registrationNumber } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 
 const LOCALES = { nl: "nl-NL", en: "en-GB", de: "de-DE", fr: "fr-FR" };
@@ -9,6 +9,7 @@ interface Strings {
   subject: string;
   title: string;
   intro: string;
+  request: { subject: string; title: string; intro: string; payment: string }; // see isRequest
   number: string;
   name: string;
   birthdate: string;
@@ -36,6 +37,12 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Inschrijving gelukt",
     title: "De inschrijving is gelukt!",
     intro: "U bent nu ingeschreven voor de HorsePowerRun. We hebben de volgende informatie geregistreerd:",
+    request: {
+      subject: "Aanvraag ontvangen",
+      title: "We hebben uw aanvraag ontvangen",
+      intro: "U wilt meedoen aan de HorsePowerRun met een motorfiets van na 1920. We beoordelen of dat mogelijk is en nemen daarna contact met u op. We hebben de volgende informatie geregistreerd:",
+      payment: "Uw inschrijving is nog niet definitief. U hoeft nog niets te betalen.",
+    },
     number: "Inschrijfnummer",
     name: "Naam",
     birthdate: "Geboortedatum",
@@ -63,6 +70,12 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Registration complete",
     title: "Your registration was successful!",
     intro: "You are now on the list of participants for the HorsePowerRun. We have received the following information:",
+    request: {
+      subject: "Request received",
+      title: "We have received your request",
+      intro: "You would like to take part in the HorsePowerRun with a motorcycle built after 1920. We will look at whether this is possible and then contact you. We have received the following information:",
+      payment: "Your registration is not final yet. You do not have to pay anything now.",
+    },
     number: "Registration number",
     name: "Name",
     birthdate: "Date of birth",
@@ -90,6 +103,12 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Anmeldung erfolgreich",
     title: "Ihre Anmeldung war erfolgreich!",
     intro: "Sie stehen jetzt auf der Teilnehmerliste des HorsePowerRun. Wir haben die folgenden Informationen erhalten:",
+    request: {
+      subject: "Anfrage erhalten",
+      title: "Wir haben Ihre Anfrage erhalten",
+      intro: "Sie möchten mit einem nach 1920 gebauten Motorrad am HorsePowerRun teilnehmen. Wir prüfen, ob das möglich ist, und melden uns dann bei Ihnen. Wir haben die folgenden Informationen erhalten:",
+      payment: "Ihre Anmeldung ist noch nicht endgültig. Sie brauchen jetzt noch nichts zu bezahlen.",
+    },
     number: "Anmeldenummer",
     name: "Name",
     birthdate: "Geburtsdatum",
@@ -117,6 +136,12 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Inscription confirmée",
     title: "Votre inscription a bien été enregistrée !",
     intro: "Vous êtes désormais inscrit à la HorsePowerRun. Nous avons reçu les informations suivantes :",
+    request: {
+      subject: "Demande reçue",
+      title: "Nous avons bien reçu votre demande",
+      intro: "Vous souhaitez participer à la HorsePowerRun avec une moto construite après 1920. Nous allons examiner si c’est possible, puis nous vous contacterons. Nous avons reçu les informations suivantes :",
+      payment: "Votre inscription n’est pas encore définitive. Vous n’avez rien à payer pour l’instant.",
+    },
     number: "Numéro d’inscription",
     name: "Nom",
     birthdate: "Date de naissance",
@@ -144,6 +169,7 @@ const strings: Record<Registration["lang"], Strings> = {
 
 export function confirmationEmail(r: Registration, config: Config, status: PaymentStatus = "open") {
   const s = strings[r.lang];
+  const { subject, title, intro } = isRequest(r) ? s.request : s;
   const locale = LOCALES[r.lang];
   const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Date(iso).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
@@ -168,6 +194,8 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
   let payment: string[];
   if (status === "paid" || status === "pending") {
     payment = [s[status](online)];
+  } else if (isRequest(r)) {
+    payment = [s.request.payment];
   } else if (link) {
     payment = [s.transferInstead(amount, config.PAYMENT_IBAN, config.PAYMENT_NAME, reference), before, s.alreadyPaid];
   } else if (r.pay_in_advance) {
@@ -177,17 +205,17 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
   }
 
   return {
-    subject: `${s.subject} – HorsePowerRun ${r.edition}`,
+    subject: `${subject} – HorsePowerRun ${r.edition}`,
     text: [
-      s.title,
-      s.intro,
+      title,
+      intro,
       details.map(([label, value]) => `${label}: ${value}`).join("\n"),
       ...(link ? [`${s.payOnline(online)}\n${link}`] : []),
       payment.join("\n"),
       `${s.greetings}\nTeam HorsePowerRun`,
     ].join("\n\n"),
-    html: layout(r, config, s.title, [
-      text(s.intro),
+    html: layout(r, config, title, [
+      text(intro),
       table(details),
       ...(link
         ? [
