@@ -53,7 +53,7 @@ Die Abschlussveranstaltung findet im Zentrum von Jubbega statt.
 # Reglement HorsePowerRun {#b}
 
 Der Internationale HorsePowerRun startet in Jubbega.\
-Die 44. Ausgabe findet am {% include event_date.html %}, statt.
+Die 44. Ausgabe findet am {% include event_date.html %} statt.
 
 **Es gelten die folgenden Regeln.**
 

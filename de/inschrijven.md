@@ -5,4 +5,4 @@ published: false
 _template: pagina
 ---
 
-Am {% include event_date.html %}, fahren wir ab Jubbega die 44. Ausgabe des HorsePowerRun.
+Am {% include event_date.html %} fahren wir ab Jubbega die 44. Ausgabe des HorsePowerRun.
