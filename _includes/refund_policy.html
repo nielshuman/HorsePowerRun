@@ -1,3 +1,3 @@
 {% comment %}
 The refund policy, for the sign-up form and the rules. Texts: _data/refund.yml. The date: REFUND_BEFORE of the API.
-{% endcomment %}{% assign refund_lang = page.url | slice: 1, 2 %}{{ site.data.refund[refund_lang] | replace: "DATE", "<span data-refund-date>…</span>" }} <a href="mailto:info@horsepowerrun.nl">info@horsepowerrun.nl</a><script type="module" src="/assets/js/edition.js"></script>
+{% endcomment %}{% assign edition_lang = page.url | slice: 1, 2 %}{% capture refund_date %}<span data-refund-date>{{ site.data.edition[edition_lang].refund_before | default: "…" }}</span>{% endcapture %}{{ site.data.refund[edition_lang] | replace: "DATE", refund_date }} <a href="mailto:info@horsepowerrun.nl">info@horsepowerrun.nl</a><script type="module" src="/assets/js/edition.js"></script>

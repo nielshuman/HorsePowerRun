@@ -8,6 +8,8 @@ baseurl: ''
 url: 'https://horsepowerrun.nl'
 github_username: UltraNiels
 markdown: kramdown
+# Where _plugins/edition.rb gets the date and prices when building
+edition_api: https://api.horsepowerrun.nl/api/edition
 include:
   - _redirects
 # Also build pages with "published: false"; the layouts show a message instead of their content
