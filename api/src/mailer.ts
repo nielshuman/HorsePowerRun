@@ -6,12 +6,14 @@ import { confirmationEmail, paidEmail } from "./email.ts";
 import { paymentState } from "./payments.ts";
 import { registrationNumber } from "./registrations.ts";
 import { payments, registrations } from "./schema.ts";
+import type { Warn } from "./warnings.ts";
 
 export interface Mail {
   to: string;
   subject: string;
   text: string;
   html: string;
+  bcc?: string;
 }
 export type SendMail = (mail: Mail) => Promise<unknown>;
 
@@ -27,7 +29,7 @@ export function smtp(config: Config): SendMail {
     connectionTimeout: 15_000,
     socketTimeout: 30_000,
   });
-  return (mail) => transport.sendMail({ ...mail, from: config.MAIL_FROM, bcc: config.MAIL_BCC || undefined });
+  return (mail) => transport.sendMail({ from: config.MAIL_FROM, bcc: config.MAIL_BCC, ...mail });
 }
 
 /**
@@ -35,11 +37,11 @@ export function smtp(config: Config): SendMail {
  * did not say that yet. The database is the queue: a failed email is tried again after 5, 10, 20...
  * minutes, also when the API was restarted.
  */
-export async function sendEmails(db: Db, config: Config, sendMail: SendMail) {
-  while (await sendNext(db, config, sendMail));
+export async function sendEmails(db: Db, config: Config, sendMail: SendMail, warn?: Warn) {
+  while (await sendNext(db, config, sendMail, warn));
 }
 
-function sendNext(db: Db, config: Config, sendMail: SendMail): Promise<boolean> {
+function sendNext(db: Db, config: Config, sendMail: SendMail, warn?: Warn): Promise<boolean> {
   return db.transaction(async (tx) => {
     const paidInFull = tx
       .select()
@@ -94,6 +96,7 @@ function sendNext(db: Db, config: Config, sendMail: SendMail): Promise<boolean> 
         `Email for ${registrationNumber(registration)} failed (attempt ${attempts} of ${MAX_ATTEMPTS}):`,
         error instanceof Error ? error.message : error,
       );
+      if (attempts === 3) warn?.("Emails keep failing", error);
       const minutes = 5 * 2 ** (attempts - 1);
       await update({
         confirmation_attempts: attempts,

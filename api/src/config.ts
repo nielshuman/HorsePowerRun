@@ -41,6 +41,7 @@ const schema = z.object({
   SMTP_PASSWORD: z.string().min(1),
   MAIL_FROM: z.string().min(1),
   MAIL_BCC: z.string().optional(),
+  WARN_EMAIL: z.email().optional(), // who hears about problems
 
   // Without these two, everything works except the organiser's list and the public list
   GOOGLE_SHEET_ID: z.string().optional(),

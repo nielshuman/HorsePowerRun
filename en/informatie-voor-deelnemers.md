@@ -81,6 +81,6 @@ The vehicle must have been manufactured no later than 31 December 1920. If the v
 8. **Environmental mat**\
    The use of an environmental mat is mandatory. The mat must measure at least 80 x 50 centimetres. Participants may bring their own environmental mat or buy one for €5 from the Stichting HorsePower Run.
 9. **Costs**\
-   The participation fee is €37.50 per vehicle, preferably paid in advance.\
-   Payment on the day of the event is also possible. \
-   The fee for a passenger is €27.50 per person.
+   The participation fee is {% include price.html of="participant" %} per vehicle, preferably paid in advance.\
+   Payment on the day of the event is also possible{% include price.html of="extra" %}. \
+   The fee for a passenger is {% include price.html of="passenger" %} per person.

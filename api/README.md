@@ -54,6 +54,15 @@ For a new edition, make a new sheet and change `GOOGLE_SHEET_ID`.
 
 There is nothing to set up in Mollie for the webhook: every payment tells Mollie where to report.
 
+### Get a warning when something goes wrong
+
+Set `WARN_EMAIL` to the address of who looks after the API. To see if it arrives, run `npm run test-warning` in
+the terminal of the service `api` in Dokploy. It warns when an email fails 3 times, the sheet cannot be updated
+for 5 minutes, or a payment or request fails; at most once every 6 hours per problem.
+
+A warning cannot arrive when the mail server or the whole API is down. An uptime monitor on
+https://horsepowerrun.nl/api/health sees the API being down.
+
 ### Restore a dump
 
 Stop the API and restore into an empty database, before the API has made its tables in it:

@@ -10,7 +10,8 @@
     "test": "node --test test/*.test.ts",
     "check": "tsc",
     "migration": "drizzle-kit generate",
-    "studio": "drizzle-kit studio"
+    "studio": "drizzle-kit studio",
+    "test-warning": "node src/test-warning.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",

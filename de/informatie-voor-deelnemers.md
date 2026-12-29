@@ -81,6 +81,6 @@ Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein
 8. **Umweltmatte**\
    Die Verwendung einer Umweltmatte ist Pflicht. Die Matte muss mindestens 80 x 50 Zentimeter groß sein. Der Teilnehmer kann seine eigene Umweltmatte mitbringen oder eine für 5 € bei der Stichting HorsePower Run kaufen.
 9. **Kosten**\
-   Die Teilnahme kostet 37,50 € pro Fahrzeug, vorzugsweise im Voraus zu zahlen.\
-   Die Zahlung am Tag der Veranstaltung ist ebenfalls möglich. \
-   Ein Beifahrer kostet 27,50 € pro Person.
+   Die Teilnahme kostet {% include price.html of="participant" %} pro Fahrzeug, vorzugsweise im Voraus zu zahlen.\
+   Die Zahlung am Tag der Veranstaltung ist ebenfalls möglich{% include price.html of="extra" %}. \
+   Ein Beifahrer kostet {% include price.html of="passenger" %} pro Person.

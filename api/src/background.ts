@@ -1,10 +1,11 @@
 /**
  * Run a job every minute, and when asked. Never twice at the same time: asking while it runs
- * makes it run once more afterwards.
+ * makes it run once more afterwards. After 5 failures in a row, onFailing is called each time it fails.
  */
-export function background(name: string, job: () => Promise<void>) {
+export function background(name: string, job: () => Promise<void>, onFailing?: (error: Error) => void) {
   let running = false;
   let again = false;
+  let failures = 0;
 
   async function run() {
     if (running) {
@@ -14,7 +15,13 @@ export function background(name: string, job: () => Promise<void>) {
     running = true;
     do {
       again = false;
-      await job().catch((error) => console.error(`${name} failed:`, error.message));
+      try {
+        await job();
+        failures = 0;
+      } catch (error) {
+        console.error(`${name} failed:`, (error as Error).message);
+        if (++failures >= 5) onFailing?.(error as Error);
+      }
     } while (again);
     running = false;
   }
