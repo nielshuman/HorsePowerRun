@@ -22,7 +22,6 @@ nl:
       - Voertuigen met een Nederlands ZZ-kenteken worden helaas niet geaccepteerd.
     per_participant: Per deelnemer
     per_passenger: Per passagier
-    extra_at_event: Toeslag bij betalen op het evenement
     included: "Voor deelnemers en passagiers inbegrepen: onderweg koffie met wat lekkers en een uitgebreide lunch."
     agree: Ik heb de regels en voorwaarden gelezen en ga hiermee akkoord.
   person:
@@ -36,7 +35,7 @@ nl:
     postcode: Postcode
     city: Woonplaats
     country: Land
-    countries: { NL: Nederland, BE: België, DE: Duitsland, FR: Frankrijk, UK: Verenigd Koninkrijk }
+    countries: { NL: Nederland, BE: België, DE: Duitsland, FR: Frankrijk, DK: Denemarken, UK: Verenigd Koninkrijk }
     birthdate: Geboortedatum
     phone: Telefoon
     emergency_phone: Telefoon in geval van nood
@@ -72,13 +71,15 @@ nl:
     own_engine: Zelfde als motorfiets
   finish:
     title: Afronding
+    pay_with_ideal: Na het inschrijven betaalt u direct met iDEAL/Wero.
     payment: Hoe wilt u het inschrijfgeld betalen?
-    pay_online: Vooraf, online
-    pay_online_hint: Direct na het inschrijven met iDEAL/Wero, Bancontact, creditcard, debitcard of PayPal. Later betalen of zelf overmaken kan ook, via de bevestigingsmail.
+    pay_online: Nu online betalen
+    pay_online_hint: Direct na het inschrijven, met creditcard, debitcard, PayPal, Bancontact of iDEAL/Wero.
     currency: Valuta
     in_euros: In euro’s
     in_pounds: In Britse ponden
-    pay_at_event: Op het evenement
+    transfer: Zelf overmaken
+    transfer_hint: U krijgt een e-mail met onze bankgegevens. Wij ontvangen uw betaling graag binnen twee weken.
     medal: Wilt u een medaille ontvangen als u de volledige route afrondt?
     remarks: Opmerkingen
     privacy: Uw naam en de gegevens van uw motorfiets komen in de openbare deelnemerslijst op deze website en in het programmaboekje. Uw overige gegevens gebruiken we alleen voor de organisatie van het evenement.
@@ -104,9 +105,9 @@ nl:
       engine_cc: "Vul een heel getal in van {min} t/m {max}."
       other: "Controleer dit veld."
   success:
-    title: De inschrijving is gelukt!
+    title: U bent voorlopig ingeschreven
     number: Uw inschrijfnummer is
-    text: "We sturen een bevestiging met de betaalinformatie naar:"
+    text: "Uw inschrijving is compleet zodra we uw betaling hebben ontvangen. We sturen de betaalgegevens naar:"
     request_title: We hebben uw aanvraag ontvangen
     request_text: "We beoordelen uw aanvraag en nemen contact met u op. We sturen een bevestiging naar:"
     spam: Niets ontvangen? Kijk ook in uw spammap.
@@ -134,7 +135,6 @@ en:
       - Vehicles with a Dutch ZZ registration number are unfortunately not accepted.
     per_participant: Per participant
     per_passenger: Per passenger
-    extra_at_event: Extra charge when paying at the event
     included: "Included for participants and passengers: coffee with a treat along the way and an extensive lunch."
     agree: I have read and agree to the rules and conditions.
   person:
@@ -148,7 +148,7 @@ en:
     postcode: Postcode
     city: Town or city
     country: Country
-    countries: { NL: Netherlands, BE: Belgium, DE: Germany, FR: France, UK: United Kingdom }
+    countries: { NL: Netherlands, BE: Belgium, DE: Germany, FR: France, DK: Denmark, UK: United Kingdom }
     birthdate: Date of birth
     phone: Phone
     emergency_phone: Emergency phone number
@@ -184,13 +184,15 @@ en:
     own_engine: Same as motorcycle
   finish:
     title: Finishing up
+    pay_with_ideal: After signing up, you pay right away with iDEAL/Wero.
     payment: How would you like to pay the registration fee?
-    pay_online: In advance, online
-    pay_online_hint: Right after signing up, with iDEAL/Wero, Bancontact, credit card, debit card or PayPal. You can also pay later or by bank transfer, using the confirmation email.
+    pay_online: Pay online now
+    pay_online_hint: Right after signing up, by credit card, debit card, PayPal, Bancontact or iDEAL/Wero.
     currency: Currency
     in_euros: In euros
     in_pounds: In pounds
-    pay_at_event: At the event
+    transfer: Bank transfer
+    transfer_hint: You will get an email with our bank details. Please make sure we receive your payment within two weeks.
     medal: Would you like to receive a medal if you complete the full route?
     remarks: Remarks
     privacy: Your name and the details of your motorcycle will appear in the public list of participants on this website and in the programme booklet. We only use your other details to organise the event.
@@ -216,9 +218,9 @@ en:
       engine_cc: "Enter a whole number from {min} to {max}."
       other: "Please check this field."
   success:
-    title: Your registration was successful!
+    title: You are provisionally registered
     number: Your registration number is
-    text: "We are sending a confirmation with the payment information to:"
+    text: "Your registration is complete once we have received your payment. We are sending the payment details to:"
     request_title: We have received your request
     request_text: "We will assess your request and contact you. We are sending a confirmation to:"
     spam: Nothing received? Please check your spam folder too.
@@ -246,7 +248,6 @@ de:
       - Fahrzeuge mit einem niederländischen ZZ-Kennzeichen werden leider nicht zugelassen.
     per_participant: Pro Teilnehmer
     per_passenger: Pro Beifahrer
-    extra_at_event: Aufpreis bei Bezahlung vor Ort
     included: "Für Teilnehmer und Beifahrer im Preis enthalten: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen."
     agree: Ich habe die Regeln und Bedingungen gelesen und bin damit einverstanden.
   person:
@@ -260,7 +261,7 @@ de:
     postcode: Postleitzahl
     city: Wohnort
     country: Land
-    countries: { NL: Niederlande, BE: Belgien, DE: Deutschland, FR: Frankreich, UK: Vereinigtes Königreich }
+    countries: { NL: Niederlande, BE: Belgien, DE: Deutschland, FR: Frankreich, DK: Dänemark, UK: Vereinigtes Königreich }
     birthdate: Geburtsdatum
     phone: Telefon
     emergency_phone: Telefon im Notfall
@@ -296,13 +297,15 @@ de:
     own_engine: Wie Motorrad
   finish:
     title: Abschluss
+    pay_with_ideal: Nach der Anmeldung bezahlen Sie direkt mit iDEAL/Wero.
     payment: Wie möchten Sie die Anmeldegebühr bezahlen?
-    pay_online: Im Voraus, online
-    pay_online_hint: Direkt nach der Anmeldung mit iDEAL/Wero, Bancontact, Kreditkarte, Debitkarte oder PayPal. Sie können auch später oder per Überweisung bezahlen, über die Bestätigungsmail.
+    pay_online: Jetzt online bezahlen
+    pay_online_hint: Direkt nach der Anmeldung, mit Kreditkarte, Debitkarte, PayPal, Bancontact oder iDEAL/Wero.
     currency: Währung
     in_euros: In Euro
     in_pounds: In Britischen Pfund
-    pay_at_event: Bei der Veranstaltung
+    transfer: Per Überweisung
+    transfer_hint: Sie erhalten eine E-Mail mit unserer Bankverbindung. Bitte bezahlen Sie innerhalb von zwei Wochen.
     medal: Möchten Sie eine Medaille erhalten, wenn Sie die gesamte Strecke absolvieren?
     remarks: Bemerkungen
     privacy: Ihr Name und die Angaben zu Ihrem Motorrad erscheinen in der öffentlichen Teilnehmerliste auf dieser Website und im Programmheft. Ihre übrigen Daten verwenden wir nur für die Organisation der Veranstaltung.
@@ -328,9 +331,9 @@ de:
       engine_cc: "Geben Sie eine ganze Zahl von {min} bis {max} ein."
       other: "Bitte prüfen Sie dieses Feld."
   success:
-    title: Ihre Anmeldung war erfolgreich!
+    title: Sie sind vorläufig angemeldet
     number: Ihre Anmeldenummer ist
-    text: "Wir senden eine Bestätigung mit den Zahlungsinformationen an:"
+    text: "Ihre Anmeldung ist vollständig, sobald wir Ihre Zahlung erhalten haben. Wir senden die Zahlungsinformationen an:"
     request_title: Wir haben Ihre Anfrage erhalten
     request_text: "Wir prüfen Ihre Anfrage und melden uns bei Ihnen. Wir senden eine Bestätigung an:"
     spam: Nichts erhalten? Bitte sehen Sie auch in Ihrem Spam-Ordner nach.
@@ -358,7 +361,6 @@ fr:
       - Les véhicules portant une plaque néerlandaise ZZ ne sont malheureusement pas acceptés.
     per_participant: Par participant
     per_passenger: Par passager
-    extra_at_event: Supplément en cas de paiement sur place
     included: "Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux."
     agree: J’ai lu le règlement et les conditions et je les accepte.
   person:
@@ -372,7 +374,7 @@ fr:
     postcode: Code postal
     city: Ville
     country: Pays
-    countries: { NL: Pays-Bas, BE: Belgique, DE: Allemagne, FR: France, UK: Royaume-Uni }
+    countries: { NL: Pays-Bas, BE: Belgique, DE: Allemagne, FR: France, DK: Danemark, UK: Royaume-Uni }
     birthdate: Date de naissance
     phone: Téléphone
     emergency_phone: Téléphone en cas d’urgence
@@ -408,13 +410,15 @@ fr:
     own_engine: Même marque que la moto
   finish:
     title: Pour terminer
+    pay_with_ideal: Après l’inscription, vous payez directement avec iDEAL/Wero.
     payment: Comment souhaitez-vous régler les frais d’inscription ?
-    pay_online: À l’avance, en ligne
-    pay_online_hint: Juste après l’inscription, par iDEAL/Wero, Bancontact, carte de crédit, carte de débit ou PayPal. Vous pouvez aussi payer plus tard ou par virement, grâce à l’e-mail de confirmation.
+    pay_online: Payer en ligne maintenant
+    pay_online_hint: Juste après l’inscription, par carte de crédit, carte de débit, PayPal, Bancontact ou iDEAL/Wero.
     currency: Devise
     in_euros: En euros
     in_pounds: En livres sterling
-    pay_at_event: Sur place, le jour de l’événement
+    transfer: Par virement bancaire
+    transfer_hint: Vous recevrez un e-mail avec nos coordonnées bancaires. Merci de nous faire parvenir votre paiement dans les deux semaines.
     medal: Souhaitez-vous recevoir une médaille si vous terminez tout le parcours ?
     remarks: Remarques
     privacy: Votre nom et les informations sur votre moto figureront dans la liste publique des participants sur ce site et dans le livret du programme. Nous n’utilisons vos autres données que pour organiser l’événement.
@@ -440,9 +444,9 @@ fr:
       engine_cc: "Saisissez un nombre entier entre {min} et {max}."
       other: "Vérifiez ce champ."
   success:
-    title: Votre inscription a bien été enregistrée !
+    title: Votre inscription est provisoire
     number: Votre numéro d’inscription est
-    text: "Nous envoyons une confirmation avec les informations de paiement à :"
+    text: "Votre inscription sera complète dès réception de votre paiement. Nous envoyons les informations de paiement à :"
     request_title: Nous avons bien reçu votre demande
     request_text: "Nous examinerons votre demande et vous contacterons. Nous envoyons une confirmation à :"
     spam: Rien reçu ? Vérifiez aussi vos courriers indésirables.

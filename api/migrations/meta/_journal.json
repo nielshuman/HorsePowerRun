@@ -36,6 +36,20 @@
       "when": 1798500207857,
       "tag": "0004_pounds",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798557081848,
+      "tag": "0005_pay_by",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798557082652,
+      "tag": "0006_drop_pay_in_advance",
+      "breakpoints": true
     }
   ]
 }

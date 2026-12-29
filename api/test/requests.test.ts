@@ -5,21 +5,22 @@ import { participantList, TAB, updateSheet } from "../src/participants.ts";
 import { fakeGoogle } from "./fake-google.ts";
 import { setup, signUp } from "./helpers.ts";
 
-const settings = { MOLLIE_API_KEY: "test_key", EXTRA_COST_PAY_AT_EVENT: "5", COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25" };
+const settings = { MOLLIE_API_KEY: "test_key", COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25" };
 
 test("a motorcycle from after 1920 is a request: nothing to pay yet, and an email that says so", async () => {
   const { db, config, post } = await setup(settings);
-  // Also when someone gets around the form and asks to pay in advance
-  const { status, body } = await post(signUp({ build_year: 1921, pay_in_advance: true }));
+  // Also when someone gets around the form and asks to pay
+  const { status, body } = await post(signUp({ build_year: 1921 }));
   assert.equal(status, 201);
   assert.equal(body.request, true);
   assert.equal(body.pay_url, undefined);
-  assert.equal(body.amount_cents, 3750, "no extra charge");
+  assert.equal(body.amount_cents, 3750);
+  assert.equal((await post(signUp({ build_year: 1921, pay_by: undefined }))).status, 201, "what the form sends");
   assert.equal((await post(signUp({ build_year: 1921, country: "UK", currency: "GBP" }))).status, 422);
 
   const sent: Mail[] = [];
   await sendEmails(db, config, async (mail) => sent.push(mail));
-  assert.equal(sent.length, 1, "at once");
+  assert.equal(sent.length, 2, "at once");
   assert.equal(sent[0].subject, "Aanvraag ontvangen – HorsePowerRun 2027");
   assert.match(sent[0].text, /nog niet definitief/);
   assert.doesNotMatch(sent[0].text, /IBAN|api\/pay|37,50|is gelukt/);

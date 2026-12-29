@@ -11,6 +11,7 @@ import { fakeMollie } from "./fake-mollie.ts";
 import { setup, signUp } from "./helpers.ts";
 
 const SITE = "https://horsepowerrun.nl";
+const TRANSFER = { country: "BE", pay_by: "transfer" };
 
 async function setupPayments(changes = {}) {
   const base = await setup({ MOLLIE_API_KEY: "test_key", ...changes });
@@ -88,31 +89,38 @@ test("the webhook asks Mollie, ignores unknown payments and wants a retry when M
   assert.match((await open((await register()).pay_url!))!, /\/nl\/betaling\?status=error/);
 });
 
-test("no link without paying in advance, without a key, or with a wrong token", async () => {
+test("no payment right away for a bank transfer, without a key, or with a wrong token", async () => {
   const { register, open } = await setupPayments();
-  assert.equal((await register({ pay_in_advance: false })).pay_url, undefined);
+  assert.equal((await register(TRANSFER)).pay_url, undefined);
   assert.equal(await open("/api/pay/00000000-0000-4000-8000-000000000000"), SITE);
   assert.equal(await open("/api/pay/nonsense"), SITE);
   const without = await setup({ MOLLIE_API_KEY: "" });
   assert.equal((await without.post(signUp())).body.pay_url, undefined);
 });
 
-test("the email has the link to pay, and still the bank details", async () => {
+test("the email has the link to pay, and the bank details except for the Dutch", async () => {
   const { db, config, register } = await setupPayments();
   const { pay_url } = await register();
   const [registration] = await db.select().from(registrations);
   for (const lang of ["nl", "en", "de", "fr"] as const) {
-    const mail = confirmationEmail({ ...registration, lang }, config);
+    const mail = confirmationEmail({ ...registration, lang, country: "DE" }, config);
     assert.ok(mail.text.includes(SITE + pay_url) && mail.html.includes(`href="${SITE + pay_url}"`), lang);
-    assert.match(mail.text, /NL00 TEST.*HPR27-001/);
+    assert.match(mail.text, /NL00 TEST[^]*: HPR27-001/);
   }
-  assert.doesNotMatch(confirmationEmail({ ...registration, pay_in_advance: false }, config).text, /api\/pay/);
+  const dutch = confirmationEmail(registration, config);
+  assert.ok(dutch.text.includes(SITE + pay_url));
+  assert.doesNotMatch(dutch.text + dutch.html, /IBAN/);
+
+  // A transfer: first the bank details, then the link for who changes their mind
+  const transfer = confirmationEmail({ ...registration, ...TRANSFER, pay_by: "transfer" }, config);
+  assert.match(transfer.text, /NL00 TEST[^]*uiterlijk op[^]*Toch liever online[^]*api\/pay/);
+  assert.ok(transfer.html.indexOf("NL00 TEST") < transfer.html.indexOf(`href="${SITE + pay_url}"`));
 });
 
 test("the sheet follows the payment, without touching the organiser's row", async () => {
   const { db, fake, register, open, webhook } = await setupPayments();
   const google = fakeGoogle();
-  await register({ pay_in_advance: false });
+  await register(TRANSFER);
   const pay = (await register()).pay_url!;
   await updateSheet(db, google.sheet);
 
@@ -149,7 +157,7 @@ test("the email waits for the payment, and has a link to pay only when that is n
   const sent: Mail[] = [];
   const send = () => sendEmails(db, config, async (mail) => sent.push(mail));
 
-  await register({ pay_in_advance: false });
+  await register(TRANSFER);
   await send();
   assert.equal(sent.length, 1, "nothing to wait for");
 
@@ -164,6 +172,7 @@ test("the email waits for the payment, and has a link to pay only when that is n
   await webhook("tr_1");
   await send();
   assert.equal(sent.length, 2);
+  assert.equal(sent[1].subject, "Inschrijving gelukt – HorsePowerRun 2027");
   assert.match(sent[1].text, /betaling van €\s37,50 ontvangen/);
   assert.doesNotMatch(sent[1].text + sent[1].html, /api\/pay|IBAN/);
 
@@ -171,7 +180,9 @@ test("the email waits for the payment, and has a link to pay only when that is n
   fake.change("tr_2", { status: "pending" });
   await webhook("tr_2");
   await send();
+  assert.equal(sent[2].subject, "Voorlopig ingeschreven: betaling wordt verwerkt – HorsePowerRun 2027");
   assert.match(sent[2].text, /wordt nog verwerkt/);
+  assert.doesNotMatch(sent[2].text, /nog nodig/, "do not make people pay twice");
   assert.doesNotMatch(sent[2].text + sent[2].html, /api\/pay|IBAN/);
 
   const { pay_url } = await register();
@@ -186,9 +197,19 @@ test("the email waits for the payment, and has a link to pay only when that is n
   await send();
   await send();
   assert.equal(sent.length, 5, "and says once that the later payment was received");
-  assert.equal(sent[4].subject, "Betaling ontvangen – HorsePowerRun 2027");
-  assert.match(sent[4].text, /^Betaling ontvangen\n.*37,50 ontvangen/s);
+  assert.equal(sent[4].subject, "Inschrijving compleet: betaling ontvangen – HorsePowerRun 2027");
+  assert.match(sent[4].text, /^Uw inschrijving is compleet!\n.*37,50 ontvangen/s);
   assert.doesNotMatch(sent[4].html, /api\/pay|IBAN/);
+});
+
+test("the Dutch go straight to iDEAL, others choose at Mollie, also after choosing a transfer", async () => {
+  const { db, fake, register, open } = await setupPayments();
+  await open((await register()).pay_url!);
+  await open((await register({ country: "DE" })).pay_url!);
+  await register(TRANSFER);
+  const [, , transfer] = await db.select().from(registrations).orderBy(registrations.id);
+  assert.equal(await open(`/api/pay/${transfer.pay_token}`), "https://mollie.example/checkout/tr_3");
+  assert.deepEqual([...fake.payments.values()].map((payment) => payment.asked.method), ["ideal", undefined, undefined]);
 });
 
 test("people from the United Kingdom can choose to pay in pounds", async () => {
@@ -206,7 +227,7 @@ test("people from the United Kingdom can choose to pay in pounds", async () => {
   assert.equal(registration.amount_cents, 6500, "the price in euros is kept too");
   const { text } = confirmationEmail(registration, config);
   assert.match(text, /fee of £60\.00 online/);
-  assert.match(text, /transfer €65\.00 to IBAN/);
+  assert.match(text, /Amount: €65\.00\nIBAN/);
 
   fake.change("tr_1", { status: "paid", method: "creditcard" });
   await webhook("tr_1");
@@ -218,7 +239,7 @@ test("people from the United Kingdom can choose to pay in pounds", async () => {
   await open((await register(british)).pay_url!);
   assert.equal(fake.payments.get("tr_2")!.asked.amount.currency, "EUR", "only for who chooses it");
 
-  for (const changes of [{ country: "NL" }, { pay_in_advance: false }]) {
+  for (const changes of [{ country: "NL" }, { pay_by: "transfer" }]) {
     const { status, body } = await post(signUp({ ...british, currency: "GBP", ...changes }));
     assert.deepEqual([status, body.fields], [422, ["currency"]]);
   }

@@ -48,7 +48,7 @@ For a new edition, make a new sheet and change `GOOGLE_SHEET_ID`.
 
 1. In the Mollie dashboard, under Developers > API keys, copy the test key.
 2. Set `MOLLIE_API_KEY` in Dokploy and deploy. The log says `Online payment: test`.
-3. Sign up with "pay in advance" and try it: Mollie's test page lets you choose how the payment ends.
+3. Sign up and choose to pay online: Mollie's test page lets you choose how the payment ends.
 4. Before the real opening, delete the test sign-ups and change to the live key. Payments made with the
    test key cannot be read with the live one.
 
@@ -71,7 +71,7 @@ Stop the API and restore into an empty database, before the API has made its tab
 
 ## Open sign-up
 
-1. Check `EVENT_DATE`, `PAY_BEFORE` and the prices, set `SIGNUP_OPEN=true` and redeploy the API.
+1. Check `EVENT_DATE` and the prices, set `SIGNUP_OPEN=true` and redeploy the API.
 2. Put `{% include formulier.html %}` in `nl/inschrijven.md` and publish the page. The translations follow.
 
 `EVENT_DATE` is also the date on the pages (`{% include event_date.html %}`) and of the countdown on the homepage.
@@ -82,10 +82,17 @@ The old Google Form is still there as `{% include formulier_google.html %}`.
 
 ## Payments
 
-The confirmation email waits for the payment of who pays in advance. Paid: it is sent at once and says so,
-without a link to pay. Not paid after 10 minutes: it is sent with the link. Paying after that sends a short "payment received".
+Nobody pays at the event. Who lives in the Netherlands goes straight to iDEAL/Wero after signing up. Everyone else
+chooses: online with Mollie, or a bank transfer within two weeks. A transfer gets the email with the bank details at
+once, with a link to pay online after all. For a request (see below) there is nothing to pay yet.
 
-Who pays in advance goes to Mollie right after signing up. The email has a link (`/api/pay/...`) that keeps
+iDEAL must be turned on in the Mollie dashboard, or people from the Netherlands cannot pay.
+
+The confirmation email waits for the payment of who pays online. Paid: it is sent at once and says so,
+without a link to pay. Not paid after 10 minutes: it is sent with the link, and says that the sign-up is
+provisional. Paying after that sends a short email that it is complete. A bank transfer outside Mollie does not.
+
+The email has a link (`/api/pay/...`) that keeps
 working: it gives the open payment, or a new one if that was cancelled or expired. Nobody can pay twice.
 Afterwards people land on `/nl/bedankt`, or on `/nl/betaling` if the payment did not finish.
 
@@ -102,6 +109,7 @@ Every sign-up becomes one row in the tab `Deelnemers`. After that the API never 
 corrected, sorted, coloured and copied freely.
 
 - Columns may be moved, removed or added. Do not rename them: the API finds them by name.
+- `Betaalt via` says what someone chose: `Online` or `Overboeking`.
 - `Online betaling` shows the status from the tab `Betalingen`. Copies of the tab in the same file show it too.
 - Do not change `Nummer`, and keep the names of the tab, `Nummer`, `Afgemeld` and `Te beoordelen` as they are.
 - Tick `Afgemeld` to take someone off the public list.

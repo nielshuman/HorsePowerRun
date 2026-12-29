@@ -44,7 +44,7 @@ export const registrations = pgTable(
     engine_brand: text().notNull(),
 
     // Finish
-    pay_in_advance: boolean().notNull(),
+    pay_by: text({ enum: ["online", "transfer"] }), // empty for a request: nothing to pay yet
     medal: boolean().notNull(),
     remarks: text().notNull(),
     amount_cents: integer().notNull(), // the price in euros when signing up

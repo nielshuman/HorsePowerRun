@@ -80,7 +80,7 @@ Het voertuig mag niet later dan 31 december 1920 zijn geproduceerd. In overleg k
 8. **Milieumat**\
    Het gebruik van een milieumat is verplicht. De minimale afmeting van de mat dient 80 x 50 centimeter te zijn. De deelnemer mag zijn of haar eigen milieumat meenemen of kan er één voor €5 aanschaffen via de Stichting HorsePower Run.
 9. **Kosten**\
-   De kosten voor deelname bedragen {% include price.html of="participant" %} per voertuig, bij voorkeur bij vooruitbetaling.\
-   Betalen op de dag van het evenement is ook mogelijk{% include price.html of="extra" %}. \
+   De kosten voor deelname bedragen {% include price.html of="participant" %} per voertuig.\
+   U betaalt vooraf; betalen op de dag van het evenement is niet mogelijk. \
    De kosten voor een bijrijder bedragen {% include price.html of="passenger" %} per persoon.\
    Inbegrepen voor deelnemers en passagiers: onderweg koffie met wat lekkers en een uitgebreide lunch.

@@ -42,7 +42,6 @@ export function createApp({ db, config, participants, payments, warn, onChange }
         event_date: config.EVENT_DATE,
         cost_per_participant: config.COST_PER_PARTICIPANT,
         cost_per_passenger: config.COST_PER_PASSENGER,
-        extra_cost_pay_at_event: config.EXTRA_COST_PAY_AT_EVENT,
         pounds: poundPrices(config),
       },
       200,
@@ -84,7 +83,7 @@ export function createApp({ db, config, participants, payments, warn, onChange }
         number: registrationNumber(registration),
         amount_cents: registration.amount_cents,
         request: isRequest(registration),
-        pay_url: payments && registration.pay_in_advance ? `/api/pay/${registration.pay_token}` : undefined,
+        pay_url: payments && registration.pay_by === "online" ? `/api/pay/${registration.pay_token}` : undefined,
       },
       201,
     );

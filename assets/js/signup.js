@@ -101,16 +101,25 @@
     return Number(value) > Number(dataset.lastYear) && Number(value) <= Number(max);
   };
 
+  /** The Dutch are not asked how they pay. Also in api/src/registrations.ts. */
+  const paysWithIdeal = () => form.elements.country.value === "NL";
+
+  /** online, transfer, or empty when that is not known (yet). */
+  function payBy() {
+    if (isRequest()) return "";
+    return paysWithIdeal() ? "online" : form.elements.pay_by.value;
+  }
+
   function update() {
     const request = isRequest();
     form.querySelectorAll("[data-request-note]").forEach((note) => (note.hidden = !request));
-    show(document.getElementById("signup-payment"), !request);
+    form.querySelector("[data-ideal-note]").hidden = request || !paysWithIdeal();
+    // Which question to ask depends on the country
+    show(document.getElementById("signup-payment"), !request && !paysWithIdeal() && form.elements.country.value !== "");
     const passengers = Number(passengerCount.value);
-    const payment = request ? undefined : form.elements.pay_in_advance.value;
-    const extra = payment === "no" ? costs.extra : 0;
-    const totals = { EUR: costs.participant + passengers * costs.passenger + extra };
+    const totals = { EUR: costs.participant + passengers * costs.passenger };
     if (costs.pounds) totals.GBP = costs.pounds.participant + passengers * costs.pounds.passenger;
-    const canChoose = Boolean(costs.pounds) && payment === "yes" && form.elements.country.value === "UK";
+    const canChoose = Boolean(costs.pounds) && payBy() === "online" && form.elements.country.value === "UK";
     show(document.getElementById("signup-currency"), canChoose);
     form.querySelectorAll("[data-total]").forEach((place) => {
       const currency = place.dataset.total;
@@ -126,7 +135,7 @@
   function updateButton() {
     if (button.disabled) return; // it shows that the form is being sent
     if (isRequest()) button.textContent = button.dataset.request;
-    else button.textContent = form.elements.pay_in_advance.value === "yes" ? button.dataset.pay : button.dataset.submit;
+    else button.textContent = payBy() === "online" ? button.dataset.pay : button.dataset.submit;
   }
 
   function collect() {
@@ -142,7 +151,7 @@
       build_year: Number(values.build_year),
       engine_cc: Number(values.engine_cc),
       participated_before: values.participated_before === "yes",
-      pay_in_advance: values.pay_in_advance === "yes",
+      pay_by: payBy() || undefined,
       medal: values.medal === "yes",
     };
   }
@@ -229,14 +238,13 @@
         status.textContent = unavailable.closed;
         return;
       }
-      costs = { pounds: edition.pounds, participant: edition.cost_per_participant, passenger: edition.cost_per_passenger, extra: edition.extra_cost_pay_at_event || 0 };
+      costs = { pounds: edition.pounds, participant: edition.cost_per_participant, passenger: edition.cost_per_passenger };
     } catch (error) {
       console.error(error);
       status.textContent = unavailable.unavailable;
       return;
     }
     form.querySelectorAll("[data-cost]").forEach((place) => (place.textContent = money(costs[place.dataset.cost])));
-    form.querySelectorAll("[data-extra]").forEach((place) => (place.hidden = !costs.extra));
     form.elements.birthdate.max = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     form.noValidate = true; // our own messages, in the language of the page
     checkWhileTyping();

@@ -30,17 +30,16 @@ test("sends each confirmation once, and tries again later when it fails", async 
 test("the email is in the right language, escaped, and fits the way of paying", () => {
   const config = testConfig();
   const registration = (changes: Record<string, unknown>) =>
-    ({ ...signUp(changes), id: 1, edition: 2027, number: 7, amount_cents: 6500 }) as unknown as Registration;
+    ({ ...signUp(changes), id: 1, edition: 2027, number: 7, amount_cents: 6500, created_at: new Date("2027-01-02T10:00:00Z"), ...changes }) as unknown as Registration;
 
   const dutch = confirmationEmail(registration({ first_name: "<b>Test</b>", passengers: ["Een Ander"] }), config);
-  assert.equal(dutch.subject, "Inschrijving gelukt – HorsePowerRun 2027");
+  assert.equal(dutch.subject, "Voorlopig ingeschreven: betaling nog nodig – HorsePowerRun 2027");
   assert.match(dutch.text, /HPR27-007/);
-  assert.match(dutch.text, /€\s65,00 overmaken naar IBAN NL00 TEST/);
-  assert.match(dutch.text, /vóór 1 april/);
+  assert.match(dutch.text, /Bedrag: €\s65,00\nIBAN: NL00 TEST/);
+  assert.match(dutch.text, /uiterlijk op 16 januari/);
   assert.match(dutch.text, /4 mei 1960/);
   assert.doesNotMatch(dutch.html, /<b>/);
 
-  const french = confirmationEmail(registration({ lang: "fr", pay_in_advance: false }), config);
-  assert.match(french.text, /régler 65,00\s€ sur place/);
-  assert.doesNotMatch(french.text, /IBAN/);
+  const late = registration({ created_at: new Date("2027-04-10T10:00:00Z") });
+  assert.match(confirmationEmail(late, config).text, /uiterlijk op 17 april/, "before the event");
 });

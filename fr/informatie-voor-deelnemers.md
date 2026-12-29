@@ -62,7 +62,7 @@ La 44e édition aura lieu le {% include event_date.html %}.
    * moto avec side-car
    * tricycle / forecar
 
-Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. En accord avec nous, une exception est possible jusqu’à l’année 1929 incluse, par exemple si le modèle a été lancé avant 1921 mais que le véhicule a été construit un peu plus tard. Si le véhicule n’a encore jamais pris le départ de la HorsePowerRun, vous devez prouver qu’il remplit les conditions de participation. Pour cela, vous pouvez :
+Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. Avec l’accord de l’organisation, une exception peut être accordée pour les véhicules construits jusqu’en 1929 inclus, par exemple si le modèle a été lancé avant 1921 mais que le véhicule a été construit un peu plus tard. Si le véhicule n’a encore jamais pris le départ de la HorsePowerRun, vous devez prouver qu’il remplit les conditions de participation. Pour cela, vous pouvez :
    * indiquer sur le formulaire d’inscription du site le numéro du certificat Pioneer délivré pour la machine ; ou
    * nous envoyer par e-mail des documents permettant de dater le véhicule (brochures, informations tirées de publications de la marque, certificat de datation du VMC, numéros de moteur et de cadre, etc.).
 2. **Permis de conduire**\
@@ -80,7 +80,7 @@ Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. En ac
 8. **Tapis de protection environnementale**\
    L’utilisation d’un tapis de protection environnementale est obligatoire. Le tapis doit mesurer au moins 80 x 50 cm. Vous pouvez apporter votre propre tapis ou en acheter un auprès de la Stichting HorsePower Run pour 5 €.
 9. **Tarifs**\
-   Les frais de participation s’élèvent à {% include price.html of="participant" %} par véhicule, de préférence à régler à l’avance.\
-   Il est également possible de payer le jour de l’événement{% include price.html of="extra" %}. \
+   Les frais de participation s’élèvent à {% include price.html of="participant" %} par véhicule.\
+   Le paiement se fait à l’avance ; il n’est pas possible de payer le jour de l’événement. \
    Le tarif pour un passager est de {% include price.html of="passenger" %} par personne.\
    Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux.

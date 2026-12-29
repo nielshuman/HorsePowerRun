@@ -64,7 +64,7 @@ test("warns when an email fails 3 times, and when Mollie fails", async () => {
   const fake = fakeMollie();
   const app = createApp({ db, config, payments: paymentService(db, config, fake.mollie), warn, onChange: () => {} });
 
-  await post(signUp({ pay_in_advance: false }));
+  await post(signUp({ country: "DE", pay_by: "transfer" }));
   const fail = async () => { throw new Error("mail server is down (expected in this test)"); };
   for (const expected of [0, 0, 1]) {
     await db.update(registrations).set({ confirmation_next_try: new Date(0) });
