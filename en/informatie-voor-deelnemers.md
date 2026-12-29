@@ -16,7 +16,7 @@ _template: pagina
 #### Route information
 
 The ride starts at 10:00 and is approximately 85 km long. \
-The start and finish are in Jubbega (By de Kolk, Bremsingel 26, 8411 VX Jubbega). This year, lunch will be in De Blesse (restaurant Pieter Poot, Steenwijkerweg 129, 8397 LC). \
+The start and finish are in Jubbega (By de Kolk, Bremsingel 26, 8411 VX Jubbega). This year, lunch will be in De Blesse (Pieter Poot restaurant, Steenwijkerweg 129, 8397 LC). \
 The route is marked with orange arrows: L for left, R for right and S for straight ahead.
 
 #### Parking

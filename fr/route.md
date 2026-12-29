@@ -1,7 +1,8 @@
 ---
-menu_positie: 8
 title: "Parcours"
 published: false
+preview: true
+menu_positie: 8
 _template: pagina
 ---
 

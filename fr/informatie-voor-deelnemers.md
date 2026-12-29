@@ -66,7 +66,7 @@ La 44e édition aura lieu le {% include event-date.html %}.
    Si le véhicule n’a encore jamais pris le départ de la HorsePowerRun, vous devez prouver qu’il remplit les conditions de participation. Pour cela, vous pouvez :
 
    * indiquer sur le formulaire d’inscription du site le numéro du certificat Pioneer délivré pour la machine ; ou
-   * nous envoyer par e-mail des documents permettant de dater le véhicule (brochures, informations tirées de publications de la marque, certificat de datation du VMC, numéros de moteur et de cadre, etc.).
+   * nous envoyer par e-mail des documents permettant de dater le véhicule (brochures, informations tirées de publications sur la marque, certificat de datation du VMC, numéros de moteur et de cadre, etc.).
 
 2. **Permis de conduire**\
    Le participant doit être titulaire d’un permis de conduire valide pour le véhicule qu’il conduira.
