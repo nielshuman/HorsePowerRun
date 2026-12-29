@@ -1,6 +1,9 @@
 # De API op onze eigen server (map api/)
 /api/*               https://api.horsepowerrun.nl/api/:splat    200
 
+# Het inschrijfformulier met een knop om het in te vullen voor een test (assets/js/signup-test.js)
+/testsignup          /nl/inschrijven?test=1    302
+
 # Startpagina in de taal van de bezoeker (de eerste regel die klopt, telt).
 # Wie in Nederland is met een Engelse browser krijgt Nederlands.
 /                    /de/    302  Language=de

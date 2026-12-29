@@ -255,6 +255,7 @@
     update();
     status.hidden = true;
     form.hidden = false;
+    if (new URLSearchParams(location.search).has("test")) import("/assets/js/signup-test.js");
   }
 
   // Back from the payment page: a browser may show this page as it was, with the button still off

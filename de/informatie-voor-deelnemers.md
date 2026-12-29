@@ -13,7 +13,7 @@ _template: pagina
 
 #### Streckeninformationen
 
-Der Start ist um 10:00 Uhr. Die Gesamtlänge der Fahrt beträgt etwa 85 km. \
+Der Start ist um 10:00 Uhr. Die Strecke ist etwa 85 km lang. \
 Start und Ziel sind in Jubbega (By de Kolk, Bremsingel 26, 8411 VX Jubbega). Das Mittagessen findet dieses Jahr in De Blesse statt (Restaurant Pieter Poot, Steenwijkerweg 129, 8397 LC). \
 Die Strecke ist mit orangefarbenen Pfeilen gekennzeichnet: L für links, R für rechts und S für geradeaus.
 
@@ -66,7 +66,7 @@ Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein
    * indem Sie die Nummer des für die Maschine ausgestellten Pioneer-Zertifikats im Anmeldeformular auf der Website eintragen; oder
    * indem Sie uns per E-Mail Unterlagen zur Datierung zusenden (Prospekte, Angaben aus Markenpublikationen, VMC-Datierungszertifikat, Motor- und Rahmennummern usw.).
 2. **Führerschein**\
-   Der Teilnehmer muss einen gültigen Führerschein für das gefahrene Fahrzeug besitzen.
+   Der Teilnehmer muss einen gültigen Führerschein für das Fahrzeug besitzen, das er fährt.
 3. **Fahrzeugschein und Versicherung**\
    Der Teilnehmer muss einen gültigen Fahrzeugschein für das angemeldete Fahrzeug besitzen. Fahrzeuge mit einem niederländischen ZZ-Kennzeichen sind nicht zur Teilnahme zugelassen. Alle teilnehmenden Fahrzeuge müssen am Tag der Veranstaltung nachweislich versichert sein.
 4. **Wechsel von Fahrer und Fahrzeug**\
@@ -82,5 +82,5 @@ Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein
 9. **Kosten**\
    Die Teilnahme kostet {% include price.html of="participant" %} pro Fahrzeug.\
    Sie bezahlen im Voraus; eine Zahlung am Tag der Veranstaltung ist nicht möglich. \
-   Ein Beifahrer kostet {% include price.html of="passenger" %} pro Person.\
-   Für Teilnehmer und Beifahrer inbegriffen: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen.
+   Für Beifahrer kostet die Teilnahme {% include price.html of="passenger" %} pro Person.\
+   Für Teilnehmer und Beifahrer sind unterwegs Kaffee mit einer Kleinigkeit dazu und ein ausgiebiges Mittagessen inbegriffen.
