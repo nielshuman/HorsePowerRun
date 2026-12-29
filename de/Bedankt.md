@@ -7,4 +7,4 @@ _template: pagina
 
 Vielen Dank für Ihre Zahlung! Ihre Anmeldung ist jetzt vollständig!
 
-Wir freuen uns darauf, Sie bei dieser Ausgabe des HorsePowerRun zu sehen!
+Wir freuen uns darauf, Sie am {% include event_date.html %}, beim HorsePowerRun zu sehen!

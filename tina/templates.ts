@@ -59,11 +59,6 @@ export function homepagina() {
       },
       menuPositie,
       {
-        type: "datetime",
-        name: "countdown_date",
-        label: "Afteldatum",
-      },
-      {
         type: "rich-text",
         name: "body",
         label: "Content",

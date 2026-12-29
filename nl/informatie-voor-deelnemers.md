@@ -53,7 +53,7 @@ De slotmanifestatie zal plaatsvinden in het centrum van Jubbega.
 # Reglement HorsePowerRun {#b}
 
 De Internationale HorsePowerRun wordt verreden vanuit Jubbega.\
-De 43e editie vindt plaats op zondag 19 april 2026.
+De 44e editie vindt plaats op {% include event_date.html %}.
 
 **De volgende regels zijn van toepassing.**
 

@@ -7,4 +7,4 @@ _template: pagina
 
 Thank you for your payment! Your registration is now complete!
 
-We look forward to seeing you at this edition of the HorsePowerRun!
+We look forward to seeing you at the HorsePowerRun on {% include event_date.html %}!
