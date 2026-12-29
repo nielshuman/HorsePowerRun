@@ -31,7 +31,7 @@ Der Weg vom Parkplatz zum Start ist mit den bekannten orangefarbenen Pfeilen aus
 #### Startort
 
 Die Motorräder können auf dem überdachten Teil des Kanals aufgestellt werden.\
-Anmelden können Sie sich an der Ecke, am **Anmeldeschalter in By de Kolk**.
+Anmelden können Sie sich an der Ecke am **Anmeldeschalter in By de Kolk**.
 
 #### Benzin
 
@@ -60,15 +60,15 @@ Die 43. Ausgabe findet am Sonntag, dem 19. April 2026, statt.
    Das angemeldete Fahrzeug muss in eine der folgenden Kategorien fallen:
    * Solomaschine
    * Maschine mit Beiwagen
-   * Dreirad/Forecar
+   * Dreirad / Forecar
 
 Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein. Hat das Fahrzeug noch nie am HorsePowerRun teilgenommen, müssen Sie nachweisen, dass es startberechtigt ist. Das ist auf zwei Arten möglich:
    * indem Sie die Nummer des für die Maschine ausgestellten Pioneer-Zertifikats im Anmeldeformular auf der Website eintragen; oder
-   * indem Sie datierende Unterlagen (Prospekte, Angaben aus Markenpublikationen, VMC-Datierungszertifikat, Motor- und Rahmennummern usw.) über unsere E-Mail-Adresse an unsere Organisation senden.
+   * indem Sie uns per E-Mail Unterlagen zur Datierung zusenden (Prospekte, Angaben aus Markenpublikationen, VMC-Datierungszertifikat, Motor- und Rahmennummern usw.).
 2. **Führerschein**\
    Der Teilnehmer muss einen gültigen Führerschein für das gefahrene Fahrzeug besitzen.
 3. **Fahrzeugschein und Versicherung**\
-   Der Teilnehmer muss einen gültigen Fahrzeugschein für das angemeldete Fahrzeug besitzen. Fahrzeuge mit einem niederländischen ZZ-Kennzeichen werden nicht als Teilnehmer akzeptiert. Alle teilnehmenden Fahrzeuge müssen am Tag der Veranstaltung nachweislich versichert sein.
+   Der Teilnehmer muss einen gültigen Fahrzeugschein für das angemeldete Fahrzeug besitzen. Fahrzeuge mit einem niederländischen ZZ-Kennzeichen sind nicht zur Teilnahme zugelassen. Alle teilnehmenden Fahrzeuge müssen am Tag der Veranstaltung nachweislich versichert sein.
 4. **Wechsel von Fahrer und Fahrzeug**\
    Wer mit einem anderen als dem angemeldeten Fahrzeug starten möchte, muss dies vor dem Start beim Sekretariat melden.\
    Ein Wechsel von Fahrer und/oder Fahrzeug während der Fahrt ist nicht erlaubt.

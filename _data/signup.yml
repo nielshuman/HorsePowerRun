@@ -89,6 +89,14 @@ nl:
     too_many: Er zijn te veel inschrijvingen achter elkaar verstuurd. Probeer het over een uur nog eens.
     closed: De inschrijving is inmiddels gesloten.
     failed: Het verzenden is niet gelukt. Probeer het nog eens; u wordt niet dubbel ingeschreven.
+    check: # under a field that is not right
+      required: "Dit veld is verplicht."
+      email: "Vul een geldig e-mailadres in, zoals naam@voorbeeld.nl."
+      phone: "Vul een geldig telefoonnummer in: alleen cijfers, eventueel met + ervoor."
+      birthdate: "Vul een geldige geboortedatum in."
+      build_year: "Vul een jaartal in van {min} t/m {max}."
+      engine_cc: "Vul een heel getal in van {min} t/m {max}."
+      other: "Controleer dit veld."
   success:
     title: De inschrijving is gelukt!
     number: Uw inschrijfnummer is
@@ -185,6 +193,14 @@ en:
     too_many: Too many registrations were sent in a row. Please try again in an hour.
     closed: Registration has just closed.
     failed: Sending did not work. Please try again; you will not be registered twice.
+    check: # under a field that is not right
+      required: "This field is required."
+      email: "Enter a valid email address, such as name@example.com."
+      phone: "Enter a valid phone number: digits only, with a + in front if needed."
+      birthdate: "Enter a valid date of birth."
+      build_year: "Enter a year from {min} to {max}."
+      engine_cc: "Enter a whole number from {min} to {max}."
+      other: "Please check this field."
   success:
     title: Your registration was successful!
     number: Your registration number is
@@ -281,6 +297,14 @@ de:
     too_many: Es wurden zu viele Anmeldungen hintereinander gesendet. Bitte versuchen Sie es in einer Stunde noch einmal.
     closed: Die Anmeldung wurde inzwischen geschlossen.
     failed: Das Senden hat nicht funktioniert. Bitte versuchen Sie es noch einmal; Sie werden nicht doppelt angemeldet.
+    check: # under a field that is not right
+      required: "Dieses Feld ist erforderlich."
+      email: "Geben Sie eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de."
+      phone: "Geben Sie eine gültige Telefonnummer ein: nur Ziffern, bei Bedarf mit + davor."
+      birthdate: "Geben Sie ein gültiges Geburtsdatum ein."
+      build_year: "Geben Sie ein Jahr von {min} bis {max} ein."
+      engine_cc: "Geben Sie eine ganze Zahl von {min} bis {max} ein."
+      other: "Bitte prüfen Sie dieses Feld."
   success:
     title: Ihre Anmeldung war erfolgreich!
     number: Ihre Anmeldenummer ist
@@ -377,6 +401,14 @@ fr:
     too_many: Trop d’inscriptions ont été envoyées à la suite. Réessayez dans une heure.
     closed: Les inscriptions viennent d’être fermées.
     failed: L’envoi a échoué. Réessayez ; vous ne serez pas inscrit deux fois.
+    check: # under a field that is not right
+      required: "Ce champ est obligatoire."
+      email: "Saisissez une adresse e-mail valide, par exemple nom@exemple.fr."
+      phone: "Saisissez un numéro de téléphone valide : uniquement des chiffres, précédés d’un + si nécessaire."
+      birthdate: "Saisissez une date de naissance valide."
+      build_year: "Saisissez une année entre {min} et {max}."
+      engine_cc: "Saisissez un nombre entier entre {min} et {max}."
+      other: "Vérifiez ce champ."
   success:
     title: Votre inscription a bien été enregistrée !
     number: Votre numéro d’inscription est
