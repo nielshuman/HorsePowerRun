@@ -1,7 +1,6 @@
 ---
 menu_positie: 6
 title: "Information for participants"
-published: false
 _template: pagina
 ---
 

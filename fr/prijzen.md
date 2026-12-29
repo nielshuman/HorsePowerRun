@@ -1,7 +1,6 @@
 ---
 menu_positie: 3
 title: "Tarifs"
-published: false
 _template: pagina
 ---
 

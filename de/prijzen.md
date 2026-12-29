@@ -1,7 +1,6 @@
 ---
 menu_positie: 3
 title: "Preise"
-published: false
 _template: pagina
 ---
 

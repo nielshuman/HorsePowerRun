@@ -1,7 +1,6 @@
 ---
 menu_positie: 3
 title: "Prices"
-published: false
 _template: pagina
 ---
 
