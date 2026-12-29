@@ -125,8 +125,8 @@ corrected, sorted, coloured and copied freely.
 - Someone who signed up by email can be added by hand, without a number.
 - Changes show up on the website within a minute or two. They do not go back to the database.
 
-The public list (`{% include table.html %}`, on the page Deelnemers) shows only name, make, model, year and
-engine capacity.
+The public list (`{% include table.html %}`, on the page Deelnemers) shows only name, country (as a flag), make,
+model, year, engine capacity and power. The flag comes from `Land`: `NL`, `BE`, `DE`, `FR`, `DK` or `UK`. Another country has none.
 
 ## Work on it
 

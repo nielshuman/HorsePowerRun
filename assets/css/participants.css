@@ -1,0 +1,13 @@
+/* the flag in front of a name; without a flag the space stays, so the names line up */
+#participants .with-flag {
+  display: flex;
+  align-items: center;
+}
+#participants .flag {
+  flex: none;
+  width: 21px;
+  height: 14px;
+  margin-right: .6rem;
+  object-fit: cover;
+  border-radius: 2px;
+}

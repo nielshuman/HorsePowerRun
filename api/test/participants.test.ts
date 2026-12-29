@@ -67,21 +67,23 @@ test("the public list shows the organiser's corrections and no personal details"
   assert.deepEqual((await get()).body, { participants: [] }, "no tab yet");
 
   await post(signUp({ first_name: "Jan" }));
+  await post(signUp({ first_name: "Sven", country: "Zweden" }));
   await post(signUp({ first_name: "Verwijderde" }));
   await post(signUp({ first_name: "Afgemelde" }));
   await updateSheet(db, google.sheet);
   const rows = google.rows(TAB);
   rows[1][rows[0].indexOf("Model")] = "Type 2";
-  rows.splice(2, 1);
+  rows.splice(3, 1);
   rows[0].push("Afgemeld"); // the organiser may add this column
-  rows[2].push(true);
+  rows[3].push(true);
   rows.push(rows[0].map((name) => (name === "Achternaam" ? "Handmatig" : ""))); // added by hand
   rows.push(["", ""]);
 
   t.mock.timers.tick(61_000);
   const expected = [
-    { name: "Jan Rijder", brand: "Eysink", model: "Type 2", build_year: "1912", engine_cc: "365" },
-    { name: "Handmatig", brand: "", model: "", build_year: "", engine_cc: "" },
+    { name: "Jan Rijder", country: "NL", brand: "Eysink", model: "Type 2", build_year: "1912", engine_cc: "365", power: "2¾" },
+    { name: "Sven Rijder", country: "", brand: "Eysink", model: "Type 1", build_year: "1912", engine_cc: "365", power: "2¾" },
+    { name: "Handmatig", country: "", brand: "", model: "", build_year: "", engine_cc: "", power: "" },
   ];
   assert.deepEqual((await get()).body.participants, expected);
 
