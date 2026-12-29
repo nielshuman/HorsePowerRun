@@ -33,7 +33,7 @@ test("the email is in the right language, escaped, and fits the way of paying", 
     ({ ...signUp(changes), id: 1, edition: 2027, number: 7, amount_cents: 6500 }) as unknown as Registration;
 
   const dutch = confirmationEmail(registration({ first_name: "<b>Test</b>", passengers: ["Een Ander"] }), config);
-  assert.equal(dutch.subject, "Inschrijving gelukt – HorsePowerRun 2027");
+  assert.equal(dutch.subject, "Voorlopig ingeschreven: betaling nog nodig – HorsePowerRun 2027");
   assert.match(dutch.text, /HPR27-007/);
   assert.match(dutch.text, /€\s65,00 overmaken naar IBAN NL00 TEST/);
   assert.match(dutch.text, /vóór 1 april/);
@@ -41,6 +41,7 @@ test("the email is in the right language, escaped, and fits the way of paying", 
   assert.doesNotMatch(dutch.html, /<b>/);
 
   const french = confirmationEmail(registration({ lang: "fr", pay_in_advance: false }), config);
+  assert.equal(french.subject, "Inscription confirmée – HorsePowerRun 2027", "nothing to wait for when paying at the event");
   assert.match(french.text, /régler 65,00\s€ sur place/);
   assert.doesNotMatch(french.text, /IBAN/);
 });

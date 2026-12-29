@@ -164,6 +164,7 @@ test("the email waits for the payment, and has a link to pay only when that is n
   await webhook("tr_1");
   await send();
   assert.equal(sent.length, 2);
+  assert.equal(sent[1].subject, "Inschrijving gelukt – HorsePowerRun 2027");
   assert.match(sent[1].text, /betaling van €\s37,50 ontvangen/);
   assert.doesNotMatch(sent[1].text + sent[1].html, /api\/pay|IBAN/);
 
@@ -171,7 +172,9 @@ test("the email waits for the payment, and has a link to pay only when that is n
   fake.change("tr_2", { status: "pending" });
   await webhook("tr_2");
   await send();
+  assert.equal(sent[2].subject, "Voorlopig ingeschreven: betaling wordt verwerkt – HorsePowerRun 2027");
   assert.match(sent[2].text, /wordt nog verwerkt/);
+  assert.doesNotMatch(sent[2].text, /nog nodig/, "do not make people pay twice");
   assert.doesNotMatch(sent[2].text + sent[2].html, /api\/pay|IBAN/);
 
   const { pay_url } = await register();
@@ -186,8 +189,8 @@ test("the email waits for the payment, and has a link to pay only when that is n
   await send();
   await send();
   assert.equal(sent.length, 5, "and says once that the later payment was received");
-  assert.equal(sent[4].subject, "Betaling ontvangen – HorsePowerRun 2027");
-  assert.match(sent[4].text, /^Betaling ontvangen\n.*37,50 ontvangen/s);
+  assert.equal(sent[4].subject, "Inschrijving compleet: betaling ontvangen – HorsePowerRun 2027");
+  assert.match(sent[4].text, /^Uw inschrijving is compleet!\n.*37,50 ontvangen/s);
   assert.doesNotMatch(sent[4].html, /api\/pay|IBAN/);
 });
 

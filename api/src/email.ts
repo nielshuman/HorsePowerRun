@@ -9,6 +9,10 @@ interface Strings {
   subject: string;
   title: string;
   intro: string;
+  /** For who pays in advance, until the payment is in. */
+  provisional: { subject: string; title: string; intro: string };
+  /** The same, when the payment is on its way: do not ask for it again. */
+  processing: { subject: string; title: string; intro: string };
   request: { subject: string; title: string; intro: string; payment: string }; // see isRequest
   number: string;
   name: string;
@@ -18,6 +22,7 @@ interface Strings {
   model: string;
   year: string;
   none: string;
+  paidSubject: string;
   paidTitle: string;
   paid: (amount: string) => string;
   pending: (amount: string) => string;
@@ -37,6 +42,16 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Inschrijving gelukt",
     title: "De inschrijving is gelukt!",
     intro: "U bent nu ingeschreven voor de HorsePowerRun. We hebben de volgende informatie geregistreerd:",
+    provisional: {
+      subject: "Voorlopig ingeschreven: betaling nog nodig",
+      title: "U bent voorlopig ingeschreven",
+      intro: "We hebben alleen uw betaling nog nodig: zodra die binnen is, is uw inschrijving voor de HorsePowerRun compleet. We hebben de volgende informatie geregistreerd:",
+    },
+    processing: {
+      subject: "Voorlopig ingeschreven: betaling wordt verwerkt",
+      title: "U bent voorlopig ingeschreven",
+      intro: "Zodra uw betaling is verwerkt, is uw inschrijving voor de HorsePowerRun compleet. We hebben de volgende informatie geregistreerd:",
+    },
     request: {
       subject: "Aanvraag ontvangen",
       title: "We hebben uw aanvraag ontvangen",
@@ -51,7 +66,8 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Model",
     year: "Bouwjaar",
     none: "geen",
-    paidTitle: "Betaling ontvangen",
+    paidSubject: "Inschrijving compleet: betaling ontvangen",
+    paidTitle: "Uw inschrijving is compleet!",
     paid: (amount) => `Wij hebben uw betaling van ${amount} ontvangen. U hoeft niets meer te doen.`,
     pending: (amount) => `Uw betaling van ${amount} wordt nog verwerkt. U hoeft niets te doen.`,
     payOnline: (amount) => `U kunt het inschrijfgeld van ${amount} online betalen met deze knop:`,
@@ -70,6 +86,16 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Registration complete",
     title: "Your registration was successful!",
     intro: "You are now on the list of participants for the HorsePowerRun. We have received the following information:",
+    provisional: {
+      subject: "Provisionally registered: payment needed",
+      title: "You are provisionally registered",
+      intro: "All we still need is your payment: once we have received it, your registration for the HorsePowerRun is complete. We have received the following information:",
+    },
+    processing: {
+      subject: "Provisionally registered: payment being processed",
+      title: "You are provisionally registered",
+      intro: "As soon as your payment has been processed, your registration for the HorsePowerRun is complete. We have received the following information:",
+    },
     request: {
       subject: "Request received",
       title: "We have received your request",
@@ -84,7 +110,8 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Model",
     year: "Year of manufacture",
     none: "none",
-    paidTitle: "Payment received",
+    paidSubject: "Registration complete: payment received",
+    paidTitle: "Your registration is complete!",
     paid: (amount) => `We have received your payment of ${amount}. There is nothing more to do.`,
     pending: (amount) => `Your payment of ${amount} is still being processed. There is nothing you need to do.`,
     payOnline: (amount) => `You can pay the registration fee of ${amount} online with this button:`,
@@ -103,6 +130,16 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Anmeldung erfolgreich",
     title: "Ihre Anmeldung war erfolgreich!",
     intro: "Sie stehen jetzt auf der Teilnehmerliste des HorsePowerRun. Wir haben die folgenden Informationen erhalten:",
+    provisional: {
+      subject: "Vorläufig angemeldet: Zahlung noch offen",
+      title: "Sie sind vorläufig angemeldet",
+      intro: "Es fehlt nur noch Ihre Zahlung: Sobald sie eingegangen ist, ist Ihre Anmeldung zum HorsePowerRun vollständig. Wir haben die folgenden Informationen erhalten:",
+    },
+    processing: {
+      subject: "Vorläufig angemeldet: Zahlung wird bearbeitet",
+      title: "Sie sind vorläufig angemeldet",
+      intro: "Sobald Ihre Zahlung bearbeitet ist, ist Ihre Anmeldung zum HorsePowerRun vollständig. Wir haben die folgenden Informationen erhalten:",
+    },
     request: {
       subject: "Anfrage erhalten",
       title: "Wir haben Ihre Anfrage erhalten",
@@ -117,7 +154,8 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Modell",
     year: "Baujahr",
     none: "keine",
-    paidTitle: "Zahlung erhalten",
+    paidSubject: "Anmeldung vollständig: Zahlung erhalten",
+    paidTitle: "Ihre Anmeldung ist vollständig!",
     paid: (amount) => `Wir haben Ihre Zahlung von ${amount} erhalten. Sie brauchen nichts mehr zu tun.`,
     pending: (amount) => `Ihre Zahlung von ${amount} wird noch bearbeitet. Sie brauchen nichts zu tun.`,
     payOnline: (amount) => `Sie können die Anmeldegebühr von ${amount} mit diesem Button online bezahlen:`,
@@ -136,6 +174,16 @@ const strings: Record<Registration["lang"], Strings> = {
     subject: "Inscription confirmée",
     title: "Votre inscription a bien été enregistrée !",
     intro: "Vous êtes désormais inscrit à la HorsePowerRun. Nous avons reçu les informations suivantes :",
+    provisional: {
+      subject: "Inscription provisoire : paiement en attente",
+      title: "Votre inscription est provisoire",
+      intro: "Il ne nous manque plus que votre paiement : dès sa réception, votre inscription à la HorsePowerRun sera complète. Nous avons reçu les informations suivantes :",
+    },
+    processing: {
+      subject: "Inscription provisoire : paiement en cours de traitement",
+      title: "Votre inscription est provisoire",
+      intro: "Dès que votre paiement aura été traité, votre inscription à la HorsePowerRun sera complète. Nous avons reçu les informations suivantes :",
+    },
     request: {
       subject: "Demande reçue",
       title: "Nous avons bien reçu votre demande",
@@ -150,7 +198,8 @@ const strings: Record<Registration["lang"], Strings> = {
     model: "Modèle",
     year: "Année de construction",
     none: "aucun",
-    paidTitle: "Paiement reçu",
+    paidSubject: "Inscription complète : paiement reçu",
+    paidTitle: "Votre inscription est complète !",
     paid: (amount) => `Nous avons bien reçu votre paiement de ${amount}. Vous n’avez plus rien à faire.`,
     pending: (amount) => `Votre paiement de ${amount} est en cours de traitement. Vous n’avez rien à faire.`,
     payOnline: (amount) => `Vous pouvez régler les frais d’inscription de ${amount} en ligne avec ce bouton :`,
@@ -169,7 +218,14 @@ const strings: Record<Registration["lang"], Strings> = {
 
 export function confirmationEmail(r: Registration, config: Config, status: PaymentStatus = "open") {
   const s = strings[r.lang];
-  const { subject, title, intro } = isRequest(r) ? s.request : s;
+  const kind = isRequest(r)
+    ? s.request
+    : !r.pay_in_advance || status === "paid"
+      ? s
+      : status === "pending"
+        ? s.processing
+        : s.provisional;
+  const { subject, title, intro } = kind;
   const locale = LOCALES[r.lang];
   const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Date(iso).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
@@ -240,7 +296,7 @@ export function paidEmail(r: Registration, config: Config) {
     [s.name, `${r.first_name} ${r.last_name}`],
   ];
   return {
-    subject: `${s.paidTitle} – HorsePowerRun ${r.edition}`,
+    subject: `${s.paidSubject} – HorsePowerRun ${r.edition}`,
     text: [
       s.paidTitle,
       s.paid(money(r, onlinePrice(r))),

@@ -83,7 +83,8 @@ The old Google Form is still there as `{% include formulier_google.html %}`.
 ## Payments
 
 The confirmation email waits for the payment of who pays in advance. Paid: it is sent at once and says so,
-without a link to pay. Not paid after 10 minutes: it is sent with the link. Paying after that sends a short "payment received".
+without a link to pay. Not paid after 10 minutes: it is sent with the link, and says that the sign-up is
+provisional. Paying after that sends a short email that it is complete. A bank transfer outside Mollie does not.
 
 Who pays in advance goes to Mollie right after signing up. The email has a link (`/api/pay/...`) that keeps
 working: it gives the open payment, or a new one if that was cancelled or expired. Nobody can pay twice.
