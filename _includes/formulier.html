@@ -19,7 +19,7 @@ Field names are the same as in api/src/registrations.ts.
 <form id="signup" lang="{{ lang }}" hidden>
   <fieldset>
     <legend>{{ t.rules.title }}</legend>
-    <ul>{% for rule in t.rules.items %}<li>{{ rule }}</li>{% endfor %}<li>{% include refund_policy.html %}</li></ul>
+    <ul>{% for rule in t.rules.items %}<li>{{ rule }}</li>{% endfor %}<li>{% include refund-policy.html %}</li></ul>
     {% comment %} In a new tab, so that nobody loses what they filled in {% endcomment %}
     <p>{{ t.rules.most_important }} <a href="/{{ lang }}/informatie-voor-deelnemers#b" target="_blank" rel="noopener">{{ t.rules.all_rules }}</a>.</p>
     <p>

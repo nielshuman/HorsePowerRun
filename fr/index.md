@@ -18,6 +18,6 @@ En 2026, la HorsePowerRun est partie d’un nouveau lieu : *By de Kolk*, à Jubb
 
 ### **Prochaine édition**
 
-La HorsePowerRun aura de nouveau lieu en 2027. La **44e édition** se déroulera le **{% include event_date.html %}**.
+La HorsePowerRun aura de nouveau lieu en 2027. La **44e édition** se déroulera le **{% include event-date.html %}**.
 
 Les photos de l’édition 2026 seront elles aussi bientôt mises en ligne. Gardez donc un œil sur le site ! Nous espérons les publier début 2027.

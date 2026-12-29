@@ -2,6 +2,7 @@
 menu_positie: 6
 title: "Information for participants"
 published: false
+preview: true
 _template: pagina
 ---
 
@@ -53,15 +54,12 @@ The closing event will take place in the centre of Jubbega.
 # HorsePowerRun regulations {#b}
 
 The International HorsePowerRun starts from Jubbega.\
-The 44th edition will take place on {% include event_date.html %}.
+The 44th edition will take place on {% include event-date.html %}.
 
 **The following rules apply.**
 
 1. **Vehicle**\
-   The vehicle entered must fall into one of the following categories:
-   * solo motorcycle
-   * motorcycle with sidecar
-   * three-wheeler / forecar
+   The vehicle entered must fall into one of the following categories: solo motorcycle, motorcycle with sidecar or three-wheeler / forecar.
 
    The vehicle must have been manufactured no later than 31 December 1920. In consultation with us, an exception can be made for vehicles built up to and including 1929, for example if the model was introduced before 1921 but the vehicle was built slightly later.
 
@@ -100,4 +98,4 @@ The 44th edition will take place on {% include event_date.html %}.
    Coffee and a treat along the way, as well as a full lunch, are included for participants and passengers.
 
 10. **Cancellation**\
-    {% include refund_policy.html %}
+    {% include refund-policy.html %}

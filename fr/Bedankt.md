@@ -7,4 +7,4 @@ _template: pagina
 
 Merci pour votre paiement ! Votre inscription est maintenant finalisée !
 
-Nous avons hâte de vous retrouver à la HorsePowerRun le {% include event_date.html %} !
+Nous avons hâte de vous retrouver à la HorsePowerRun le {% include event-date.html %} !

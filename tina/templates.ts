@@ -8,6 +8,15 @@ const menuPositie = {
   description: "Laag nummer = vooraan. Leeg = niet in het menu.",
 };
 
+// Only matters while a page is not published, see _plugins/hidden_pages.rb
+const testsite = {
+  type: "boolean",
+  name: "preview",
+  label: "Tonen op de testsite",
+  description:
+    'Voor een pagina die nog niet gepubliceerd is. Bekijk de <a href="https://hpr-preview.netlify.app/nl/" target="_blank" rel="noopener" style="text-decoration: underline">testsite</a>, een paar minuten na het opslaan.',
+};
+
 export function pagina() {
   return {
     name: 'pagina',
@@ -25,6 +34,7 @@ export function pagina() {
         name: "published",
         label: "Published / Actief",
       },
+      testsite,
       menuPositie,
       {
         type: "rich-text",
@@ -57,6 +67,7 @@ export function homepagina() {
         name: "published",
         label: "Published / Actief",
       },
+      testsite,
       menuPositie,
       {
         type: "rich-text",

@@ -2,6 +2,7 @@
 menu_positie: 6
 title: Informatie voor deelnemers
 published: false
+preview: true
 _template: pagina
 ---
 
@@ -53,15 +54,12 @@ De slotmanifestatie zal plaatsvinden in het centrum van Jubbega.
 # Reglement HorsePowerRun {#b}
 
 De Internationale HorsePowerRun wordt verreden vanuit Jubbega.\
-De 44e editie vindt plaats op {% include event_date.html %}.
+De 44e editie vindt plaats op {% include event-date.html %}.
 
 **De volgende regels zijn van toepassing.**
 
 1. **Voertuig**\
-   Het ingeschreven voertuig moet in één van de volgende categorieën vallen:
-   * solo machine
-   * machine met zijspan
-   * driewieler/forecars
+   Het ingeschreven voertuig moet in één van de volgende categorieën vallen: solo machine, machine met zijspan of driewieler/forecars.
 
    Het voertuig mag niet later dan 31 december 1920 zijn geproduceerd. In overleg kan tot en met bouwjaar 1929 een uitzondering worden gemaakt, bijvoorbeeld als het model vóór 1921 is geïntroduceerd maar het voertuig net iets later is gebouwd.
 
@@ -100,4 +98,4 @@ De 44e editie vindt plaats op {% include event_date.html %}.
    Inbegrepen voor deelnemers en passagiers: onderweg koffie met wat lekkers en een uitgebreide lunch.
 
 10. **Annuleren**\
-    {% include refund_policy.html %}
+    {% include refund-policy.html %}

@@ -2,6 +2,7 @@
 menu_positie: 6
 title: "Informations pour les participants"
 published: false
+preview: true
 _template: pagina
 ---
 
@@ -53,15 +54,12 @@ L’événement de clôture aura lieu dans le centre de Jubbega.
 # Règlement de la HorsePowerRun {#b}
 
 La HorsePowerRun internationale se déroule au départ de Jubbega.\
-La 44e édition aura lieu le {% include event_date.html %}.
+La 44e édition aura lieu le {% include event-date.html %}.
 
 **Les règles suivantes s’appliquent.**
 
 1. **Véhicule**\
-   Le véhicule inscrit doit appartenir à l’une des catégories suivantes :
-   * moto solo
-   * moto avec side-car
-   * tricycle / forecar
+   Le véhicule inscrit doit appartenir à l’une des catégories suivantes : moto solo, moto avec side-car ou tricycle / forecar.
 
    Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. Avec l’accord de l’organisation, une exception peut être accordée pour les véhicules construits jusqu’en 1929 inclus, par exemple si le modèle a été lancé avant 1921 mais que le véhicule a été construit un peu plus tard.
 
@@ -100,4 +98,4 @@ La 44e édition aura lieu le {% include event_date.html %}.
    Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux.
 
 10. **Annulation**\
-    {% include refund_policy.html %}
+    {% include refund-policy.html %}

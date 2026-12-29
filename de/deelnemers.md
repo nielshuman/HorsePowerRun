@@ -2,6 +2,7 @@
 menu_positie: 5
 title: "Teilnehmer"
 published: false
+preview: true
 _template: pagina
 ---
 
