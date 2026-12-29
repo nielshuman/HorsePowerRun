@@ -15,11 +15,83 @@
   const money = (cents, currency = "EUR") =>
     (cents / 100).toLocaleString(form.lang === "en" ? "en-GB" : form.lang, { style: "currency", currency });
 
+  /** What is wrong with a field: a name from messages.check, or undefined. The rules are in the HTML. */
+  function problem(input) {
+    if (!input.willValidate) return undefined;
+    const { valid, valueMissing, badInput } = input.validity;
+    if (!badInput && (valueMissing || (input.required && !input.value.trim()))) return "required";
+    if (valid) return undefined;
+    if (input.type === "tel") return "phone";
+    return input.name in messages.check ? input.name : "other";
+  }
+
+  /** Show what is wrong under a field, or take that away again. */
+  function mark(input, wrong) {
+    const group = input.type === "radio" ? [...form.querySelectorAll(`[name="${input.name}"]`)] : [input];
+    const id = `signup-wrong-${input.name || input.dataset.other}${input.closest("[data-passenger]")?.dataset.passenger || ""}`;
+    let message = document.getElementById(id);
+    if (wrong && !message) {
+      message = document.createElement("div");
+      message.id = id;
+      message.className = "invalid-feedback d-block";
+      if (input.type === "radio") input.closest("[role=radiogroup]").append(message);
+      else if (input.type === "checkbox") input.parentElement.append(message);
+      else input.after(message);
+    }
+    if (wrong) message.textContent = messages.check[wrong].replace("{min}", input.min).replace("{max}", input.max);
+    else message?.remove();
+
+    group.forEach((field) => {
+      field.classList.toggle("is-invalid", Boolean(wrong));
+      const described = (field.getAttribute("aria-describedby") || "").split(" ").filter((part) => part && part !== id);
+      if (wrong) described.push(id);
+      if (described.length) field.setAttribute("aria-describedby", described.join(" "));
+      else field.removeAttribute("aria-describedby");
+      if (wrong) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+    });
+  }
+
+  /** Check fields when someone leaves them, and marked fields while someone corrects them. */
+  function checkWhileTyping() {
+    let pressed = false;
+    let left = [];
+    const checkLeft = () => {
+      const inputs = left;
+      left = [];
+      inputs.forEach((input) => {
+        if (input === document.activeElement) return; // only went to another window
+        const wrong = problem(input);
+        // Who passes an empty field may still come back to it; sending the form checks those
+        if (wrong && wrong !== "required") mark(input, wrong);
+      });
+    };
+    // A message moves everything below it, so wait for the end of a click or it can miss its button
+    const release = () => {
+      pressed = false;
+      setTimeout(checkLeft);
+    };
+    document.addEventListener("pointerdown", () => (pressed = true), true);
+    document.addEventListener("pointerup", release, true);
+    document.addEventListener("pointercancel", release, true);
+    form.addEventListener("focusout", ({ target }) => {
+      if (!target.matches("input, select, textarea")) return;
+      left.push(target);
+      if (!pressed) setTimeout(checkLeft);
+    });
+    form.addEventListener("input", ({ target }) => {
+      if (target.classList.contains("is-invalid")) mark(target, problem(target));
+    });
+  }
+
   function show(element, visible) {
     element.hidden = !visible;
     // Hidden fields must not be required or sent
     const inputs = element.matches("input") ? [element] : element.querySelectorAll("input");
-    inputs.forEach((input) => (input.disabled = !visible));
+    inputs.forEach((input) => {
+      input.disabled = !visible;
+      if (!visible) mark(input);
+    });
   }
 
   function update() {
@@ -64,24 +136,35 @@
     };
   }
 
-  function showError(message, fields = []) {
-    errorBox.textContent = message;
-    errorBox.hidden = false;
-    const wrong = fields.flatMap((name) => {
+  /** The inputs of the fields the API does not accept. */
+  function inputsOf(fields = []) {
+    return fields.flatMap((name) => {
       const [field, index] = name.split("."); // "passengers.0" is the first passenger
       if (index !== undefined) return [form.querySelector(`[data-passenger="${Number(index) + 1}"] input`)];
-      return [...form.querySelectorAll(`[name="${field}"], [data-other="${field}"]:not([disabled])`)];
+      const other = form.querySelector(`[data-other="${field}"]:not([disabled])`);
+      return other ? [other] : [...form.querySelectorAll(`[name="${field}"]`)];
     });
-    wrong.forEach((input) => input.classList.add("is-invalid"));
+  }
+
+  function showError(message, wrong = []) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+    wrong.forEach((input) => mark(input, problem(input) || "other"));
     (wrong[0] || errorBox).scrollIntoView({ block: "center" });
     if (wrong[0]) wrong[0].focus({ preventScroll: true });
   }
 
   async function submit(event) {
     event.preventDefault();
-    const values = collect();
+    if (button.disabled) return;
     errorBox.hidden = true;
-    form.querySelectorAll(".is-invalid").forEach((input) => input.classList.remove("is-invalid"));
+    form.querySelectorAll(".is-invalid").forEach((input) => mark(input));
+    const wrong = [...form.elements].filter(problem);
+    if (wrong.length) {
+      showError(messages.invalid, wrong);
+      return;
+    }
+    const values = collect();
     button.disabled = true;
     button.textContent = messages.sending;
     let leaving = false;
@@ -94,7 +177,7 @@
       });
       const result = await response.json();
       if (!response.ok) {
-        showError(messages[result.error] || messages.failed, result.fields);
+        showError(messages[result.error] || messages.failed, inputsOf(result.fields));
         return;
       }
       if (result.pay_url) {
@@ -140,7 +223,9 @@
     }
     form.querySelectorAll("[data-cost]").forEach((place) => (place.textContent = money(costs[place.dataset.cost])));
     form.querySelectorAll("[data-extra]").forEach((place) => (place.hidden = !costs.extra));
-    form.elements.birthdate.max = new Date().toISOString().slice(0, 10);
+    form.elements.birthdate.max = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    form.noValidate = true; // our own messages, in the language of the page
+    checkWhileTyping();
     form.addEventListener("change", update);
     form.addEventListener("submit", submit);
     update();

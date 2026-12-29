@@ -56,9 +56,9 @@ Field names are the same as in api/src/registrations.ts.
         <input class="form-control mt-2" data-other="country" aria-label="{{ t.other_label }}" placeholder="{{ t.other_label }}" maxlength="60" required hidden disabled>
       </div>
       {% include signup_field.html name="birthdate" label=t.person.birthdate type="date" attributes='autocomplete="bday" min="1900-01-01"' %}
-      {% include signup_field.html name="email" label=t.person.email type="email" hint=t.person.email_hint attributes='autocomplete="email" maxlength="200"' %}
-      {% include signup_field.html name="phone" label=t.person.phone type="tel" attributes='autocomplete="tel" minlength="6" maxlength="25" pattern="\+?[\d \(\)\/.\-]+"' %}
-      {% include signup_field.html name="emergency_phone" label=t.person.emergency_phone type="tel" attributes='autocomplete="off" minlength="6" maxlength="25" pattern="\+?[\d \(\)\/.\-]+"' %}
+      {% include signup_field.html name="email" label=t.person.email type="email" hint=t.person.email_hint attributes='autocomplete="email" maxlength="200" pattern="[^@\s]+@[^@\s]+\.[A-Za-z]{2,}"' %}
+      {% include signup_field.html name="phone" label=t.person.phone type="tel" attributes='autocomplete="tel" maxlength="25" pattern="\+?[\d \(\)\/.\-]{6,25}"' %}
+      {% include signup_field.html name="emergency_phone" label=t.person.emergency_phone type="tel" attributes='autocomplete="off" maxlength="25" pattern="\+?[\d \(\)\/.\-]{6,25}"' %}
     </div>
   </fieldset>
 
