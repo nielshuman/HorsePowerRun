@@ -96,7 +96,7 @@ Field names are the same as in api/src/registrations.ts.
       </div>
       {% include signup_field.html name="brand" label=t.vehicle.brand col="col-md-4" attributes='maxlength="100"' %}
       {% include signup_field.html name="model" label=t.vehicle.model col="col-md-4" attributes='maxlength="100"' %}
-      {% include signup_field.html name="build_year" label=t.vehicle.build_year hint=t.vehicle.build_year_hint type="number" col="col-md-6 col-lg-3" attributes='min="1880" data-last-year="1920"' %}
+      {% include signup_field.html name="build_year" label=t.vehicle.build_year type="number" col="col-md-6 col-lg-3" attributes='min="1880" max="1929" data-last-year="1920"' %}
       {% include signup_field.html name="engine_cc" label=t.vehicle.engine_cc type="number" col="col-md-6 col-lg-3" attributes='min="1" max="30000"' %}
       <div class="form-group col-md-6 col-lg-3">
         <label for="signup-power">{{ t.vehicle.power }} *</label>

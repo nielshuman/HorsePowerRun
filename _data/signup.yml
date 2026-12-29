@@ -17,13 +17,13 @@ nl:
     title: Regels en kosten
     items:
       - De HorsePowerRun staat open voor motorfietsen die geproduceerd zijn vóór 1 januari 1921.
-      - "In overleg is soms een uitzondering mogelijk, bijvoorbeeld als het model vóór 1921 is geïntroduceerd maar uw motorfiets net iets later is gebouwd."
+      - "In overleg is soms een uitzondering mogelijk tot en met bouwjaar 1929, bijvoorbeeld als het model vóór 1921 is geïntroduceerd maar uw motorfiets net iets later is gebouwd."
       - Alle voertuigen moeten verkeersveilig zijn, voldoende verzekerd en voorzien van een geldig kenteken.
       - Voertuigen met een Nederlands ZZ-kenteken worden helaas niet geaccepteerd.
     per_participant: Per deelnemer
     per_passenger: Per passagier
     extra_at_event: Toeslag bij betalen op het evenement
-    included: "Bij de prijs inbegrepen: onderweg koffie met wat lekkers en een uitgebreide lunch."
+    included: "Voor deelnemers en passagiers inbegrepen: onderweg koffie met wat lekkers en een uitgebreide lunch."
     agree: Ik heb de regels en voorwaarden gelezen en ga hiermee akkoord.
   person:
     title: Persoonlijke gegevens
@@ -53,10 +53,9 @@ nl:
     types: { solo: Solo, sidecar: Zijspan, forecar: Forecar, tricycle: Driewieler }
     brand: Merk
     model: Model
-    engine_cc: Cilinderinhoud (cm³)
+    engine_cc: Cilinderinhoud (cc)
     power: Vermogen (pk)
     build_year: Bouwjaar
-    build_year_hint: "Tot en met 1920; nieuwer in overleg"
     request: "Uw motorfiets is van na 1920. Daarom verloopt de inschrijving niet automatisch: u verstuurt een aanvraag. Wij beoordelen die en nemen contact met u op. Vertel hieronder waarom uw motorfiets toch bij de HorsePowerRun past."
     plate: Kenteken
     participated_before: Heeft de motorfiets eerder meegedaan aan de HorsePowerRun?
@@ -87,7 +86,7 @@ nl:
     submit: Inschrijven
     submit_and_pay: Inschrijven en betalen
     submit_request: Aanvraag versturen
-    request_payment: "U hoeft nu nog niets te betalen. We beoordelen eerst uw aanvraag en nemen daarna contact met u op, ook over de betaling."
+    request_payment: "U hoeft nu nog niets te betalen. We beoordelen eerst uw aanvraag. Kunt u meedoen, dan sturen we u een e-mail met de betaalinformatie."
   messages:
     sending: Bezig met verzenden…
     to_payment: U gaat naar de betaalpagina…
@@ -101,6 +100,7 @@ nl:
       phone: "Vul een geldig telefoonnummer in: alleen cijfers, eventueel met + ervoor."
       birthdate: "Vul een geldige geboortedatum in."
       build_year: "Vul een jaartal in van {min} t/m {max}."
+      too_new: "Dit voertuig voldoet helaas niet aan de eisen: meedoen kan tot en met bouwjaar 1920, en in overleg tot en met {max}."
       engine_cc: "Vul een heel getal in van {min} t/m {max}."
       other: "Controleer dit veld."
   success:
@@ -129,13 +129,13 @@ en:
     title: Rules and fees
     items:
       - The HorsePowerRun is open to motorcycles that were produced before 1 January 1921.
-      - "In consultation with us, an exception is sometimes possible, for example if the model was introduced before 1921 but your motorcycle was built slightly later."
+      - "In consultation with us, an exception is sometimes possible for motorcycles built up to and including 1929, for example if the model was introduced before 1921 but your motorcycle was built slightly later."
       - All vehicles must be roadworthy, adequately insured and have a valid registration number.
       - Vehicles with a Dutch ZZ registration number are unfortunately not accepted.
     per_participant: Per participant
     per_passenger: Per passenger
     extra_at_event: Extra charge when paying at the event
-    included: "Included in the price: coffee with a treat along the way and an extensive lunch."
+    included: "Included for participants and passengers: coffee with a treat along the way and an extensive lunch."
     agree: I have read and agree to the rules and conditions.
   person:
     title: Personal details
@@ -168,7 +168,6 @@ en:
     engine_cc: Engine capacity (cc)
     power: Power (hp)
     build_year: Year of manufacture
-    build_year_hint: "Up to and including 1920; newer in consultation"
     request: "Your motorcycle was built after 1920. This means you cannot sign up automatically: you will send a request. We will assess it and contact you. Please tell us below why your motorcycle would still suit the HorsePowerRun."
     plate: Registration number
     participated_before: Has the motorcycle taken part in the HorsePowerRun before?
@@ -199,7 +198,7 @@ en:
     submit: Sign up
     submit_and_pay: Sign up and pay
     submit_request: Send request
-    request_payment: "You do not have to pay anything now. We will assess your request first and then contact you, also about the payment."
+    request_payment: "You do not have to pay anything now. We will assess your request first. If you can take part, we will send you an email with the payment information."
   messages:
     sending: Sending…
     to_payment: Taking you to the payment page…
@@ -213,6 +212,7 @@ en:
       phone: "Enter a valid phone number: digits only, with a + in front if needed."
       birthdate: "Enter a valid date of birth."
       build_year: "Enter a year from {min} to {max}."
+      too_new: "Unfortunately, this vehicle does not qualify: you can take part with a motorcycle built up to and including 1920, or up to {max} in consultation."
       engine_cc: "Enter a whole number from {min} to {max}."
       other: "Please check this field."
   success:
@@ -241,13 +241,13 @@ de:
     title: Regeln und Kosten
     items:
       - Der HorsePowerRun ist offen für Motorräder, die vor dem 1. Januar 1921 hergestellt wurden.
-      - "In Absprache mit uns ist manchmal eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, Ihr Motorrad aber etwas später gebaut wurde."
+      - "In Absprache mit uns ist bis einschließlich Baujahr 1929 manchmal eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, Ihr Motorrad aber etwas später gebaut wurde."
       - Alle Fahrzeuge müssen verkehrssicher, ausreichend versichert und mit einem gültigen Kennzeichen versehen sein.
       - Fahrzeuge mit einem niederländischen ZZ-Kennzeichen werden leider nicht zugelassen.
     per_participant: Pro Teilnehmer
     per_passenger: Pro Beifahrer
     extra_at_event: Aufpreis bei Bezahlung vor Ort
-    included: "Im Preis enthalten: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen."
+    included: "Für Teilnehmer und Beifahrer im Preis enthalten: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen."
     agree: Ich habe die Regeln und Bedingungen gelesen und bin damit einverstanden.
   person:
     title: Persönliche Daten
@@ -277,10 +277,9 @@ de:
     types: { solo: Solo, sidecar: Beiwagen, forecar: Forecar, tricycle: Dreirad }
     brand: Marke
     model: Modell
-    engine_cc: Hubraum (cm³)
+    engine_cc: Hubraum (cc)
     power: Leistung (PS)
     build_year: Baujahr
-    build_year_hint: "Bis einschließlich 1920; neuer nach Absprache"
     request: "Ihr Motorrad wurde nach 1920 gebaut. Deshalb ist keine automatische Anmeldung möglich: Sie senden eine Anfrage. Wir prüfen sie und melden uns bei Ihnen. Bitte erklären Sie unten, warum Ihr Motorrad trotzdem zum HorsePowerRun passt."
     plate: Kennzeichen
     participated_before: Hat das Motorrad schon einmal am HorsePowerRun teilgenommen?
@@ -311,7 +310,7 @@ de:
     submit: Anmelden
     submit_and_pay: Anmelden und bezahlen
     submit_request: Anfrage senden
-    request_payment: "Sie brauchen jetzt noch nichts zu bezahlen. Wir prüfen zuerst Ihre Anfrage und melden uns dann bei Ihnen, auch wegen der Zahlung."
+    request_payment: "Sie brauchen jetzt noch nichts zu bezahlen. Wir prüfen zuerst Ihre Anfrage. Wenn Sie teilnehmen können, senden wir Ihnen eine E-Mail mit den Zahlungsinformationen."
   messages:
     sending: Wird gesendet…
     to_payment: Sie werden zur Zahlungsseite weitergeleitet…
@@ -325,6 +324,7 @@ de:
       phone: "Geben Sie eine gültige Telefonnummer ein: nur Ziffern, bei Bedarf mit + davor."
       birthdate: "Geben Sie ein gültiges Geburtsdatum ein."
       build_year: "Geben Sie ein Jahr von {min} bis {max} ein."
+      too_new: "Dieses Fahrzeug erfüllt die Bedingungen leider nicht: Teilnehmen können Motorräder bis einschließlich Baujahr 1920, nach Absprache bis {max}."
       engine_cc: "Geben Sie eine ganze Zahl von {min} bis {max} ein."
       other: "Bitte prüfen Sie dieses Feld."
   success:
@@ -353,13 +353,13 @@ fr:
     title: Règlement et tarifs
     items:
       - La HorsePowerRun est ouverte aux motos construites avant le 1er janvier 1921.
-      - "En accord avec nous, une exception est parfois possible, par exemple si le modèle a été lancé avant 1921 mais que votre moto a été construite un peu plus tard."
+      - "En accord avec nous, une exception est parfois possible jusqu’à l’année 1929 incluse, par exemple si le modèle a été lancé avant 1921 mais que votre moto a été construite un peu plus tard."
       - Tous les véhicules doivent être en état de rouler en sécurité, suffisamment assurés et munis d’une immatriculation valable.
       - Les véhicules portant une plaque néerlandaise ZZ ne sont malheureusement pas acceptés.
     per_participant: Par participant
     per_passenger: Par passager
     extra_at_event: Supplément en cas de paiement sur place
-    included: "Compris dans le prix : un café accompagné d’une gourmandise en chemin et un déjeuner copieux."
+    included: "Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux."
     agree: J’ai lu le règlement et les conditions et je les accepte.
   person:
     title: Informations personnelles
@@ -389,10 +389,9 @@ fr:
     types: { solo: Solo, sidecar: Side-car, forecar: Forecar, tricycle: Tricycle }
     brand: Marque
     model: Modèle
-    engine_cc: Cylindrée (cm³)
+    engine_cc: Cylindrée (cc)
     power: Puissance (ch)
     build_year: Année de construction
-    build_year_hint: "Jusqu’en 1920 inclus ; plus récente : nous consulter"
     request: "Votre moto a été construite après 1920. L’inscription n’est donc pas automatique : vous envoyez une demande. Nous l’examinerons et vous contacterons. Expliquez ci-dessous pourquoi votre moto aurait tout de même sa place à la HorsePowerRun."
     plate: Immatriculation
     participated_before: La moto a-t-elle déjà participé à la HorsePowerRun ?
@@ -423,7 +422,7 @@ fr:
     submit: S’inscrire
     submit_and_pay: S’inscrire et payer
     submit_request: Envoyer la demande
-    request_payment: "Vous n’avez rien à payer pour l’instant. Nous examinerons d’abord votre demande, puis nous vous contacterons, y compris au sujet du paiement."
+    request_payment: "Vous n’avez rien à payer pour l’instant. Nous examinerons d’abord votre demande. Si vous pouvez participer, nous vous enverrons un e-mail avec les informations de paiement."
   messages:
     sending: Envoi en cours…
     to_payment: Redirection vers la page de paiement…
@@ -437,6 +436,7 @@ fr:
       phone: "Saisissez un numéro de téléphone valide : uniquement des chiffres, précédés d’un + si nécessaire."
       birthdate: "Saisissez une date de naissance valide."
       build_year: "Saisissez une année entre {min} et {max}."
+      too_new: "Ce véhicule ne remplit malheureusement pas les conditions : la participation est ouverte aux motos construites jusqu’en 1920 inclus et, après accord, jusqu’en {max}."
       engine_cc: "Saisissez un nombre entier entre {min} et {max}."
       other: "Vérifiez ce champ."
   success:

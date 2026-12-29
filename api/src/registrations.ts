@@ -7,6 +7,8 @@ import { registrations, type Registration } from "./schema.ts";
 const MAX_PASSENGERS = 3;
 /** A newer motorcycle is a request: the organisers decide, so it cannot be paid yet. */
 export const LAST_BUILD_YEAR = 1920;
+/** Anything newer than this cannot take part at all. Also in _includes/formulier.html. */
+const LAST_REQUEST_YEAR = 1929;
 
 export const isRequest = (r: { build_year: number }) => r.build_year > LAST_BUILD_YEAR;
 
@@ -40,7 +42,7 @@ export const registrationInput = z.object({
   model: required(),
   engine_cc: z.int().min(1).max(30000),
   power: required(20),
-  build_year: z.int().min(1880).refine((year) => year <= new Date().getFullYear()),
+  build_year: z.int().min(1880).max(LAST_REQUEST_YEAR),
   plate: required(20),
   vehicle_info: optional(2000),
   participated_before: z.boolean(),

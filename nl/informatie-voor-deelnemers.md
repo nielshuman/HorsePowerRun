@@ -63,7 +63,7 @@ De 43e editie vindt plaats op zondag 19 april 2026.
    * machine met zijspan
    * driewieler/forecars
 
-Het voertuig mag niet later dan 31 december 1920 zijn geproduceerd. In overleg kan een uitzondering worden gemaakt, bijvoorbeeld als het model vóór 1921 is geïntroduceerd maar het voertuig net iets later is gebouwd. Indien het voertuig nog niet eerder   gestart is in de HorsePowerRun, dan moet u aantonen dat het startgerechtigd is. Dat kan op twee manieren:
+Het voertuig mag niet later dan 31 december 1920 zijn geproduceerd. In overleg kan tot en met bouwjaar 1929 een uitzondering worden gemaakt, bijvoorbeeld als het model vóór 1921 is geïntroduceerd maar het voertuig net iets later is gebouwd. Indien het voertuig nog niet eerder   gestart is in de HorsePowerRun, dan moet u aantonen dat het startgerechtigd is. Dat kan op twee manieren:
    * door het nummer van het pioneercertificaat, dat afgegeven is voor de machine, in te vullen op het inschrijvingsformulier op de website; of
    * via het aanleveren van daterende documentatie (folders, gegevens uit merkpublicatie, VMC-dateringscertificaat, motor- en framenummers, etc.) aan onze organisatie via ons emailadres.
 2. **Rijbewijs**\
@@ -84,4 +84,4 @@ Het voertuig mag niet later dan 31 december 1920 zijn geproduceerd. In overleg k
    De kosten voor deelname bedragen {% include price.html of="participant" %} per voertuig, bij voorkeur bij vooruitbetaling.\
    Betalen op de dag van het evenement is ook mogelijk{% include price.html of="extra" %}. \
    De kosten voor een bijrijder bedragen {% include price.html of="passenger" %} per persoon.\
-   Inbegrepen: onderweg koffie met wat lekkers en een uitgebreide lunch.
+   Inbegrepen voor deelnemers en passagiers: onderweg koffie met wat lekkers en een uitgebreide lunch.

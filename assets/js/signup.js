@@ -18,10 +18,11 @@
   /** What is wrong with a field: a name from messages.check, or undefined. The rules are in the HTML. */
   function problem(input) {
     if (!input.willValidate) return undefined;
-    const { valid, valueMissing, badInput } = input.validity;
+    const { valid, valueMissing, badInput, rangeOverflow } = input.validity;
     if (!badInput && (valueMissing || (input.required && !input.value.trim()))) return "required";
     if (valid) return undefined;
     if (input.type === "tel") return "phone";
+    if (input.name === "build_year" && rangeOverflow) return "too_new";
     return input.name in messages.check ? input.name : "other";
   }
 
@@ -95,7 +96,10 @@
   }
 
   /** The organisers first have to judge a motorcycle that is too new, so it cannot be paid yet. */
-  const isRequest = () => Number(form.elements.build_year.value) > Number(form.elements.build_year.dataset.lastYear);
+  const isRequest = () => {
+    const { value, max, dataset } = form.elements.build_year;
+    return Number(value) > Number(dataset.lastYear) && Number(value) <= Number(max);
+  };
 
   function update() {
     const request = isRequest();
@@ -236,7 +240,6 @@
     form.elements.birthdate.max = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     form.noValidate = true; // our own messages, in the language of the page
     checkWhileTyping();
-    form.elements.build_year.max = new Date().getFullYear();
     form.addEventListener("change", update);
     // While typing: on leaving the field, the note would move what someone is clicking
     form.elements.build_year.addEventListener("input", update);
