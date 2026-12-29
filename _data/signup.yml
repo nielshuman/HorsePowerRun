@@ -17,9 +17,10 @@ nl:
     title: Regels en kosten
     items:
       - De HorsePowerRun staat open voor motorfietsen die geproduceerd zijn vóór 1 januari 1921.
-      - "In overleg is soms een uitzondering mogelijk tot en met bouwjaar 1929, bijvoorbeeld als het model vóór 1921 is geïntroduceerd maar uw motorfiets net iets later is gebouwd."
       - Alle voertuigen moeten verkeersveilig zijn, voldoende verzekerd en voorzien van een geldig kenteken.
       - Voertuigen met een Nederlands ZZ-kenteken worden helaas niet geaccepteerd.
+    most_important: Dit zijn de belangrijkste regels.
+    all_rules: Lees het volledige reglement
     per_participant: Per deelnemer
     per_passenger: Per passagier
     included: "Voor deelnemers en passagiers inbegrepen: onderweg koffie met wat lekkers en een uitgebreide lunch."
@@ -130,9 +131,10 @@ en:
     title: Rules and fees
     items:
       - The HorsePowerRun is open to motorcycles that were produced before 1 January 1921.
-      - "In consultation with us, an exception is sometimes possible for motorcycles built up to and including 1929, for example if the model was introduced before 1921 but your motorcycle was built slightly later."
       - All vehicles must be roadworthy, adequately insured and have a valid registration number.
       - Vehicles with a Dutch ZZ registration number are unfortunately not accepted.
+    most_important: These are the most important rules.
+    all_rules: Read the full regulations
     per_participant: Per participant
     per_passenger: Per passenger
     included: "Included for participants and passengers: coffee with a treat along the way and an extensive lunch."
@@ -243,9 +245,10 @@ de:
     title: Regeln und Kosten
     items:
       - Der HorsePowerRun ist offen für Motorräder, die vor dem 1. Januar 1921 hergestellt wurden.
-      - "In Absprache mit uns ist bis einschließlich Baujahr 1929 manchmal eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, Ihr Motorrad aber etwas später gebaut wurde."
       - Alle Fahrzeuge müssen verkehrssicher, ausreichend versichert und mit einem gültigen Kennzeichen versehen sein.
       - Fahrzeuge mit einem niederländischen ZZ-Kennzeichen werden leider nicht zugelassen.
+    most_important: Das sind die wichtigsten Regeln.
+    all_rules: Das vollständige Reglement lesen
     per_participant: Pro Teilnehmer
     per_passenger: Pro Beifahrer
     included: "Für Teilnehmer und Beifahrer im Preis enthalten: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen."
@@ -356,9 +359,10 @@ fr:
     title: Règlement et tarifs
     items:
       - La HorsePowerRun est ouverte aux motos construites avant le 1er janvier 1921.
-      - "En accord avec nous, une exception est parfois possible jusqu’à l’année 1929 incluse, par exemple si le modèle a été lancé avant 1921 mais que votre moto a été construite un peu plus tard."
       - Tous les véhicules doivent être en état de rouler en sécurité, suffisamment assurés et munis d’une immatriculation valable.
       - Les véhicules portant une plaque néerlandaise ZZ ne sont malheureusement pas acceptés.
+    most_important: Voici les règles les plus importantes.
+    all_rules: Lire le règlement complet
     per_participant: Par participant
     per_passenger: Par passager
     included: "Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux."

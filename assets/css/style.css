@@ -197,3 +197,9 @@ th {
     flex: 1;
   }
 }
+
+/*a list inside a numbered list, as in the rules: space before what comes next*/
+
+ol > li > ul {
+  margin-bottom: 1rem;
+}
