@@ -5,5 +5,6 @@ published: false
 _template: pagina
 ---
 
-**Registration fee for participants: €35**
-Fee per passenger: €25
+**Registration fee for participants: {% include price.html of="participant" %}**\
+Fee per passenger: {% include price.html of="passenger" %}\
+You can also pay at the event{% include price.html of="extra" %}.

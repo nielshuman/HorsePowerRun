@@ -7,6 +7,7 @@ import type { Participant } from "./participants.ts";
 import type { PaymentService, PaymentStatus } from "./payments.ts";
 import { poundPrices, priceInPounds, register, registrationInput, registrationNumber } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
+import type { Warn } from "./warnings.ts";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -17,11 +18,13 @@ interface Options {
   participants?: () => Promise<Participant[] | undefined>;
   /** Online payment, if it is set up. */
   payments?: PaymentService;
+  /** Reports problems by email, if that is set up. */
+  warn?: Warn;
   /** Called after a sign-up is saved or a payment changed; not waited for. */
   onChange: () => void;
 }
 
-export function createApp({ db, config, participants, payments, onChange }: Options) {
+export function createApp({ db, config, participants, payments, warn, onChange }: Options) {
   const app = new Hono().basePath("/api");
   // Every sign-up sends an email to an address someone typed, so limit abuse
   const perVisitor = rateLimit(10, HOUR);
@@ -104,6 +107,7 @@ export function createApp({ db, config, participants, payments, onChange }: Opti
       return c.redirect((await payments.checkout(registration)) ?? page(registration, await payments.status(registration)));
     } catch (error) {
       console.error(`Starting the payment of ${registrationNumber(registration)} failed:`, error);
+      warn?.("Someone could not pay online", error);
       return c.redirect(page(registration, "error"));
     }
   });
@@ -119,6 +123,7 @@ export function createApp({ db, config, participants, payments, onChange }: Opti
       return c.redirect(page(registration, status));
     } catch (error) {
       console.error(`Checking the payment of ${registrationNumber(registration)} failed:`, error);
+      warn?.("A payment could not be checked", error);
       return c.redirect(page(registration, "pending"));
     }
   });
@@ -134,6 +139,7 @@ export function createApp({ db, config, participants, payments, onChange }: Opti
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((error, c) => {
     console.error(`${c.req.method} ${c.req.path}:`, error);
+    warn?.(`${c.req.method} ${c.req.path} failed`, error);
     return c.json({ error: "server" }, 500);
   });
   return app;

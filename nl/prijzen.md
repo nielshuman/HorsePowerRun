@@ -5,5 +5,6 @@ published: false
 _template: pagina
 ---
 
-**Kosten voor inschrijving deelnemers: €35**
-Kosten per passagier: €25
+**Kosten voor inschrijving deelnemers: {% include price.html of="participant" %}**\
+Kosten per passagier: {% include price.html of="passenger" %}\
+Betalen op het evenement is ook mogelijk{% include price.html of="extra" %}.

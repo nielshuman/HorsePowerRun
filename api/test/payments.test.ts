@@ -186,6 +186,7 @@ test("the email waits for the payment, and has a link to pay only when that is n
   await send();
   await send();
   assert.equal(sent.length, 5, "and says once that the later payment was received");
+  assert.equal(sent[4].subject, "Betaling ontvangen – HorsePowerRun 2027");
   assert.match(sent[4].text, /^Betaling ontvangen\n.*37,50 ontvangen/s);
   assert.doesNotMatch(sent[4].html, /api\/pay|IBAN/);
 });

@@ -5,5 +5,6 @@ published: false
 _template: pagina
 ---
 
-**Anmeldegebühr für Teilnehmer: 35 €**
-Kosten pro Beifahrer: 25 €
+**Anmeldegebühr für Teilnehmer: {% include price.html of="participant" %}**\
+Kosten pro Beifahrer: {% include price.html of="passenger" %}\
+Sie können auch bei der Veranstaltung bezahlen{% include price.html of="extra" %}.

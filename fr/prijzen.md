@@ -5,5 +5,6 @@ published: false
 _template: pagina
 ---
 
-**Frais d’inscription des participants : 35 €**
-Tarif par passager : 25 €
+**Frais d’inscription des participants : {% include price.html of="participant" %}**\
+Tarif par passager : {% include price.html of="passenger" %}\
+Vous pouvez aussi régler sur place, le jour de l’événement{% include price.html of="extra" %}.
