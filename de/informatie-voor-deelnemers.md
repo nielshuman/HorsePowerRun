@@ -63,27 +63,41 @@ Die 44. Ausgabe findet am {% include event_date.html %} statt.
    * Maschine mit Beiwagen
    * Dreirad / Forecar
 
-Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein. In Absprache mit uns ist bis einschließlich Baujahr 1929 eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, das Fahrzeug aber etwas später gebaut wurde. Hat das Fahrzeug noch nie am HorsePowerRun teilgenommen, müssen Sie nachweisen, dass es startberechtigt ist. Das ist auf zwei Arten möglich:
+   Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein. In Absprache mit uns ist bis einschließlich Baujahr 1929 eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, das Fahrzeug aber etwas später gebaut wurde.
+
+   Hat das Fahrzeug noch nie am HorsePowerRun teilgenommen, müssen Sie nachweisen, dass es startberechtigt ist. Das ist auf zwei Arten möglich:
+
    * indem Sie die Nummer des für die Maschine ausgestellten Pioneer-Zertifikats im Anmeldeformular auf der Website eintragen; oder
    * indem Sie uns per E-Mail Unterlagen zur Datierung zusenden (Prospekte, Angaben aus Markenpublikationen, VMC-Datierungszertifikat, Motor- und Rahmennummern usw.).
+
 2. **Führerschein**\
    Der Teilnehmer muss einen gültigen Führerschein für das Fahrzeug besitzen, das er fährt.
+
 3. **Fahrzeugschein und Versicherung**\
    Der Teilnehmer muss einen gültigen Fahrzeugschein für das angemeldete Fahrzeug besitzen. Fahrzeuge mit einem niederländischen ZZ-Kennzeichen sind nicht zur Teilnahme zugelassen. Alle teilnehmenden Fahrzeuge müssen am Tag der Veranstaltung nachweislich versichert sein.
+
 4. **Wechsel von Fahrer und Fahrzeug**\
    Wer mit einem anderen als dem angemeldeten Fahrzeug starten möchte, muss dies vor dem Start beim Sekretariat melden.\
    Ein Wechsel von Fahrer und/oder Fahrzeug während der Fahrt ist nicht erlaubt.
+
 5. **Check-in**\
    Am Tag der Veranstaltung muss sich der Teilnehmer zwischen 08:30 und 09:30 Uhr beim Sekretariat melden.
-6. Der Teilnehmer unterschreibt die *Sign-on*-Liste und erkennt damit die eigene Verantwortung und Haftung für Fahrer und Maschine während der Veranstaltung an. Der Teilnehmer stellt den Veranstalter hiermit von jeglicher Haftung frei.\
+
+6. **Sign-on und Haftung**\
+   Der Teilnehmer unterschreibt die *Sign-on*-Liste und erkennt damit die eigene Verantwortung und Haftung für Fahrer und Maschine während der Veranstaltung an. Der Teilnehmer stellt den Veranstalter hiermit von jeglicher Haftung frei.\
    Die Organisation ist über den Veteraan Motoren Club haftpflichtversichert.
-7. Der Teilnehmer erhält das Programmheft, Verzehrgutscheine für die Veranstaltung und eine Startnummer, die vorne am Fahrzeug angebracht werden muss.
+
+7. **Programmheft und Startnummer**\
+   Der Teilnehmer erhält das Programmheft, Verzehrgutscheine für die Veranstaltung und eine Startnummer, die vorne am Fahrzeug angebracht werden muss.
+
 8. **Umweltmatte**\
    Die Verwendung einer Umweltmatte ist Pflicht. Die Matte muss mindestens 80 x 50 Zentimeter groß sein. Der Teilnehmer kann seine eigene Umweltmatte mitbringen oder eine für 5 € bei der Stichting HorsePower Run kaufen.
+
 9. **Kosten**\
    Die Teilnahme kostet {% include price.html of="participant" %} pro Fahrzeug.\
    Sie bezahlen im Voraus; eine Zahlung am Tag der Veranstaltung ist nicht möglich. \
    Für Beifahrer kostet die Teilnahme {% include price.html of="passenger" %} pro Person.\
    Für Teilnehmer und Beifahrer sind unterwegs Kaffee mit einer Kleinigkeit dazu und ein ausgiebiges Mittagessen inbegriffen.
+
 10. **Stornierung**\
     {% include refund_policy.html %}

@@ -63,27 +63,41 @@ La 44e édition aura lieu le {% include event_date.html %}.
    * moto avec side-car
    * tricycle / forecar
 
-Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. Avec l’accord de l’organisation, une exception peut être accordée pour les véhicules construits jusqu’en 1929 inclus, par exemple si le modèle a été lancé avant 1921 mais que le véhicule a été construit un peu plus tard. Si le véhicule n’a encore jamais pris le départ de la HorsePowerRun, vous devez prouver qu’il remplit les conditions de participation. Pour cela, vous pouvez :
+   Le véhicule doit avoir été construit au plus tard le 31 décembre 1920. Avec l’accord de l’organisation, une exception peut être accordée pour les véhicules construits jusqu’en 1929 inclus, par exemple si le modèle a été lancé avant 1921 mais que le véhicule a été construit un peu plus tard.
+
+   Si le véhicule n’a encore jamais pris le départ de la HorsePowerRun, vous devez prouver qu’il remplit les conditions de participation. Pour cela, vous pouvez :
+
    * indiquer sur le formulaire d’inscription du site le numéro du certificat Pioneer délivré pour la machine ; ou
    * nous envoyer par e-mail des documents permettant de dater le véhicule (brochures, informations tirées de publications de la marque, certificat de datation du VMC, numéros de moteur et de cadre, etc.).
+
 2. **Permis de conduire**\
    Le participant doit être titulaire d’un permis de conduire valide pour le véhicule qu’il conduira.
+
 3. **Certificat d'immatriculation et assurance**\
    Le participant doit disposer d’un certificat d'immatriculation valide pour le véhicule inscrit. Les véhicules portant une immatriculation néerlandaise ZZ ne sont pas admis. Tous les véhicules participants doivent être assurés le jour de l’événement et leurs conducteurs doivent pouvoir en apporter la preuve.
+
 4. **Changement de conducteur ou de véhicule**\
    Si vous prenez le départ avec un autre véhicule que celui déclaré à l’inscription, vous devez le signaler au secrétariat avant le départ.\
    Il est interdit de changer de conducteur ou de véhicule pendant la balade.
+
 5. **Accueil des participants**\
    Le jour de l’événement, le participant doit se présenter au secrétariat entre 08 h 30 et 09 h 30.
-6. En signant la liste d’émargement (*sign-on*), le participant déclare assumer, sous sa propre responsabilité, les risques et les obligations liés au conducteur et à la machine pendant l’événement. Il décharge ainsi l’organisateur de toute responsabilité.\
+
+6. **Émargement et responsabilité**\
+   En signant la liste d’émargement (*sign-on*), le participant déclare assumer, sous sa propre responsabilité, les risques et les obligations liés au conducteur et à la machine pendant l’événement. Il décharge ainsi l’organisateur de toute responsabilité.\
    L’organisation est couverte par une assurance de responsabilité civile par l’intermédiaire du Veteraan Motoren Club.
-7. Le participant reçoit le livret du programme, des bons de consommation pour l’événement et un numéro de participant à fixer à l’avant du véhicule.
+
+7. **Livret du programme et numéro de participant**\
+   Le participant reçoit le livret du programme, des bons de consommation pour l’événement et un numéro de participant à fixer à l’avant du véhicule.
+
 8. **Tapis de protection environnementale**\
    L’utilisation d’un tapis de protection environnementale est obligatoire. Le tapis doit mesurer au moins 80 x 50 cm. Vous pouvez apporter votre propre tapis ou en acheter un auprès de la Stichting HorsePower Run pour 5 €.
+
 9. **Tarifs**\
    Les frais de participation s’élèvent à {% include price.html of="participant" %} par véhicule.\
    Le paiement se fait à l’avance ; il n’est pas possible de payer le jour de l’événement. \
    Le tarif pour un passager est de {% include price.html of="passenger" %} par personne.\
    Compris pour les participants et les passagers : un café accompagné d’une gourmandise en chemin et un déjeuner copieux.
+
 10. **Annulation**\
     {% include refund_policy.html %}
