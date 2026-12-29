@@ -62,7 +62,7 @@ Die 43. Ausgabe findet am Sonntag, dem 19. April 2026, statt.
    * Maschine mit Beiwagen
    * Dreirad / Forecar
 
-Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein. In Absprache mit uns ist eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, das Fahrzeug aber etwas später gebaut wurde. Hat das Fahrzeug noch nie am HorsePowerRun teilgenommen, müssen Sie nachweisen, dass es startberechtigt ist. Das ist auf zwei Arten möglich:
+Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein. In Absprache mit uns ist bis einschließlich Baujahr 1929 eine Ausnahme möglich, zum Beispiel wenn das Modell vor 1921 eingeführt, das Fahrzeug aber etwas später gebaut wurde. Hat das Fahrzeug noch nie am HorsePowerRun teilgenommen, müssen Sie nachweisen, dass es startberechtigt ist. Das ist auf zwei Arten möglich:
    * indem Sie die Nummer des für die Maschine ausgestellten Pioneer-Zertifikats im Anmeldeformular auf der Website eintragen; oder
    * indem Sie uns per E-Mail Unterlagen zur Datierung zusenden (Prospekte, Angaben aus Markenpublikationen, VMC-Datierungszertifikat, Motor- und Rahmennummern usw.).
 2. **Führerschein**\
@@ -83,4 +83,4 @@ Das Fahrzeug darf nicht später als am 31. Dezember 1920 hergestellt worden sein
    Die Teilnahme kostet {% include price.html of="participant" %} pro Fahrzeug, vorzugsweise im Voraus zu zahlen.\
    Die Zahlung am Tag der Veranstaltung ist ebenfalls möglich{% include price.html of="extra" %}. \
    Ein Beifahrer kostet {% include price.html of="passenger" %} pro Person.\
-   Inbegriffen: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen.
+   Für Teilnehmer und Beifahrer inbegriffen: unterwegs Kaffee mit einer Leckerei und ein ausgiebiges Mittagessen.

@@ -3,7 +3,7 @@ nl:
   loading: De deelnemerslijst wordt geladen…
   empty: Er zijn nog geen deelnemers.
   unavailable: De deelnemerslijst is op dit moment niet beschikbaar.
-  columns: { name: Naam, brand: Merk, model: Model, build_year: Bouwjaar, engine_cc: Cilinderinhoud (cm³) }
+  columns: { name: Naam, brand: Merk, model: Model, build_year: Bouwjaar, engine_cc: Cilinderinhoud (cc) }
 en:
   loading: Loading the list of participants…
   empty: There are no participants yet.
@@ -13,9 +13,9 @@ de:
   loading: Die Teilnehmerliste wird geladen…
   empty: Es gibt noch keine Teilnehmer.
   unavailable: Die Teilnehmerliste ist zurzeit nicht verfügbar.
-  columns: { name: Name, brand: Marke, model: Modell, build_year: Baujahr, engine_cc: Hubraum (cm³) }
+  columns: { name: Name, brand: Marke, model: Modell, build_year: Baujahr, engine_cc: Hubraum (cc) }
 fr:
   loading: Chargement de la liste des participants…
   empty: Il n’y a pas encore de participants.
   unavailable: La liste des participants n’est pas disponible pour le moment.
-  columns: { name: Nom, brand: Marque, model: Modèle, build_year: Année, engine_cc: Cylindrée (cm³) }
+  columns: { name: Nom, brand: Marque, model: Modèle, build_year: Année, engine_cc: Cylindrée (cc) }

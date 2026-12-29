@@ -5,7 +5,7 @@ import { setup, signUp } from "./helpers.ts";
 test("names the fields that are wrong and saves nothing", async () => {
   const { post, count } = await setup();
   const { status, body } = await post(
-    signUp({ build_year: 2999, email: "nope", agree: false, first_name: "  ", birthdate: "2999-01-01", phone: "abc" }),
+    signUp({ build_year: 1930, email: "nope", agree: false, first_name: "  ", birthdate: "2999-01-01", phone: "abc" }),
   );
   assert.equal(status, 422);
   assert.deepEqual(body.fields.sort(), ["agree", "birthdate", "build_year", "email", "first_name", "phone"]);

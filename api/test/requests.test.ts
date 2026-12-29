@@ -25,9 +25,10 @@ test("a motorcycle from after 1920 is a request: nothing to pay yet, and an emai
   assert.doesNotMatch(sent[0].text, /IBAN|api\/pay|37,50|is gelukt/);
 });
 
-test("1920 is still a normal sign-up", async () => {
+test("1920 is still a normal sign-up, 1929 the last year for a request", async () => {
   const { post } = await setup();
   assert.equal((await post(signUp({ build_year: 1920 }))).body.request, false);
+  assert.equal((await post(signUp({ build_year: 1929 }))).body.request, true);
 });
 
 test("a request is not on the public list until the organiser unticks it", async () => {
