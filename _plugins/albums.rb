@@ -4,7 +4,7 @@ require "json"
 require "net/http"
 
 # Asks the API for the photo albums once per build, so the photo page also has them without JavaScript.
-# assets/js/photos.js asks again in the browser, and makes the albums the same way as _includes/photos.html.
+# assets/js/photos.js asks again in the browser, and makes the albums the same way as _includes/gallery.html.
 # In the pages: site.data.albums, with id, title, parent, count and cover (see api/src/albums.ts).
 # If the API does not answer it is empty, until the browser fills it in.
 class Albums < Jekyll::Generator

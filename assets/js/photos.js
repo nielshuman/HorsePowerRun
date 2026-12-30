@@ -1,4 +1,4 @@
-// The photo gallery (_includes/photos.html). The address says what is open: #album or #album/photo.
+// The photo gallery (_includes/gallery.html). The address says what is open: #album or #album/photo.
 import PhotoSwipeLightbox from "./photoswipe/photoswipe-lightbox.esm.min.js";
 
 const element = (id) => document.getElementById(id);
@@ -107,7 +107,7 @@ function thumbnail(photo, index) {
   return link;
 }
 
-/** An album in the overview, the same as in _includes/photos.html. */
+/** An album in the overview, the same as in _includes/gallery.html. */
 function toCard({ id, title, parent, count, cover }) {
   const card = document.createElement("li");
   card.dataset.id = id;

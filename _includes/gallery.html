@@ -1,77 +1,29 @@
-{% comment %} The new gallery, for now only on the test site. To put it online, keep only the include of photos.html {% endcomment %}
-{% if site.preview %}{% include photos.html %}{% else %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
-<link href="https://unpkg.com/nanogallery2@2.4.2/dist/css/nanogallery2.min.css" rel="stylesheet">
-<script src="https://unpkg.com/nanogallery2@2.4.2/dist/jquery.nanogallery2.min.js"></script>
-<div id="gallery">{% if page.url contains "/en/" %}If nothing appears here after a while, your browser does not support the gallery.{% elsif page.url contains "/de/" %}Wenn hier nach einer Weile nichts erscheint, unterstützt Ihr Browser die Galerie nicht.{% elsif page.url contains "/fr/" %}Si rien n'apparaît ici après un certain temps, votre navigateur ne prend pas en charge la galerie.{% else %}Als hier na een tijd niks staat, ondersteunt uw browser de galerij niet.{% endif %}</div>
-<script>
-  jQuery(document).ready(() => {
-    jQuery('#gallery').nanogallery2({
-      kind: 'flickr',
-      userID: '202603045@N07',
-      thumbnailHeight: '300',
-      thumbnailWidth: 'auto',
-      galleryDisplayMode: 'fullContent',
-      // galleryMaxRows: 2,
-      gallerySorting: 'titleDesc',
-      thumbnailAlignment: 'center',
-          thumbnailBorderHorizontal: 0, thumbnailBorderVertical: 0,
-          thumbnailGutterWidth : 15 , thumbnailGutterHeight : 15,
-
-      // ALBUM LABELS (Only for albums, solid background, no transparency)
-      thumbnailL1Label: { 
-        display: true, 
-        valign: 'bottom', 
-        hideIcons: true, 
-        titleFontSize: '1.5em', 
-        align: 'center',
-        titleMultiLine: true, 
-        displayDescription: false,
-        background: '#333', // Solid background color
-        titleColor: '#fff',
-        padding: '10px', // Adds space for better readability
-        borderRadius: '4px'
-      },
-
-      // PHOTO LABELS (Hidden to avoid clutter)
-      thumbnailLabel: { 
-        display: false 
-      },
-
-      thumbnailToolbarImage: { 
-        // topLeft: 'select', 
-        // bottomRight: 'featured,display,download' 
-      },
-
-      // DISPLAY ANIMATION
-      galleryDisplayTransition: 'rotateX',
-          galleryDisplayTransitionDuration: 1000,
-          thumbnailDisplayTransition: 'scaleDown',
-          thumbnailDisplayTransitionDuration: 300,
-          thumbnailDisplayInterval: 50,
-      // thumbnailDisplayOrder: 'rowByRow',
-      
-
-      // HOVER EFFECTS (No sepia, better scaling to prevent black borders)
-      thumbnailHoverEffect2: 'image_scale_1.00_1.20_1000',
-      
-      touchAnimation: true,
-      touchAutoOpenDelay: 800,
-      viewerTools: {
-        topRight: 'downloadButton, fullscreenButton, closeButton',
-      },
-      // THEME STYLES
-      galleryTheme: {
-        thumbnail: { borderRadius: '10px', background: '#fff', titleShadow : 'none', titleColor: '#000', labelBackground: '#ff0' },
-        navigationPagination: { 
-          background: '#444', 
-          color: '#fff', 
-          colorHover: '#ddd', 
-          borderRadius: '6px', 
-          padding: '8px'
-        }
-      }
-    });
-  });
-</script>
-{% endif %}
+{% comment %}
+The photo gallery. The albums come from the API (_plugins/albums.rb), and assets/js/photos.js brings them up to date
+and gets the photos in them from Lychee. Texts: _data/photos.yml. Without JavaScript, an album opens in Lychee itself.
+{% endcomment %}
+{% assign lang = page.url | slice: 1, 2 %}
+{% assign t = site.data.photos[lang] %}
+<link rel="stylesheet" href="/assets/js/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/assets/css/photos.css">
+<div id="photos" data-lychee="{{ site.photos }}">
+  <div id="photos-album" hidden>
+    <a id="photos-back" class="btn btn-outline-dark btn-sm">← {{ t.back }}</a>
+    <h2 id="photos-title" tabindex="-1"></h2>
+  </div>
+  <ul id="photos-albums">
+    {% for album in site.data.albums %}
+    <li data-id="{{ album.id }}" data-parent="{{ album.parent }}"{% if album.parent %} hidden{% endif %}>
+      <a href="{{ site.photos }}/gallery/{{ album.id }}">
+        <img src="{{ album.cover | escape }}" alt="" loading="lazy">
+        <span><strong>{{ album.title | escape }}</strong> <small>{{ album.count }} {{ t.photos }}</small></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p id="photos-status" role="status"></p>
+  <div id="photos-grid"></div>
+  <noscript><a class="btn btn-dark" href="{{ site.photos }}">{{ t.elsewhere }}</a></noscript>
+</div>
+<script type="application/json" id="photos-texts">{{ t | jsonify }}</script>
+<script type="module" src="/assets/js/photos.js"></script>
