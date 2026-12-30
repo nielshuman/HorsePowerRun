@@ -8,6 +8,8 @@ nl:
   elsewhere: Bekijk de foto’s
   download: Downloaden
   share: Delen
+  link: Link naar foto
+  copy: Kopiëren
   copied: Link gekopieerd
   close: Sluiten
   zoom: Zoomen
@@ -22,6 +24,8 @@ en:
   elsewhere: View the photos
   download: Download
   share: Share
+  link: Link to photo
+  copy: Copy
   copied: Link copied
   close: Close
   zoom: Zoom
@@ -36,6 +40,8 @@ de:
   elsewhere: Fotos ansehen
   download: Herunterladen
   share: Teilen
+  link: Link zum Foto
+  copy: Kopieren
   copied: Link kopiert
   close: Schließen
   zoom: Zoomen
@@ -50,6 +56,8 @@ fr:
   elsewhere: Voir les photos
   download: Télécharger
   share: Partager
+  link: Lien vers la photo
+  copy: Copier
   copied: Lien copié
   close: Fermer
   zoom: Zoomer

@@ -1,12 +1,13 @@
 {% comment %}
 The photo gallery. The albums come from the API (_plugins/albums.rb), and assets/js/photos.js brings them up to date
 and gets the photos in them from Lychee. Texts: _data/photos.yml. Without JavaScript, an album opens in Lychee itself.
+Not id="photos": the heading "Photos" on the English and French pages already has that one.
 {% endcomment %}
 {% assign lang = page.url | slice: 1, 2 %}
 {% assign t = site.data.photos[lang] %}
 <link rel="stylesheet" href="/assets/js/photoswipe/photoswipe.css">
 <link rel="stylesheet" href="/assets/css/photos.css">
-<div id="photos" data-lychee="{{ site.photos }}">
+<div id="photo-gallery" data-lychee="{{ site.photos }}">
   <div id="photos-album" hidden>
     <a id="photos-back" class="btn btn-outline-dark btn-sm">← {{ t.back }}</a>
     <h2 id="photos-title" tabindex="-1"></h2>

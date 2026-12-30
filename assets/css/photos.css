@@ -1,6 +1,6 @@
 /* The photo gallery (_includes/gallery.html) */
 
-#photos [hidden] {
+#photo-gallery [hidden] {
   display: none;
 }
 
@@ -14,10 +14,10 @@
 #photos-album, #photos-albums li, #photos-grid a {
   animation: photos-appear .45s var(--delay, 0s) cubic-bezier(.2,.7,.3,1) backwards;
 }
-#photos img {
+#photo-gallery img {
   transition: opacity .5s, transform .4s;
 }
-#photos .photos-loading {
+#photo-gallery .photos-loading {
   opacity: 0;
 }
 
@@ -111,7 +111,7 @@
 #photos-grid a:hover img {
   transform: scale(1.03);
 }
-#photos a:focus-visible {
+#photo-gallery a:focus-visible {
   outline: 3px solid #007bff;
   outline-offset: 2px;
 }
@@ -122,23 +122,71 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #photos *, #photos-album {
+  #photo-gallery *, #photos-album, .pswp__shared {
     animation: none;
     transition: none !important;
   }
 }
 
-/* the message after copying a link */
-.pswp__copied {
+/* the popover under the share button */
+.pswp__shared {
   position: absolute;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 8px 16px;
-  border-radius: 6px;
+  top: 64px;
+  width: 290px;
+  padding: 10px 14px;
+  border-radius: 8px;
   background: #fff;
   color: #212529;
+  animation: photos-appear .2s;
 }
-.pswp__copied:empty {
+.pswp__shared:empty {
   display: none;
+}
+.pswp__shared::before { /* the arrow */
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 19px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.pswp__shared small {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: #6c757d;
+}
+.pswp__shared small span {
+  color: #1e7e34;
+}
+.pswp__shared div {
+  display: flex;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.pswp__shared a { /* shows the start of the link */
+  flex: 1;
+  padding: 6px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pswp__shared button {
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid #ced4da;
+  background: #f8f9fa;
+  color: inherit;
+}
+.pswp__shared button:hover {
+  background: #e2e6ea;
+}
+.pswp__shared path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }

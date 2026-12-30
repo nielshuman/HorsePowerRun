@@ -2,7 +2,7 @@
 import PhotoSwipeLightbox from "./photoswipe/photoswipe-lightbox.esm.min.js";
 
 const element = (id) => document.getElementById(id);
-const lychee = element("photos").dataset.lychee;
+const lychee = element("photo-gallery").dataset.lychee;
 const texts = JSON.parse(element("photos-texts").textContent);
 const [status, grid] = [element("photos-status"), element("photos-grid")];
 
@@ -41,9 +41,17 @@ lightbox.on("uiRegister", () => {
     order: 9,
     isButton: true,
     html: icon("photos-share", "M16 7l-5 5 1.5 1.5L15 11v9h2v-9l2.5 2.5L21 12ZM9 16v9h14v-9h-2v7H11v-7Z"),
-    onClick: () => share(pswp.currSlide.data.page),
+    onClick: (event, button) => share(pswp.currSlide.data.page, button),
   });
-  pswp.ui.registerElement({ name: "copied", appendTo: "root", onInit: (message) => message.setAttribute("role", "status") });
+  pswp.ui.registerElement({
+    name: "shared", // the popover with the link
+    appendTo: "root",
+    onInit: (popover) => {
+      const close = () => popover.replaceChildren();
+      pswp.on("change", close);
+      pswp.element.addEventListener("pointerdown", ({ target }) => popover.contains(target) || close(), true);
+    },
+  });
 });
 lightbox.on("change", () => history.replaceState(null, "", `#${shown}/${lightbox.pswp.currSlide.data.id}`));
 lightbox.on("close", () => {
@@ -55,12 +63,29 @@ lightbox.on("close", () => {
 lightbox.init();
 
 /** The link goes to Lychee, as only that shows the photo itself in WhatsApp and so on. */
-async function share(url) {
-  if (navigator.share) return navigator.share({ url }).catch(() => {}); // the visitor changed their mind
-  await navigator.clipboard.writeText(url);
-  const message = document.querySelector(".pswp__copied");
-  message.textContent = texts.copied;
-  setTimeout(() => (message.textContent = ""), 2500);
+async function share(url, button) {
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    return navigator.share({ url }).catch(() => {}); // the visitor changed their mind
+  }
+  const popover = document.querySelector(".pswp__shared");
+  popover.style.right = `${document.documentElement.clientWidth - button.getBoundingClientRect().right}px`;
+  popover.innerHTML = `
+    <small>${texts.link}: <span role="status"></span></small>
+    <div>
+      <a target="_blank"></a>
+      <button type="button" title="${texts.copy}" aria-label="${texts.copy}">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 9h11v11H9ZM5 15H4V4h11v1"/></svg>
+      </button>
+    </div>`;
+  const [link, copy, message] = ["a", "button", "span"].map((name) => popover.querySelector(name));
+  link.href = url;
+  link.textContent = url.replace("https://", "");
+  copy.onclick = async () => {
+    message.textContent = "";
+    await navigator.clipboard.writeText(url);
+    message.textContent = `✓ ${texts.copied}`;
+  };
+  copy.click();
 }
 
 function toSlide(photo, index, album) {
@@ -164,7 +189,7 @@ async function showAlbum(id) {
   if (!id) return;
 
   element("photos-title").focus({ preventScroll: true });
-  if (element("photos").getBoundingClientRect().top < 0) element("photos").scrollIntoView();
+  if (element("photo-gallery").getBoundingClientRect().top < 0) element("photo-gallery").scrollIntoView();
 
   status.textContent = texts.loading;
   try {
