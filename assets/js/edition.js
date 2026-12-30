@@ -3,8 +3,8 @@
 // countdown on the homepage. The pages already have these texts from when they were built (_plugins/edition.rb),
 // so write them the same way as there. Loaded as a module, so it runs once per page.
 const lang = document.documentElement.lang;
-const euro = (cents) =>
-  (cents / 100).toLocaleString(lang === "en" ? "en-GB" : lang, { style: "currency", currency: "EUR" });
+const money = (cents, currency) =>
+  (cents / 100).toLocaleString(lang === "en" ? "en-GB" : lang, { style: "currency", currency });
 
 const response = await fetch("/api/edition");
 if (!response.ok) throw new Error(`The API answered ${response.status}`);
@@ -12,7 +12,10 @@ const edition = await response.json();
 
 const prices = { participant: edition.cost_per_participant, passenger: edition.cost_per_passenger };
 for (const place of document.querySelectorAll("[data-price]")) {
-  place.textContent = euro(prices[place.dataset.price]);
+  const who = place.dataset.price;
+  place.textContent = money(prices[who], "EUR");
+  // In English also in pounds, if the API has those
+  if (lang === "en" && edition.pounds) place.textContent += ` (${money(edition.pounds[who], "GBP")})`;
 }
 
 const date = (iso, options) =>

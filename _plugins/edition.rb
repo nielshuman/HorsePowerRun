@@ -57,8 +57,8 @@ class Edition < Jekyll::Generator
     {
       "event_date" => "#{DAYS[lang][event.wday]}#{lang == "de" ? ", dem " : " "}#{date(event, lang)}",
       "refund_before" => first_in_french(date(Date.iso8601(@edition.fetch("refund_before")), lang), lang),
-      "participant" => euro(@edition.fetch("cost_per_participant"), lang),
-      "passenger" => euro(@edition.fetch("cost_per_passenger"), lang),
+      "participant" => price("participant", lang),
+      "passenger" => price("passenger", lang),
     }
   end
 
@@ -68,6 +68,13 @@ class Edition < Jekyll::Generator
 
   def first_in_french(text, lang)
     lang == "fr" ? text.sub(/\A1 /, "1er ") : text
+  end
+
+  # In English also in pounds, if the API has those: "€40.00 (£30.00)"
+  def price(who, lang)
+    euros = euro(@edition.fetch("cost_per_#{who}"), lang)
+    pounds = @edition["pounds"] if lang == "en"
+    pounds ? "#{euros} (£#{format("%.2f", pounds.fetch(who) / 100.0)})" : euros
   end
 
   def euro(cents, lang)

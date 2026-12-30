@@ -244,7 +244,12 @@
       status.textContent = unavailable.unavailable;
       return;
     }
-    form.querySelectorAll("[data-cost]").forEach((place) => (place.textContent = money(costs[place.dataset.cost])));
+    form.querySelectorAll("[data-cost]").forEach((place) => {
+      const who = place.dataset.cost;
+      place.textContent = money(costs[who]);
+      // In English also in pounds, if the API has those
+      if (form.lang === "en" && costs.pounds) place.textContent += ` (${money(costs.pounds[who], "GBP")})`;
+    });
     form.elements.birthdate.max = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     form.noValidate = true; // our own messages, in the language of the page
     checkWhileTyping();
