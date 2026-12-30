@@ -2,11 +2,11 @@
 // date (_includes/event-date.html), until when people get a refund (_includes/refund-policy.html) and the
 // countdown on the homepage. The pages already have these texts from when they were built (_plugins/edition.rb),
 // so write them the same way as there. Loaded as a module, so it runs once per page.
-const lang = document.documentElement.lang;
+const { lang, dataset } = document.documentElement;
 const money = (cents, currency) =>
   (cents / 100).toLocaleString(lang === "en" ? "en-GB" : lang, { style: "currency", currency });
 
-const response = await fetch("/api/edition");
+const response = await fetch(`${dataset.api}/edition`);
 if (!response.ok) throw new Error(`The API answered ${response.status}`);
 const edition = await response.json();
 

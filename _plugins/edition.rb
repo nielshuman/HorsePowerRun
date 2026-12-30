@@ -24,7 +24,7 @@ class Edition < Jekyll::Generator
   }.freeze
 
   def generate(site)
-    @edition ||= fetch(site.config["edition_api"])
+    @edition ||= fetch("#{site.config["api"]}/edition")
     site.data["edition"] = DAYS.keys.to_h { |lang| [lang, texts(lang)] }
   rescue StandardError => e
     Jekyll.logger.warn "Edition:", "no dates and prices from the API (#{e.class}: #{e.message})"

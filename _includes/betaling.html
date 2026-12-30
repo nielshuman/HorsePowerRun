@@ -20,7 +20,7 @@ Texts: _data/payment.yml
       document.getElementById("payment-text").textContent = texts[status];
     }
     if (["open", "error"].includes(status) && /^[0-9a-f-]{36}$/.test(pay)) {
-      document.querySelector("#payment-again a").href = `/api/pay/${pay}`;
+      document.querySelector("#payment-again a").href = `${document.documentElement.dataset.api}/pay/${pay}`;
       document.getElementById("payment-again").hidden = false;
     }
   })();

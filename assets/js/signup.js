@@ -1,5 +1,6 @@
 // The sign-up form (_includes/formulier.html). The API checks everything again and sets the price.
 (() => {
+  const { api } = document.documentElement.dataset; // the address, from _config.yml
   const form = document.getElementById("signup");
   const status = document.getElementById("signup-status");
   const errorBox = document.getElementById("signup-error");
@@ -198,7 +199,7 @@
     let leaving = false;
 
     try {
-      const response = await fetch("/api/registrations", {
+      const response = await fetch(`${api}/registrations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
@@ -239,7 +240,7 @@
 
   async function start() {
     try {
-      const response = await fetch("/api/edition");
+      const response = await fetch(`${api}/edition`);
       if (!response.ok) throw new Error(`The API answered ${response.status}`);
       const edition = await response.json();
       if (!edition.open) {

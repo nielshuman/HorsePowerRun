@@ -11,6 +11,7 @@ import { fakeMollie } from "./fake-mollie.ts";
 import { setup, signUp } from "./helpers.ts";
 
 const SITE = "https://horsepowerrun.nl";
+const API = "https://api.horsepowerrun.nl";
 const TRANSFER = { country: "BE", pay_by: "transfer" };
 
 async function setupPayments(changes = {}) {
@@ -43,8 +44,8 @@ test("goes from sign-up to Mollie and back to the thank-you page", async () => {
   assert.deepEqual(asked.amount, { currency: "EUR", value: "65.00" });
   assert.equal(asked.description, "HorsePowerRun HPR27-001 Test Rijder");
   assert.equal(asked.locale, "de_DE");
-  assert.equal(asked.redirectUrl, `${SITE}/api/paid/${token}`);
-  assert.equal(asked.webhookUrl, `${SITE}/api/mollie/webhook`);
+  assert.equal(asked.redirectUrl, `${API}/api/paid/${token}`);
+  assert.equal(asked.webhookUrl, `${API}/api/mollie/webhook`);
 
   // The visitor can be back before the webhook
   fake.change("tr_1", { status: "paid", method: "ideal", paidAt: "2027-01-02T10:00:00+00:00" });
@@ -104,17 +105,17 @@ test("the email has the link to pay, and the bank details except for the Dutch",
   const [registration] = await db.select().from(registrations);
   for (const lang of ["nl", "en", "de", "fr"] as const) {
     const mail = confirmationEmail({ ...registration, lang, country: "DE" }, config);
-    assert.ok(mail.text.includes(SITE + pay_url) && mail.html.includes(`href="${SITE + pay_url}"`), lang);
+    assert.ok(mail.text.includes(pay_url!) && mail.html.includes(`href="${pay_url}"`), lang);
     assert.match(mail.text, /NL00 TEST[^]*: HPR27-001/);
   }
   const dutch = confirmationEmail(registration, config);
-  assert.ok(dutch.text.includes(SITE + pay_url));
+  assert.ok(dutch.text.includes(pay_url!));
   assert.doesNotMatch(dutch.text + dutch.html, /IBAN/);
 
   // A transfer: first the bank details, then the link for who changes their mind
   const transfer = confirmationEmail({ ...registration, ...TRANSFER, pay_by: "transfer" }, config);
   assert.match(transfer.text, /NL00 TEST[^]*uiterlijk op[^]*Toch liever online[^]*api\/pay/);
-  assert.ok(transfer.html.indexOf("NL00 TEST") < transfer.html.indexOf(`href="${SITE + pay_url}"`));
+  assert.ok(transfer.html.indexOf("NL00 TEST") < transfer.html.indexOf(`href="${pay_url}"`));
 });
 
 test("the sheet follows the payment, without touching the organiser's row", async () => {

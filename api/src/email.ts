@@ -256,7 +256,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
 
   // This link keeps working: it leads to a new payment when an earlier one has expired
   const canPayOnline = config.MOLLIE_API_KEY && r.pay_by && status !== "paid" && status !== "pending";
-  const link = canPayOnline ? `${config.SITE_URL}/api/pay/${r.pay_token}` : undefined;
+  const link = canPayOnline ? `${config.API_URL}/api/pay/${r.pay_token}` : undefined;
   const payButton = (intro: string): Part[] =>
     link ? [{ text: intro, bold: true }, { button: link, label: s.payButton, fails: s.buttonFails }] : [];
 

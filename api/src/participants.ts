@@ -51,7 +51,7 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Con
   [TO_JUDGE]: isRequest,
   // To send to someone whose request is accepted
   Betaallink: (r, _, config) =>
-    isRequest(r) && config?.MOLLIE_API_KEY ? `${config.SITE_URL}/api/pay/${r.pay_token}` : "",
+    isRequest(r) && config?.MOLLIE_API_KEY ? `${config.API_URL}/api/pay/${r.pay_token}` : "",
   Soort: (r) => TYPES[r.vehicle_type],
   Kenteken: (r) => r.plate,
   "Eerder meegedaan": (r) => yesNo(r.participated_before),

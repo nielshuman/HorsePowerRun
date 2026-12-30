@@ -12,7 +12,8 @@ Hono on Node 24, which runs the TypeScript directly: there is no build step.
 - `src/participants.ts`: keeps the organiser's Google Sheet up to date, and reads the public list from it.
 - `migrations/`: made from `schema.ts`, and run by themselves at startup. Do not edit them by hand.
 
-The website reaches the API through Netlify (`/api/*` in `_redirects`), so to visitors it is one site.
+The website calls the API directly, at the address in `_config.yml`. Only the websites in `src/app.ts` may do that
+from the browser.
 
 ## Put it online with Dokploy
 
@@ -25,11 +26,11 @@ The website reaches the API through Netlify (`/api/*` in `_redirects`), so to vi
 2. Fill in the variables from `.env.example` under Environment. With a missing or wrong one the
    API does not start, and the log says which.
 3. Add the domain `api.horsepowerrun.nl` to the service `api` with container port 3000 and HTTPS,
-   and point its DNS record to the VPS. For another domain, change `_redirects` as well.
+   and point its DNS record to the VPS. For another domain, change `api` in `_config.yml` and set `API_URL` as well.
 4. Check that the first dump is in `/srv/dumps/hpr_api`. `signup-db-backup` makes one at every start and
    every hour, and Backrest takes them off the server.
-5. Check https://api.horsepowerrun.nl/api/health and, once the website is deployed,
-   https://horsepowerrun.nl/api/health.
+5. Check https://api.horsepowerrun.nl/api/health. It should show your own internet address: the limit of 10 sign-ups
+   an hour per visitor depends on it.
 
 ### Connect the Google Sheet
 
@@ -61,7 +62,7 @@ the terminal of the service `api` in Dokploy. It warns when an email fails 3 tim
 for 5 minutes, or a payment or request fails; at most once every 6 hours per problem.
 
 A warning cannot arrive when the mail server or the whole API is down. An uptime monitor on
-https://horsepowerrun.nl/api/health sees the API being down.
+https://api.horsepowerrun.nl/api/health sees the API being down.
 
 ### Restore a dump
 

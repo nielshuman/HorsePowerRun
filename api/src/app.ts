@@ -1,5 +1,6 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { cors } from "hono/cors";
 import { z } from "zod";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
@@ -10,6 +11,8 @@ import type { Registration } from "./schema.ts";
 import type { Warn } from "./warnings.ts";
 
 const HOUR = 60 * 60 * 1000;
+/** Shows the pages that are not published yet, see _plugins/hidden_pages.rb. */
+const PREVIEW_SITE = "https://hpr-preview.netlify.app";
 
 interface Options {
   db: Db;
@@ -26,13 +29,17 @@ interface Options {
 
 export function createApp({ db, config, participants, payments, warn, onChange }: Options) {
   const app = new Hono().basePath("/api");
+  // The only websites that may use this API from the browser
+  app.use(cors({ origin: [config.SITE_URL, PREVIEW_SITE], allowMethods: ["GET", "POST"], allowHeaders: ["Content-Type"], maxAge: 3600 }));
+
   // Every sign-up sends an email to an address someone typed, so limit abuse
   const perVisitor = rateLimit(10, HOUR);
   const everyone = rateLimit(200, HOUR);
 
   app.get("/health", async (c) => {
     await db.execute("select 1");
-    return c.json({ ok: true });
+    // The address shows whether the limit below can tell visitors apart
+    return c.json({ ok: true, your_address: visitor(c) });
   });
 
   app.get("/edition", (c) =>
@@ -73,9 +80,11 @@ export function createApp({ db, config, participants, payments, warn, onChange }
       return c.json({ error: "invalid", fields: ["currency"] }, 422);
     }
 
-    // Netlify passes on the address of the visitor
-    const visitor = c.req.header("x-nf-client-connection-ip") ?? c.req.header("x-forwarded-for") ?? "unknown";
-    if (!perVisitor(visitor) || !everyone("everyone")) return c.json({ error: "too_many" }, 429);
+    if (!perVisitor(visitor(c))) return c.json({ error: "too_many" }, 429);
+    if (!everyone("everyone")) {
+      warn?.("Sign-ups are refused", "There were more than 200 in an hour");
+      return c.json({ error: "too_many" }, 429);
+    }
 
     const registration = await register(db, config, input.data);
     onChange();
@@ -84,7 +93,7 @@ export function createApp({ db, config, participants, payments, warn, onChange }
         number: registrationNumber(registration),
         amount_cents: registration.amount_cents,
         request: isRequest(registration),
-        pay_url: payments && registration.pay_by === "online" ? `/api/pay/${registration.pay_token}` : undefined,
+        pay_url: payments && registration.pay_by === "online" ? `${config.API_URL}/api/pay/${registration.pay_token}` : undefined,
       },
       201,
     );
@@ -144,6 +153,11 @@ export function createApp({ db, config, participants, payments, warn, onChange }
     return c.json({ error: "server" }, 500);
   });
   return app;
+}
+
+/** The address of the visitor. Our server (Traefik) adds it at the end; anything before it can be made up. */
+function visitor(c: Context) {
+  return c.req.header("x-forwarded-for")?.split(",").at(-1)!.trim() || "unknown";
 }
 
 function rateLimit(max: number, period: number) {

@@ -14,7 +14,8 @@ import { db, testConfig } from "./helpers.ts";
 
 const site = process.argv[2] ?? join(import.meta.dirname, "../../_site");
 const SITE_URL = "http://127.0.0.1:4100";
-const config = testConfig({ SIGNUP_OPEN: process.env.SIGNUP_OPEN ?? "true", MOLLIE_API_KEY: "test_key", SITE_URL, COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25" });
+const API_URL = "http://localhost:4100"; // for a browser another site, like the real one
+const config = testConfig({ SIGNUP_OPEN: process.env.SIGNUP_OPEN ?? "true", MOLLIE_API_KEY: "test_key", SITE_URL, API_URL, COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25" });
 
 const { sheet } = fakeGoogle();
 const fake = fakeMollie(`${SITE_URL}/fake-mollie`);
@@ -56,8 +57,10 @@ serve(
       const path = join(site, normalize(decodeURIComponent(pathname)));
       const file = extname(path) ? path : pathname.endsWith("/") ? join(path, "index.html") : `${path}.html`;
       const body = await readFile(file).catch(() => null);
+      // Let the pages use the API here, never the live one
+      const page = file.endsWith(".html") ? String(body).replace(/data-api="[^"]*"/, `data-api="${API_URL}/api"`) : body;
       return body
-        ? new Response(body, { headers: { "Content-Type": types[extname(file)] ?? "application/octet-stream" } })
+        ? new Response(page, { headers: { "Content-Type": types[extname(file)] ?? "application/octet-stream" } })
         : new Response("Not found", { status: 404 });
     },
   },

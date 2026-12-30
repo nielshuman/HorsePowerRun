@@ -1,6 +1,3 @@
-# De API op onze eigen server (map api/)
-/api/*               https://api.horsepowerrun.nl/api/:splat    200
-
 # Het inschrijfformulier met een knop om het in te vullen voor een test (assets/js/signup-test.js)
 /testsignup          /nl/inschrijven?test=1    302
 

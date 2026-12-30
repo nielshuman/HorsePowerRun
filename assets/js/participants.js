@@ -19,7 +19,7 @@
   }
 
   try {
-    const response = await fetch("/api/participants");
+    const response = await fetch(`${document.documentElement.dataset.api}/participants`);
     if (!response.ok) throw new Error(`The API answered ${response.status}`);
     const { participants } = await response.json();
 

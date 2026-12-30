@@ -23,3 +23,32 @@ test("refuses when closed, from other content types, and too many from one visit
   assert.equal((await post(signUp())).status, 429);
   assert.equal(await count(), 10);
 });
+
+test("nobody can pretend to be another visitor each time", async () => {
+  const { post, app } = await setup();
+  const accepted = async (address: (i: number) => string) => {
+    let count = 0;
+    for (let i = 0; i < 12; i++) count += Number((await post(signUp(), { "x-forwarded-for": address(i) })).status === 201);
+    return count;
+  };
+  assert.equal(await accepted((i) => `1.1.1.${i}, 9.9.9.9`), 10, "made-up addresses in front of the real one");
+  assert.equal(await accepted((i) => `2.2.2.${i}`), 12, "different visitors");
+
+  const health = await app.request("/api/health", { headers: { "x-forwarded-for": "3.3.3.3" } });
+  assert.deepEqual(await health.json(), { ok: true, your_address: "3.3.3.3" });
+});
+
+test("only our own websites may use the API from the browser", async () => {
+  const { app } = await setup();
+  const allowed = async (origin: string, path: string, init: RequestInit = {}) =>
+    (await app.request(path, { ...init, headers: { ...init.headers, origin } })).headers.get("access-control-allow-origin");
+  for (const site of ["https://horsepowerrun.nl", "https://hpr-preview.netlify.app"]) {
+    assert.equal(await allowed(site, "/api/edition"), site);
+    const asks = { "access-control-request-method": "POST", "access-control-request-headers": "content-type" };
+    assert.equal(await allowed(site, "/api/registrations", { method: "OPTIONS", headers: asks }), site);
+    // Also when something is wrong, or the form cannot say what
+    const wrong = { method: "POST", body: "{}", headers: { "content-type": "application/json" } };
+    assert.equal(await allowed(site, "/api/registrations", wrong), site);
+  }
+  assert.equal(await allowed("https://evil.example", "/api/edition"), null);
+});

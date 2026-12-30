@@ -82,8 +82,8 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
       const payment = await mollie.create({
         amount: { currency, value: (cents / 100).toFixed(2) },
         description: `HorsePowerRun ${number} ${registration.first_name} ${registration.last_name}`,
-        redirectUrl: `${config.SITE_URL}/api/paid/${registration.pay_token}`,
-        webhookUrl: `${config.SITE_URL}/api/mollie/webhook`,
+        redirectUrl: `${config.API_URL}/api/paid/${registration.pay_token}`,
+        webhookUrl: `${config.API_URL}/api/mollie/webhook`,
         locale: LOCALES[registration.lang],
         method: paysWithIdeal(registration) ? "ideal" : undefined,
         metadata: { registration: number },
