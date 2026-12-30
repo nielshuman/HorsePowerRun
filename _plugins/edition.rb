@@ -70,11 +70,14 @@ class Edition < Jekyll::Generator
     lang == "fr" ? text.sub(/\A1 /, "1er ") : text
   end
 
-  # In English also in pounds, if the API has those: "€40.00 (£30.00)"
+  # In English also in pounds, if the API has those: "€40 / £35". Not "(£35)", as it is a price of its own
+  # and not a conversion.
   def price(who, lang)
     euros = euro(@edition.fetch("cost_per_#{who}"), lang)
     pounds = @edition["pounds"] if lang == "en"
-    pounds ? "#{euros} (£#{format("%.2f", pounds.fetch(who) / 100.0)})" : euros
+    return euros unless pounds
+
+    "#{euros} / £#{format("%.2f", pounds.fetch(who) / 100.0)}".gsub(".00", "")
   end
 
   def euro(cents, lang)

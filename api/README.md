@@ -105,7 +105,7 @@ The email has a link (`/api/pay/...`) that keeps
 working: it gives the open payment, or a new one if that was cancelled or expired. Nobody can pay twice.
 Afterwards people land on `/nl/bedankt`, or on `/nl/betaling` if the payment did not finish.
 
-With prices in pounds set (`COST_PER_..._GBP`), the English pages show them after the euros, and people from the United Kingdom can choose to pay online in
+With prices in pounds set (`COST_PER_..._GBP`), the English pages show them next to the euros, and people from the United Kingdom can choose to pay online in
 pounds. Mollie takes those by card and PayPal, and converts them to euros. A bank transfer is always in euros.
 
 The tab `Betalingen` in the sheet shows what came in through Mollie, also refunds made in the Mollie

@@ -14,8 +14,10 @@ const prices = { participant: edition.cost_per_participant, passenger: edition.c
 for (const place of document.querySelectorAll("[data-price]")) {
   const who = place.dataset.price;
   place.textContent = money(prices[who], "EUR");
-  // In English also in pounds, if the API has those
-  if (lang === "en" && edition.pounds) place.textContent += ` (${money(edition.pounds[who], "GBP")})`;
+  // In English also in pounds, if the API has those: "€40 / £35"
+  if (lang === "en" && edition.pounds) {
+    place.textContent = `${place.textContent} / ${money(edition.pounds[who], "GBP")}`.replaceAll(".00", "");
+  }
 }
 
 const date = (iso, options) =>
