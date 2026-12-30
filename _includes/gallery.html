@@ -1,3 +1,5 @@
+{% comment %} The new gallery, for now only on the test site. To put it online, keep only the include of photos.html {% endcomment %}
+{% if site.preview %}{% include photos.html %}{% else %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 <link href="https://unpkg.com/nanogallery2@2.4.2/dist/css/nanogallery2.min.css" rel="stylesheet">
 <script src="https://unpkg.com/nanogallery2@2.4.2/dist/jquery.nanogallery2.min.js"></script>
@@ -72,3 +74,4 @@
     });
   });
 </script>
+{% endif %}

@@ -1,0 +1,114 @@
+/* The photo gallery (_includes/photos.html) */
+
+#photos [hidden] {
+  display: none;
+}
+
+/* the albums */
+#photos-albums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 15px;
+  margin: 0 0 15px;
+  padding: 0;
+  list-style: none;
+}
+#photos-albums a {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #343a40;
+  color: #fff;
+}
+#photos-albums img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s;
+}
+#photos-albums a:hover img {
+  transform: scale(1.05);
+}
+#photos-albums span {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 30px 15px 10px;
+  background: linear-gradient(transparent, rgba(0,0,0,.8));
+}
+#photos-albums strong {
+  font-size: 1.3rem;
+}
+#photos-albums small {
+  white-space: nowrap;
+}
+
+/* an opened album */
+#photos-album {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+#photos-title {
+  margin: 0;
+  outline: none;
+}
+
+/* rows of equal height: every photo is as wide as its shape asks for (--ratio, set in photos.js) */
+#photos-grid {
+  --height: 220px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#photos-grid::after {
+  content: "";
+  flex: 1000 0 0; /* fills the last row, so its photos do not grow */
+}
+#photos-grid a {
+  flex: var(--ratio) 0 calc(var(--ratio) * var(--height));
+  aspect-ratio: var(--ratio);
+  background: #e9ecef;
+}
+#photos-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#photos a:focus-visible {
+  outline: 3px solid #007bff;
+  outline-offset: 2px;
+}
+@media (max-width: 575px) {
+  #photos-grid {
+    --height: 150px;
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #photos-albums img {
+    transition: none;
+  }
+}
+
+/* the message after copying a link */
+.pswp__copied {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: #fff;
+  color: #212529;
+}
+.pswp__copied:empty {
+  display: none;
+}

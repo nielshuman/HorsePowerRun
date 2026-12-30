@@ -1,0 +1,32 @@
+{% comment %}
+The photo gallery: the albums come from _plugins/albums.rb, the photos in them from assets/js/photos.js.
+Texts: _data/photos.yml. Without JavaScript, an album opens in Lychee itself.
+{% endcomment %}
+{% assign lang = page.url | slice: 1, 2 %}
+{% assign t = site.data.photos[lang] %}
+{% if site.data.albums.size > 0 %}
+<link rel="stylesheet" href="/assets/js/photoswipe/photoswipe.css">
+<link rel="stylesheet" href="/assets/css/photos.css">
+<div id="photos" data-lychee="{{ site.photos }}">
+  <div id="photos-album" hidden>
+    <a id="photos-back" class="btn btn-outline-dark btn-sm">← {{ t.back }}</a>
+    <h2 id="photos-title" tabindex="-1"></h2>
+  </div>
+  <ul id="photos-albums">
+    {% for album in site.data.albums %}
+    <li data-id="{{ album.id }}" data-parent="{{ album.parent }}" data-title="{{ album.title | escape }}"{% if album.parent %} hidden{% endif %}>
+      <a href="{{ site.photos }}/gallery/{{ album.id }}">
+        {% if album.cover %}<img src="{{ album.cover | escape }}" alt="" loading="lazy">{% endif %}
+        <span><strong>{{ album.title | escape }}</strong> <small>{{ album.count }} {{ t.photos }}</small></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p id="photos-status" role="status"></p>
+  <div id="photos-grid"></div>
+</div>
+<script type="application/json" id="photos-texts">{{ t | jsonify }}</script>
+<script type="module" src="/assets/js/photos.js"></script>
+{% else %}
+<p><a class="btn btn-dark" href="{{ site.photos }}">{{ t.elsewhere }}</a></p>
+{% endif %}

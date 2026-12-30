@@ -1,0 +1,140 @@
+// The photo gallery (_includes/photos.html). The address says what is open: #album or #album/photo.
+import PhotoSwipeLightbox from "./photoswipe/photoswipe-lightbox.esm.min.js";
+
+const element = (id) => document.getElementById(id);
+const lychee = element("photos").dataset.lychee;
+const texts = JSON.parse(element("photos-texts").textContent);
+const albums = [...element("photos-albums").children];
+const [status, grid] = [element("photos-status"), element("photos-grid")];
+
+let shown; // id of the album on the page, or "" for the overview
+let photos = []; // its photos, as PhotoSwipe wants them
+let openedHere = false; // the viewer was opened with a click, so "back" closes it
+
+for (const album of albums) album.querySelector("a").href = `#${album.dataset.id}`;
+
+const lightbox = new PhotoSwipeLightbox({
+  pswpModule: () => import("./photoswipe/photoswipe.esm.min.js"),
+  bgOpacity: 0.95,
+  closeTitle: texts.close,
+  zoomTitle: texts.zoom,
+  arrowPrevTitle: texts.previous,
+  arrowNextTitle: texts.next,
+  errorMsg: texts.unavailable,
+});
+
+lightbox.on("uiRegister", () => {
+  const { pswp } = lightbox;
+  const icon = (id, path) => ({ isCustomSVG: true, inner: `<path d="${path}" id="${id}"/>`, outlineID: id });
+  pswp.ui.registerElement({
+    name: "download",
+    title: texts.download,
+    order: 8,
+    isButton: true,
+    tagName: "a",
+    html: icon("photos-download", "M20.5 14.3 17.1 18V10h-2.2v7.9l-3.4-3.6L10 16l6 6.1 6-6.1ZM23 23H9v2h14Z"),
+    onInit: (link) => pswp.on("change", () => (link.href = pswp.currSlide.data.download)),
+  });
+  pswp.ui.registerElement({
+    name: "share",
+    title: texts.share,
+    order: 9,
+    isButton: true,
+    html: icon("photos-share", "M16 7l-5 5 1.5 1.5L15 11v9h2v-9l2.5 2.5L21 12ZM9 16v9h14v-9h-2v7H11v-7Z"),
+    onClick: () => share(pswp.currSlide.data.page),
+  });
+  pswp.ui.registerElement({ name: "copied", appendTo: "root", onInit: (message) => message.setAttribute("role", "status") });
+});
+lightbox.on("change", () => history.replaceState(null, "", `#${shown}/${lightbox.pswp.currSlide.data.id}`));
+lightbox.on("close", () => {
+  if (!location.hash.includes("/")) return; // closed with the back button
+  if (openedHere) history.back();
+  else history.replaceState(null, "", `#${shown}`);
+  openedHere = false;
+});
+lightbox.init();
+
+/** The link goes to Lychee, as only that shows the photo itself in WhatsApp and so on. */
+async function share(url) {
+  if (navigator.share) return navigator.share({ url }).catch(() => {}); // the visitor changed their mind
+  await navigator.clipboard.writeText(url);
+  const message = document.querySelector(".pswp__copied");
+  message.textContent = texts.copied;
+  setTimeout(() => (message.textContent = ""), 2500);
+}
+
+function toSlide(photo, index, album) {
+  const { small, small2x, medium, medium2x, original } = photo.size_variants;
+  const large = medium2x ?? medium ?? original; // a small photo only has its original
+  const variant = medium2x ? "MEDIUM2X" : medium ? "MEDIUM" : "ORIGINAL";
+  const thumbnail = small2x ?? small ?? large;
+  return {
+    id: photo.id,
+    src: large.url,
+    width: large.width,
+    height: large.height,
+    srcset: medium && medium2x ? `${medium.url} ${medium.width}w, ${medium2x.url} ${medium2x.width}w` : undefined,
+    msrc: thumbnail.url,
+    alt: photo.description || `${texts.photo} ${index + 1}`,
+    page: `${lychee}/gallery/${album}/${photo.id}`,
+    download: `${lychee}/api/v2/Zip?photo_ids=${photo.id}&variant=${variant}&from_id=${album}`,
+  };
+}
+
+function thumbnail(photo) {
+  const link = document.createElement("a");
+  link.href = `#${shown}/${photo.id}`;
+  link.style.setProperty("--ratio", photo.width / photo.height);
+  link.addEventListener("click", () => (openedHere = true));
+  const image = document.createElement("img");
+  image.loading = "lazy";
+  image.src = photo.msrc;
+  image.alt = photo.alt;
+  link.append(image);
+  photo.element = link; // the viewer grows out of it
+  return link;
+}
+
+async function showAlbum(id) {
+  shown = id;
+  photos = [];
+  grid.replaceChildren();
+  status.textContent = "";
+  const album = albums.find((candidate) => candidate.dataset.id === id);
+  for (const other of albums) other.hidden = other.dataset.parent !== id;
+  element("photos-album").hidden = !album;
+  if (!album) return;
+
+  element("photos-title").textContent = album.dataset.title;
+  element("photos-back").href = `#${album.dataset.parent}`;
+  element("photos-title").focus({ preventScroll: true });
+  if (element("photos").getBoundingClientRect().top < 0) element("photos").scrollIntoView();
+
+  status.textContent = texts.loading;
+  try {
+    const response = await fetch(`${lychee}/api/v2/Embed/${id}`, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error(`Lychee answered ${response.status}`);
+    const found = await response.json();
+    if (shown !== id) return; // the visitor is somewhere else by now
+    photos = found.photos.filter((photo) => !photo.is_video).map((photo, index) => toSlide(photo, index, id));
+    grid.replaceChildren(...photos.map(thumbnail));
+    status.textContent = "";
+  } catch (error) {
+    console.error(error);
+    if (shown === id) status.textContent = texts.unavailable;
+  }
+}
+
+/** Shows what the address asks for. */
+async function show() {
+  const [wanted, photo] = location.hash.slice(1).split("/");
+  const album = albums.some((candidate) => candidate.dataset.id === wanted) ? wanted : "";
+  if (!photo) lightbox.pswp?.close();
+  if (album !== shown) await showAlbum(album);
+  if (!photo || lightbox.pswp || location.hash !== `#${album}/${photo}`) return;
+  const index = photos.findIndex((candidate) => candidate.id === photo);
+  if (index >= 0) lightbox.loadAndOpen(index, photos);
+}
+
+window.addEventListener("popstate", show); // also after a click on a link to #…
+show();

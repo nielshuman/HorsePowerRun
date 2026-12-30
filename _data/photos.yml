@@ -1,0 +1,57 @@
+# Texts of the photo gallery (_includes/photos.html), per language
+nl:
+  back: Terug
+  photos: foto’s
+  photo: Foto
+  loading: De foto’s worden geladen…
+  unavailable: De foto’s zijn op dit moment niet beschikbaar.
+  elsewhere: Bekijk de foto’s
+  download: Downloaden
+  share: Delen
+  copied: Link gekopieerd
+  close: Sluiten
+  zoom: Zoomen
+  previous: Vorige
+  next: Volgende
+en:
+  back: Back
+  photos: photos
+  photo: Photo
+  loading: Loading the photos…
+  unavailable: The photos are not available at the moment.
+  elsewhere: View the photos
+  download: Download
+  share: Share
+  copied: Link copied
+  close: Close
+  zoom: Zoom
+  previous: Previous
+  next: Next
+de:
+  back: Zurück
+  photos: Fotos
+  photo: Foto
+  loading: Die Fotos werden geladen…
+  unavailable: Die Fotos sind zurzeit nicht verfügbar.
+  elsewhere: Fotos ansehen
+  download: Herunterladen
+  share: Teilen
+  copied: Link kopiert
+  close: Schließen
+  zoom: Zoomen
+  previous: Vorheriges
+  next: Nächstes
+fr:
+  back: Retour
+  photos: photos
+  photo: Photo
+  loading: Chargement des photos…
+  unavailable: Les photos ne sont pas disponibles pour le moment.
+  elsewhere: Voir les photos
+  download: Télécharger
+  share: Partager
+  copied: Lien copié
+  close: Fermer
+  zoom: Zoomer
+  previous: Précédente
+  next: Suivante
