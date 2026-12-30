@@ -158,13 +158,14 @@ Field names are the same as in api/src/registrations.ts.
     <div class="form-group" id="signup-payment" role="radiogroup" aria-labelledby="signup-payment-label">
       <div id="signup-payment-label" class="mb-1">{{ t.finish.payment }} *</div>
       <div class="form-check mb-2">
-        <input class="form-check-input" type="radio" name="pay_by" id="signup-pay-online" value="online" required aria-describedby="signup-pay-online-hint">
+        <input class="form-check-input" type="radio" name="pay_by" id="signup-pay-online" value="online" checked required aria-describedby="signup-pay-online-hint">
         <label class="form-check-label" for="signup-pay-online"><strong>{{ t.finish.pay_online }}</strong></label>
         <div id="signup-pay-online-hint">{{ t.finish.pay_online_hint }}</div>
-        {% comment %} For the United Kingdom, if the API has prices in pounds {% endcomment %}
-        <div id="signup-currency" class="mt-2" role="radiogroup" aria-label="{{ t.finish.currency }}" hidden>
+        {% comment %} For the United Kingdom, if the API has prices in pounds. Nothing is chosen yet, so people choose themselves {% endcomment %}
+        <div id="signup-currency" class="mt-2" role="radiogroup" aria-labelledby="signup-currency-label" hidden>
+          <div id="signup-currency-label">{{ t.finish.currency }} *</div>
           <div class="form-check">
-            <input class="form-check-input" type="radio" name="currency" id="signup-currency-eur" value="EUR" checked>
+            <input class="form-check-input" type="radio" name="currency" id="signup-currency-eur" value="EUR" required>
             <label class="form-check-label" for="signup-currency-eur">{{ t.finish.in_euros }}: <strong data-total="EUR"></strong></label>
           </div>
           <div class="form-check">

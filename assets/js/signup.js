@@ -125,10 +125,12 @@
       const currency = place.dataset.total;
       if (currency in totals) place.textContent = money(totals[currency], currency);
     });
-    const currency = canChoose ? form.elements.currency.value : "EUR";
+    // Both, until someone chooses
+    const chosen = canChoose ? form.elements.currency.value : "EUR";
+    const total = (chosen ? [chosen] : ["EUR", "GBP"]).map((currency) => money(totals[currency], currency)).join(" / ");
     form.querySelectorAll("[data-passenger]").forEach((row) => show(row, row.dataset.passenger <= passengers));
     form.querySelectorAll("[data-other]").forEach((input) => show(input, form.elements[input.dataset.other].value === "other"));
-    document.getElementById("signup-total").textContent = money(totals[currency], currency);
+    document.getElementById("signup-total").textContent = total;
     updateButton();
   }
 
