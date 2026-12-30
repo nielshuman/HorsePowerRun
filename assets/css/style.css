@@ -157,8 +157,25 @@ th {
 
 .headroom{-webkit-transition:all .4s ease-out;-moz-transition:all .4s ease-out;-o-transition:all .4s ease-out;transition:all .4s ease-out}img{max-width:100%}img.pull-right{margin-left:10px}img.pull-left{margin-right:10px}.sidebar{padding-top:36px;padding-bottom:30px}
 
-.fa-ul {
-  margin: 0;
+/* the icons in the footer, from _includes/icons */
+.icon-list {
+  list-style: none;
+  margin: 0 0 0 2.5em; /* room for the icons */
+  padding: 0;
+}
+.icon-list > li {
+  position: relative;
+}
+.icon-place {
+  position: absolute;
+  left: -2em;
+  width: 2em;
+  text-align: center;
+}
+.icon {
+  height: 1em;
+  fill: currentColor;
+  vertical-align: -.125em;
 }
 
 .flipdown.flipdown__theme-dark .rotor-group-heading:before {

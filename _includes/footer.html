@@ -1,23 +1,21 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-
 <footer class="text-white bg-dark">
   <div class="container" style="display:flex; flex-direction: row; justify-content: center; flex-wrap: wrap;">
 
-        <ul class="fa-ul">
+        <ul class="icon-list">
           <li class="mb-3">
-            <span class="fa-li"><i class="fas fa-home"></i></span><span class="ms-2">Petrus Campersingel 19 <br> 9713 AC Groningen</span>
+            <span class="icon-place">{% include icons/home.svg %}</span><span class="ms-2">Petrus Campersingel 19 <br> 9713 AC Groningen</span>
           </li>
           <li class="mb-3">
-            <span class="fa-li"><i class="fas fa-envelope"></i></span><span class="ms-2"><a href="mailto:info@horsepowerrun.nl" style="color: white;">info@horsepowerrun.nl</a></span>
+            <span class="icon-place">{% include icons/envelope.svg %}</span><span class="ms-2"><a href="mailto:info@horsepowerrun.nl" style="color: white;">info@horsepowerrun.nl</a></span>
           </li>
         </ul>
 
-        <ul class="fa-ul">
+        <ul class="icon-list">
           <li class="mb-3">
-            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2"><a href="tel:+31503140662" style="color: white;">(+31) 050 3140662</a> <br> ({% for language in site.data.languages %}{% assign home = "/" | append: language.code | append: "/" %}{% if page.url contains home %}{{ language.secretary }}{% endif %}{% endfor %})</span>
+            <span class="icon-place">{% include icons/phone.svg %}</span><span class="ms-2"><a href="tel:+31503140662" style="color: white;">(+31) 050 3140662</a> <br> ({% for language in site.data.languages %}{% assign home = "/" | append: language.code | append: "/" %}{% if page.url contains home %}{{ language.secretary }}{% endif %}{% endfor %})</span>
           </li>
           <li class="mb-3">
-            <span class="fa-li"><i class="fas fa-phone"></i></span><span class="ms-2"><a href="tel:+31625034686" style="color: white;">(+31) 06 25034686</a></span>
+            <span class="icon-place">{% include icons/phone.svg %}</span><span class="ms-2"><a href="tel:+31625034686" style="color: white;">(+31) 06 25034686</a></span>
           </li>
         </ul>
   </div>
