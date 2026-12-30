@@ -2,6 +2,7 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { z } from "zod";
+import type { Album } from "./albums.ts";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Participant } from "./participants.ts";
@@ -19,6 +20,8 @@ interface Options {
   config: Config;
   /** The public list, or undefined while it cannot be read. */
   participants?: () => Promise<Participant[] | undefined>;
+  /** The photo albums, or undefined while they cannot be read. */
+  albums?: () => Promise<Album[] | undefined>;
   /** Online payment, if it is set up. */
   payments?: PaymentService;
   /** Reports problems by email, if that is set up. */
@@ -27,7 +30,7 @@ interface Options {
   onChange: () => void;
 }
 
-export function createApp({ db, config, participants, payments, warn, onChange }: Options) {
+export function createApp({ db, config, participants, albums, payments, warn, onChange }: Options) {
   const app = new Hono().basePath("/api");
   // The only websites that may use this API from the browser
   app.use(cors({ origin: [config.SITE_URL, PREVIEW_SITE], allowMethods: ["GET", "POST"], allowHeaders: ["Content-Type"], maxAge: 3600 }));
@@ -61,6 +64,13 @@ export function createApp({ db, config, participants, payments, warn, onChange }
     const list = await participants?.();
     if (!list) return c.json({ error: "unavailable" }, 503);
     return c.json({ participants: list }, 200, { "Cache-Control": "no-store" });
+  });
+
+  /** For the photo page: browsers may not read this list from Lychee themselves. */
+  app.get("/albums", async (c) => {
+    const list = await albums?.();
+    if (!list) return c.json({ error: "unavailable" }, 503);
+    return c.json({ albums: list }, 200, { "Cache-Control": "no-store" });
   });
 
   app.post("/registrations", bodyLimit({ maxSize: 32 * 1024, onError: (c) => c.json({ error: "invalid" }, 413) }), async (c) => {

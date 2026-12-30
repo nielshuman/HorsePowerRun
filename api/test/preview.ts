@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { serve } from "@hono/node-server";
 import { sendEmails } from "../src/mailer.ts";
+import { albumList } from "../src/albums.ts";
 import { createApp } from "../src/app.ts";
 import { background } from "../src/background.ts";
 import { updateSheet, participantList } from "../src/participants.ts";
@@ -29,6 +30,7 @@ const app = createApp({
   db,
   config,
   participants: participantList(db, sheet),
+  albums: albumList(config.LYCHEE_URL),
   payments: paymentService(db, config, fake.mollie),
   onChange: () => jobs.forEach((run) => run()),
 });

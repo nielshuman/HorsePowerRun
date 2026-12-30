@@ -10,6 +10,8 @@ Hono on Node 24, which runs the TypeScript directly: there is no build step.
 - `src/mailer.ts`: sends it, and tries again later if that fails.
 - `src/payments.ts`: paying with Mollie: the link to pay, and what Mollie reports back.
 - `src/participants.ts`: keeps the organiser's Google Sheet up to date, and reads the public list from it.
+- `src/albums.ts`: the list of photo albums in Lychee, for the photo page. It has nothing to do with the sign-ups; it is
+  here because browsers may not read that list from Lychee themselves.
 - `migrations/`: made from `schema.ts`, and run by themselves at startup. Do not edit them by hand.
 
 The website calls the API directly, at the address in `_config.yml`. Only the websites in `src/app.ts` may do that

@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { albumList } from "./albums.ts";
 import { createApp } from "./app.ts";
 import { background } from "./background.ts";
 import { loadConfig } from "./config.ts";
@@ -52,7 +53,15 @@ if (payments) {
 }
 console.log(`Online payment: ${config.MOLLIE_API_KEY?.split("_")[0] ?? "off, MOLLIE_API_KEY is not set"}`);
 
-const app = createApp({ db, config, participants, payments, warn, onChange: () => jobs.forEach((run) => run()) });
+const app = createApp({
+  db,
+  config,
+  participants,
+  albums: albumList(config.LYCHEE_URL),
+  payments,
+  warn,
+  onChange: () => jobs.forEach((run) => run()),
+});
 const server = serve({ fetch: app.fetch, port: config.PORT }, ({ port }) => console.log(`Listening on port ${port}`));
 
 // Dokploy stops the old container on every deploy: finish running requests first

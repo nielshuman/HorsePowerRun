@@ -30,6 +30,7 @@ const schema = z.object({
 
   SITE_URL: z.url().default("https://horsepowerrun.nl"),
   API_URL: z.url().default("https://api.horsepowerrun.nl"), // where this API is
+  LYCHEE_URL: z.url().default("https://photos.horsepowerrun.nl"), // where the photos are
   // Without a key, everyone gets the bank details
   MOLLIE_API_KEY: z.string().regex(/^(test|live)_\w+$/, "a Mollie key starts with test_ or live_").optional(),
   PAYMENT_IBAN: z.string().min(1),
