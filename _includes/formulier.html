@@ -161,6 +161,11 @@ Field names are the same as in api/src/registrations.ts.
         <input class="form-check-input" type="radio" name="pay_by" id="signup-pay-online" value="online" checked required aria-describedby="signup-pay-online-hint">
         <label class="form-check-label" for="signup-pay-online"><strong>{{ t.finish.pay_online }}</strong></label>
         <div id="signup-pay-online-hint">{{ t.finish.pay_online_hint }}</div>
+        {% comment %} Logos from Mollie. The text above has the same names, so they need no alt text {% endcomment %}
+        {% assign logos = "visa,mastercard,paypal,bancontact,ideal-wero" | split: "," %}
+        <div class="payment-logos">
+          {% for logo in logos %}<img src="/assets/img/pay/{{ logo }}.svg" alt="" width="40" height="30">{% endfor %}
+        </div>
         {% comment %} For the United Kingdom, if the API has prices in pounds. Nothing is chosen yet, so people choose themselves {% endcomment %}
         <div id="signup-currency" class="mt-2" role="radiogroup" aria-labelledby="signup-currency-label" hidden>
           <div id="signup-currency-label">{{ t.finish.currency }} *</div>
@@ -187,7 +192,7 @@ Field names are the same as in api/src/registrations.ts.
     <p class="small">{{ t.finish.privacy }}</p>
     <p class="h5">{{ t.finish.total }}: <span id="signup-total"></span></p>
     <div id="signup-error" class="alert alert-danger" role="alert" hidden></div>
-    <button class="btn btn-dark btn-lg" type="submit" data-submit="{{ t.finish.submit }}" data-pay="{{ t.finish.submit_and_pay }}" data-request="{{ t.finish.submit_request }}">{{ t.finish.submit }}</button>
+    <button class="btn btn-dark btn-lg" type="submit" data-submit="{{ t.finish.submit }}" data-pay="{{ t.finish.submit_and_pay }}" data-request="{{ t.finish.submit_request }}"><img src="/assets/img/pay/ideal-wero.svg" alt="" width="40" height="30" hidden><span>{{ t.finish.submit }}</span></button>
   </fieldset>
 </form>
 

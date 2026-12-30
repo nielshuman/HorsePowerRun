@@ -134,10 +134,16 @@
     updateButton();
   }
 
+  function setButton(text, withIdeal = false) {
+    button.querySelector("span").textContent = text;
+    button.querySelector("img").hidden = !withIdeal;
+  }
+
   function updateButton() {
     if (button.disabled) return; // it shows that the form is being sent
-    if (isRequest()) button.textContent = button.dataset.request;
-    else button.textContent = payBy() === "online" ? button.dataset.pay : button.dataset.submit;
+    if (isRequest()) setButton(button.dataset.request);
+    else if (payBy() === "online") setButton(button.dataset.pay, paysWithIdeal());
+    else setButton(button.dataset.submit);
   }
 
   function collect() {
@@ -188,7 +194,7 @@
     }
     const values = collect();
     button.disabled = true;
-    button.textContent = messages.sending;
+    setButton(messages.sending);
     let leaving = false;
 
     try {
@@ -205,7 +211,7 @@
       if (result.pay_url) {
         // The confirmation email has the same link, for who stops here
         leaving = true;
-        button.textContent = messages.to_payment;
+        setButton(messages.to_payment);
         location.assign(result.pay_url);
         return;
       }

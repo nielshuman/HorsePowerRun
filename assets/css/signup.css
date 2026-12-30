@@ -51,3 +51,15 @@
 .language-switcher.on-light a:not(.selected) span {
   display: inline;
 }
+
+.payment-logos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .4rem 0;
+}
+
+/* the iDEAL logo in the button; it does not make the button higher */
+#signup [type="submit"] img {
+  margin: -4px .6rem -4px -.3rem;
+}
