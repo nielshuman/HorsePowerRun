@@ -47,7 +47,9 @@ We bewaren uw gegevens tot zeven jaar na uw laatste deelname. Heeft u zich inges
 
 Onze bezoekcijfers zijn volledig anoniem. We tellen alleen hoe vaak en hoe lang pagina's worden bekeken en via welke website bezoekers komen. We gebruiken daarvoor geen cookies en kunnen niet zien wie u bent.
 
-De routekaarten en enkele technische bestanden komen van andere websites, die daarbij uw IP-adres zien. De routekaarten kunnen functionele cookies plaatsen, bijvoorbeeld om de taal te onthouden. Als u zich inschrijft, gebruiken we uw IP-adres kort om misbruik tegen te gaan.
+De routekaarten en enkele technische bestanden komen van andere websites, die daarbij uw IP-adres zien.
+
+Als u zich inschrijft, gebruiken we uw IP-adres kort, hooguit een uur, om te controleren of er niet te veel inschrijvingen van dezelfde plek komen. We slaan het niet op.
 
 ## Uw rechten
 
