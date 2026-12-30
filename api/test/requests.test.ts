@@ -38,10 +38,13 @@ test("a request is not on the public list until the organiser unticks it", async
   await post(signUp({ first_name: "Gewoon" }));
   await post(signUp({ first_name: "Aanvraag", build_year: 1922 }));
   await updateSheet(db, google.sheet, config);
-  const names = async () => (await participantList(google.sheet)())!.map((p) => p.name.split(" ")[0]);
+  const names = async () => (await participantList(db, google.sheet)())!.map((p) => p.name.split(" ")[0]);
+  const [header, normal, request] = google.rows(TAB);
+  // Both paid, so only the request keeps someone off the list
+  normal[header.indexOf("Overboeking ontvangen")] = true;
+  request[header.indexOf("Overboeking ontvangen")] = true;
   assert.deepEqual(await names(), ["Gewoon"]);
 
-  const [header, normal, request] = google.rows(TAB);
   const link = header.indexOf("Betaallink");
   assert.match(String(request[link]), /\/api\/pay\/[0-9a-f-]{36}$/);
   assert.ok(!normal[link]);

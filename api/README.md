@@ -132,6 +132,8 @@ corrected, sorted, coloured and copied freely.
 
 The public list (`{% include table.html %}`, on the page Deelnemers) shows only name, country (as a flag), make,
 model, year, engine capacity and power. The flag comes from `Land`: `NL`, `BE`, `DE`, `FR`, `DK` or `UK`. Another country has none.
+Someone appears after paying online, or when `Overboeking ontvangen` is ticked. A row without a number, added by hand,
+is always shown.
 
 ## Work on it
 

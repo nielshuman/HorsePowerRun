@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
+import { payments, registrations } from "../src/schema.ts";
 import { updateSheet, participantList, TAB } from "../src/participants.ts";
 import { account, fakeGoogle } from "./fake-google.ts";
 import { setup, signUp, testConfig } from "./helpers.ts";
@@ -60,7 +61,7 @@ test("the public list shows the organiser's corrections and no personal details"
   const { db, config, post } = await setup();
   const google = fakeGoogle();
   t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
-  const app = createApp({ db, config, participants: participantList(google.sheet), onChange: () => {} });
+  const app = createApp({ db, config, participants: participantList(db, google.sheet), onChange: () => {} });
   const get = async () => {
     const response = await app.request("/api/participants");
     return { status: response.status, body: (await response.json()) as any };
@@ -73,6 +74,7 @@ test("the public list shows the organiser's corrections and no personal details"
   await post(signUp({ first_name: "Afgemelde" }));
   await updateSheet(db, google.sheet);
   const rows = google.rows(TAB);
+  rows.slice(1).forEach((row) => (row[rows[0].indexOf("Overboeking ontvangen")] = true));
   rows[1][rows[0].indexOf("Model")] = "Type 2";
   rows.splice(3, 1);
   rows[0].push("Afgemeld"); // the organiser may add this column
@@ -100,6 +102,29 @@ test("the public list shows the organiser's corrections and no personal details"
   rows[0][rows[0].indexOf("Nummer")] = "Weg";
   t.mock.timers.tick(61_000);
   assert.deepEqual((await get()).body.participants, expected);
+});
+
+test("only who paid is on the public list", async () => {
+  const { db, post } = await setup();
+  const google = fakeGoogle();
+  const people = ["Niets", "Bezig", "Mislukt", "Betaald", "Deels", "Terug", "Overgemaakt"];
+  for (const first_name of people) await post(signUp({ first_name }));
+  const pay = async (name: string, status: "paid" | "pending" | "failed", returned_cents = 0) => {
+    const [r] = (await db.select().from(registrations)).filter((r) => r.first_name === name);
+    const { id: registration_id, amount_cents } = r;
+    await db.insert(payments).values({ registration_id, mollie_id: `tr_${name}`, amount_cents, status, returned_cents });
+  };
+  await pay("Bezig", "pending");
+  await pay("Mislukt", "failed");
+  await pay("Betaald", "paid");
+  await pay("Deels", "paid", 100);
+  await pay("Terug", "paid", 100_000);
+  await updateSheet(db, google.sheet);
+  const [header, ...rows] = google.rows(TAB);
+  rows.at(-1)![header.indexOf("Overboeking ontvangen")] = true;
+
+  const list = await participantList(db, google.sheet)();
+  assert.deepEqual(list!.map((p) => p.name.split(" ")[0]), ["Betaald", "Deels", "Overgemaakt"]);
 });
 
 test("without a sheet the list is unavailable; a wrong key stops the start", async () => {

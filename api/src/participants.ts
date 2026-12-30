@@ -16,6 +16,7 @@ export const TAB = "Deelnemers";
 const NUMBER = "Nummer";
 const CANCELLED = "Afgemeld"; // not made by us, but it works when the organiser adds it
 const TO_JUDGE = "Te beoordelen"; // a request, see isRequest
+const TRANSFERRED = "Overboeking ontvangen"; // ticked by the organiser
 
 /** The colour of the row of a request, so it stands out. */
 const YELLOW = { rgbColor: { red: 1, green: 0.95, blue: 0.7 } };
@@ -44,7 +45,7 @@ const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Con
   // Fixed to one cell, so it still fits after sorting; without , or ; it works in every language
   [PAYMENT_STATUS]: (_, paymentRow) => ({ formula: `=${PAYMENTS_TAB}!$C$${paymentRow}` }),
   "Betaalt via": (r) => (r.pay_by === null ? "" : { online: "Online", transfer: "Overboeking" }[r.pay_by]),
-  "Overboeking ontvangen": () => false,
+  [TRANSFERRED]: () => false,
   // Stays when Te beoordelen is unticked
   Aanvraag: (r) => (isRequest(r) ? "Ja" : ""),
   [TO_JUDGE]: isRequest,
@@ -100,18 +101,23 @@ function paymentCells(r: Registration, all: Payment[]): Value[] {
 
 const dutchDate = (time: Date) => time.toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
 
-/**
- * Add new sign-ups to the organiser's list, and bring the payments tab up to date.
- * The database remembers what the sheet says, so nothing is sent when nothing changed.
- */
-export async function updateSheet(db: Db, sheet: GoogleSheet, config?: Config) {
+/** Every registration, with the payments made for it. */
+async function withPayments(db: Db) {
   const all = await db.select().from(registrations).orderBy(asc(registrations.id));
   const allPayments = Map.groupBy(
     await db.select().from(payments).orderBy(asc(payments.id)),
     (payment) => payment.registration_id,
   );
-  const changed = all
-    .map((r) => ({ r, cells: paymentCells(r, allPayments.get(r.id) ?? []) }))
+  return all.map((r) => ({ r, attempts: allPayments.get(r.id) ?? [] }));
+}
+
+/**
+ * Add new sign-ups to the organiser's list, and bring the payments tab up to date.
+ * The database remembers what the sheet says, so nothing is sent when nothing changed.
+ */
+export async function updateSheet(db: Db, sheet: GoogleSheet, config?: Config) {
+  const changed = (await withPayments(db))
+    .map(({ r, attempts }) => ({ r, cells: paymentCells(r, attempts) }))
     .filter(({ r, cells }) => !r.sheet_added_at || r.sheet_payment !== JSON.stringify(cells));
   if (changed.length === 0) return;
 
@@ -220,15 +226,30 @@ export interface Participant {
   power: string;
 }
 
-/** What everyone may see. Do not add personal details: the form says what is public. */
-async function publicList(sheet: GoogleSheet): Promise<Participant[]> {
+/** The numbers of who paid online. Who got a part back, for example for a passenger, still takes part. */
+async function paidOnline(db: Db): Promise<Set<unknown>> {
+  return new Set(
+    (await withPayments(db))
+      .filter(({ r, attempts }) => ["paid", "partly_returned"].includes(paymentState(r, attempts).status))
+      .map(({ r }) => registrationNumber(r)),
+  );
+}
+
+/**
+ * What everyone may see. Do not add personal details: the form says what is public.
+ * Only who paid, so nobody can put something on the website just by filling in the form.
+ */
+async function publicList(db: Db, sheet: GoogleSheet): Promise<Participant[]> {
   if (!(await sheet.tabs()).has(TAB)) return []; // no sign-ups yet
   const [header = [], ...rows] = await sheet.rows(TAB);
   if (!header.includes(NUMBER)) throw new Error(`The tab ${TAB} has no column ${NUMBER} in its first row`);
 
+  const paid = await paidOnline(db);
   return rows
     .map((row) => (name: string) => row[header.indexOf(name)] ?? "")
     .filter((get) => get(CANCELLED) !== true)
+    // Without a number, the organiser added the row by hand
+    .filter((get) => !get(NUMBER) || paid.has(get(NUMBER)) || get(TRANSFERRED) === true)
     // A list from before there were requests may not have the column
     .filter((get) => (header.includes(TO_JUDGE) ? get(TO_JUDGE) !== true : !(Number(get("Bouwjaar")) > LAST_BUILD_YEAR)))
     .map((get) => ({
@@ -244,7 +265,7 @@ async function publicList(sheet: GoogleSheet): Promise<Participant[]> {
 }
 
 /** The public list, read at most once a minute. If Google fails, the last list stays. */
-export function participantList(sheet: GoogleSheet) {
+export function participantList(db: Db, sheet: GoogleSheet) {
   const MINUTE = 60_000;
   let list: Participant[] | undefined;
   let readAt = -Infinity;
@@ -252,7 +273,7 @@ export function participantList(sheet: GoogleSheet) {
 
   return async (): Promise<Participant[] | undefined> => {
     if (Date.now() - readAt > MINUTE) {
-      reading ??= publicList(sheet)
+      reading ??= publicList(db, sheet)
         .then((participants) => void (list = participants))
         .catch((error) => console.error("Reading the participant list failed:", error.message))
         .finally(() => {

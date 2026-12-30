@@ -35,7 +35,7 @@ if (config.GOOGLE_SHEET_ID && config.GOOGLE_SERVICE_ACCOUNT) {
       (error) => warn?.("The Google Sheet cannot be updated", error),
     ),
   );
-  participants = participantList(sheet);
+  participants = participantList(db, sheet);
 } else {
   console.log("No Google Sheet: GOOGLE_SHEET_ID and GOOGLE_SERVICE_ACCOUNT are not both set");
 }

@@ -27,7 +27,7 @@ const jobs = [
 const app = createApp({
   db,
   config,
-  participants: participantList(sheet),
+  participants: participantList(db, sheet),
   payments: paymentService(db, config, fake.mollie),
   onChange: () => jobs.forEach((run) => run()),
 });
