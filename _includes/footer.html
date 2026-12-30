@@ -27,5 +27,8 @@
     {% if page.url contains "/fr/" %} Cet événement est rendu possible grâce aux <a href="https://horsepowerrun.nl/fr/links"> Amis de la HorsePowerRun. </a> {% endif %}
     <br>
     Copyright © {{ site.time | date: "%Y" }} Stichting HorsePowerRun.
+    {% assign privacy = page.url | slice: 0, 4 | append: "privacy.html" %}
+    {% assign privacy = site.pages | where: "url", privacy | where_exp: "p", "p.published != false" | first %}
+    {% if privacy %}<br><a href="{{ privacy.url }}">{{ privacy.title }}</a>{% endif %}
   </div>
 </footer>

@@ -189,7 +189,7 @@ Field names are the same as in api/src/registrations.ts.
     <div class="form-row">
       {% include signup_field.html name="remarks" label=t.finish.remarks col="col-12" lines=3 optional=true %}
     </div>
-    <p class="small">{{ t.finish.privacy }}</p>
+    <p class="small">{{ t.finish.privacy }} <a href="/{{ lang }}/privacy" target="_blank">{{ t.finish.privacy_link }}</a>.</p>
     <p class="h5">{{ t.finish.total }}: <span id="signup-total"></span></p>
     <div id="signup-error" class="alert alert-danger" role="alert" hidden></div>
     <button class="btn btn-dark btn-lg" type="submit" data-submit="{{ t.finish.submit }}" data-pay="{{ t.finish.submit_and_pay }}" data-request="{{ t.finish.submit_request }}"><img src="/assets/img/pay/ideal-wero.svg" alt="" width="40" height="30" hidden><span>{{ t.finish.submit }}</span></button>
