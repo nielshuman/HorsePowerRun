@@ -151,7 +151,9 @@ function arrange() {
   for (const other of albums) {
     other.hidden = other.dataset.parent !== shown;
     other.querySelector("a").href = `#${other.dataset.id}`;
+    if (other.hidden) other.style.animation = ""; // see refresh
   }
+  element("photos-albums").hidden = false; // see gallery.html
   element("photos-album").hidden = !album;
   if (!album) return;
   element("photos-title").textContent = album.querySelector("strong").textContent;
@@ -169,7 +171,10 @@ async function refresh() {
     if (!response.ok) throw new Error(`The API answered ${response.status}`);
     const cards = (await response.json()).albums.map(toCard);
     if (cards.map(describe).join() === albums.map(describe).join()) return;
-    albums = cards;
+    // Keep the cards that are the same, and do not let them all appear again
+    const before = new Map(albums.map((card) => [describe(card), card]));
+    if (albums.length) for (const card of [...albums, ...cards]) card.style.animation = "none";
+    albums = cards.map((card) => before.get(describe(card)) ?? card);
     element("photos-albums").replaceChildren(...albums);
   } catch (error) {
     console.error(error);

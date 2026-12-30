@@ -22,6 +22,7 @@ Not id="photos": the heading "Photos" on the English and French pages already ha
     </li>
     {% endfor %}
   </ul>
+  <script>if (location.hash) document.getElementById("photos-albums").hidden = true; // an album is about to open</script>
   <p id="photos-status" role="status"></p>
   <div id="photos-grid"></div>
   <noscript><a class="btn btn-dark" href="{{ site.photos }}">{{ t.elsewhere }}</a></noscript>
