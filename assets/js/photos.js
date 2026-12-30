@@ -21,6 +21,8 @@ const lightbox = new PhotoSwipeLightbox({
   errorMsg: texts.unavailable,
 });
 
+// While a photo loads, show the thumbnail that is already there
+lightbox.addFilter("placeholderSrc", (_, { data }) => data.element.querySelector("img").currentSrc);
 lightbox.on("uiRegister", () => {
   const { pswp } = lightbox;
   const icon = (id, path) => ({ isCustomSVG: true, inner: `<path d="${path}" id="${id}"/>`, outlineID: id });
@@ -62,32 +64,44 @@ async function share(url) {
 }
 
 function toSlide(photo, index, album) {
-  const { small, small2x, medium, medium2x, original } = photo.size_variants;
+  const { placeholder, small, small2x, medium, medium2x, original } = photo.size_variants;
   const large = medium2x ?? medium ?? original; // a small photo only has its original
   const variant = medium2x ? "MEDIUM2X" : medium ? "MEDIUM" : "ORIGINAL";
-  const thumbnail = small2x ?? small ?? large;
   return {
     id: photo.id,
     src: large.url,
     width: large.width,
     height: large.height,
     srcset: medium && medium2x ? `${medium.url} ${medium.width}w, ${medium2x.url} ${medium2x.width}w` : undefined,
-    msrc: thumbnail.url,
+    // 16 pixels wide, and already in this answer. Lychee 8 cuts off the last bytes of some, so add empty ones (AAAA)
+    blurred: placeholder && placeholder.url + (placeholder.url.endsWith("=") ? "" : "AAAA"),
+    thumbnail: (small ?? small2x ?? large).url,
+    sharpThumbnail: (small2x ?? small ?? large).url,
     alt: photo.description || `${texts.photo} ${index + 1}`,
     page: `${lychee}/gallery/${album}/${photo.id}`,
     download: `${lychee}/api/v2/Zip?photo_ids=${photo.id}&variant=${variant}&from_id=${album}`,
   };
 }
 
-function thumbnail(photo) {
+/** Lets an image fade in once it is complete, instead of appearing from top to bottom. */
+function fadeIn(image) {
+  if (image.complete && image.naturalWidth) return;
+  image.classList.add("photos-loading");
+  for (const event of ["load", "error"]) image.addEventListener(event, () => image.classList.remove("photos-loading"));
+}
+
+function thumbnail(photo, index) {
   const link = document.createElement("a");
   link.href = `#${shown}/${photo.id}`;
   link.style.setProperty("--ratio", photo.width / photo.height);
+  link.style.setProperty("--delay", `${Math.min(index, 15) * 30}ms`); // one after the other
+  if (photo.blurred) link.style.setProperty("--blurred", `url("${photo.blurred}")`);
   link.addEventListener("click", () => (openedHere = true));
   const image = document.createElement("img");
   image.loading = "lazy";
-  image.src = photo.msrc;
+  image.srcset = `${photo.thumbnail} 1x, ${photo.sharpThumbnail} 2x`;
   image.alt = photo.alt;
+  fadeIn(image);
   link.append(image);
   photo.element = link; // the viewer grows out of it
   return link;
@@ -100,6 +114,7 @@ function toCard({ id, title, parent, count, cover }) {
   card.dataset.parent = parent ?? "";
   card.innerHTML = `<a><img alt="" loading="lazy"><span><strong></strong> <small></small></span></a>`;
   card.querySelector("img").src = cover;
+  fadeIn(card.querySelector("img"));
   card.querySelector("strong").textContent = title;
   card.querySelector("small").textContent = `${count} ${texts.photos}`;
   return card;
@@ -177,6 +192,7 @@ async function show() {
   if (index >= 0) lightbox.loadAndOpen(index, photos);
 }
 
+for (const album of albums) fadeIn(album.querySelector("img"));
 window.addEventListener("popstate", show); // also after a click on a link to #…
 show();
 refresh();
