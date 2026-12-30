@@ -32,7 +32,7 @@ const TYPES = { solo: "Solo", sidecar: "Zijspan", forecar: "Forecar", tricycle: 
 const COLUMNS: Record<string, (r: Registration, paymentRow: number, config?: Config) => Value> = {
   [NUMBER]: registrationNumber,
   Ingeschreven: (r) => ({ date: dutchDate(r.created_at) }),
-  Aanhef: (r) => (r.salutation === "mr" ? "Dhr." : "Mevr."),
+  Aanhef: (r) => (r.salutation ? { mr: "Dhr.", ms: "Mevr." }[r.salutation] : ""),
   Voornaam: (r) => r.first_name,
   Achternaam: (r) => r.last_name,
   Merk: (r) => r.brand,

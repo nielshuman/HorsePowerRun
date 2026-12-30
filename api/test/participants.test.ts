@@ -25,11 +25,12 @@ test("adds one row per sign-up and never touches it again", async () => {
   rows[1][rows[0].indexOf("Merk")] = "Verbeterd";
   rows.forEach((row) => row.reverse());
   rows.forEach((row, index) => row.unshift(index ? "prijs" : "Eigen kolom"));
-  await post(signUp({ brand: "Ariel" }));
+  await post(signUp({ brand: "Ariel", salutation: "" }));
   await updateSheet(db, google.sheet);
   await updateSheet(db, google.sheet);
   assert.deepEqual(column(rows, "Nummer"), ["HPR27-001", "HPR27-002"]);
   assert.deepEqual(column(rows, "Merk"), ["Verbeterd", "Ariel"]);
+  assert.deepEqual(column(rows, "Aanhef"), ["Mevr.", ""], "optional");
   assert.deepEqual(column(rows, "Eigen kolom"), ["prijs", ""]);
 
   // A row the organiser removed does not come back

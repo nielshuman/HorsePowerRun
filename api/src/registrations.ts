@@ -25,7 +25,7 @@ export const registrationInput = z.object({
   lang: z.enum(registrations.lang.enumValues),
   agree: z.literal(true),
 
-  salutation: z.enum(registrations.salutation.enumValues),
+  salutation: z.enum([...registrations.salutation.enumValues, ""]).default("").transform((value) => value || null),
   first_name: required(),
   last_name: required(),
   address: required(200),

@@ -1,0 +1,1 @@
+ALTER TABLE "registrations" ALTER COLUMN "salutation" DROP NOT NULL;

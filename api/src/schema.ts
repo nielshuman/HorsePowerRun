@@ -14,7 +14,7 @@ export const registrations = pgTable(
     lang: text({ enum: ["nl", "en", "de", "fr"] }).notNull(),
 
     // Person
-    salutation: text({ enum: ["mr", "ms"] }).notNull(),
+    salutation: text({ enum: ["mr", "ms"] }), // optional
     first_name: text().notNull(),
     last_name: text().notNull(),
     address: text().notNull(),
