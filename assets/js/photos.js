@@ -4,14 +4,12 @@ import PhotoSwipeLightbox from "./photoswipe/photoswipe-lightbox.esm.min.js";
 const element = (id) => document.getElementById(id);
 const lychee = element("photos").dataset.lychee;
 const texts = JSON.parse(element("photos-texts").textContent);
-const albums = [...element("photos-albums").children];
 const [status, grid] = [element("photos-status"), element("photos-grid")];
 
+let albums = [...element("photos-albums").children]; // from when the page was built
 let shown; // id of the album on the page, or "" for the overview
 let photos = []; // its photos, as PhotoSwipe wants them
 let openedHere = false; // the viewer was opened with a click, so "back" closes it
-
-for (const album of albums) album.querySelector("a").href = `#${album.dataset.id}`;
 
 const lightbox = new PhotoSwipeLightbox({
   pswpModule: () => import("./photoswipe/photoswipe.esm.min.js"),
@@ -95,18 +93,61 @@ function thumbnail(photo) {
   return link;
 }
 
+/** An album in the overview, the same as in _includes/photos.html. */
+function toCard({ id, title, parent, count, cover }) {
+  const card = document.createElement("li");
+  card.dataset.id = id;
+  card.dataset.parent = parent ?? "";
+  card.innerHTML = `<a><img alt="" loading="lazy"><span><strong></strong> <small></small></span></a>`;
+  card.querySelector("img").src = cover;
+  card.querySelector("strong").textContent = title;
+  card.querySelector("small").textContent = `${count} ${texts.photos}`;
+  return card;
+}
+
+/** Shows the albums inside the opened one, and its title. */
+function arrange() {
+  const album = albums.find((candidate) => candidate.dataset.id === shown);
+  for (const other of albums) {
+    other.hidden = other.dataset.parent !== shown;
+    other.querySelector("a").href = `#${other.dataset.id}`;
+  }
+  element("photos-album").hidden = !album;
+  if (!album) return;
+  element("photos-title").textContent = album.querySelector("strong").textContent;
+  element("photos-back").href = `#${album.dataset.parent}`;
+}
+
+/** What a visitor sees of an album in the overview, to compare two of them. */
+const describe = (card) =>
+  [card.dataset.id, card.dataset.parent, card.querySelector("img").src, ...[...card.querySelectorAll("strong, small")].map((text) => text.textContent)].join("|");
+
+/** The albums may have changed since the page was built. */
+async function refresh() {
+  try {
+    const response = await fetch(`${document.documentElement.dataset.api}/albums`);
+    if (!response.ok) throw new Error(`The API answered ${response.status}`);
+    const cards = (await response.json()).albums.map(toCard);
+    if (cards.map(describe).join() === albums.map(describe).join()) return;
+    albums = cards;
+    element("photos-albums").replaceChildren(...albums);
+  } catch (error) {
+    console.error(error);
+    if (!albums.length) status.textContent = texts.unavailable;
+    return;
+  }
+  arrange();
+  show(); // the address may ask for an album that was not there yet, or is gone
+}
+
 async function showAlbum(id) {
   shown = id;
   photos = [];
   grid.replaceChildren();
   status.textContent = "";
-  const album = albums.find((candidate) => candidate.dataset.id === id);
-  for (const other of albums) other.hidden = other.dataset.parent !== id;
-  element("photos-album").hidden = !album;
-  if (!album) return;
+  arrange();
+  if (!id) return;
 
-  element("photos-title").textContent = album.dataset.title;
-  element("photos-back").href = `#${album.dataset.parent}`;
   element("photos-title").focus({ preventScroll: true });
   if (element("photos").getBoundingClientRect().top < 0) element("photos").scrollIntoView();
 
@@ -138,3 +179,4 @@ async function show() {
 
 window.addEventListener("popstate", show); // also after a click on a link to #…
 show();
+refresh();

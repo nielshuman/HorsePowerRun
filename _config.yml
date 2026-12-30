@@ -8,9 +8,9 @@ baseurl: ''
 url: 'https://horsepowerrun.nl'
 github_username: UltraNiels
 markdown: kramdown
-# The API in api/, for the scripts of the website and for _plugins/edition.rb
+# The API in api/, for the scripts of the website and for _plugins/edition.rb and albums.rb
 api: https://api.horsepowerrun.nl/api
-# Lychee, where the organisation manages the photos, for _plugins/albums.rb and assets/js/photos.js
+# Lychee, where the organisation manages the photos (_includes/photos.html). The API has its own LYCHEE_URL
 photos: https://photos.horsepowerrun.nl
 include:
   - _redirects

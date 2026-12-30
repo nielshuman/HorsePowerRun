@@ -1,10 +1,9 @@
 {% comment %}
-The photo gallery: the albums come from _plugins/albums.rb, the photos in them from assets/js/photos.js.
-Texts: _data/photos.yml. Without JavaScript, an album opens in Lychee itself.
+The photo gallery. The albums come from the API (_plugins/albums.rb), and assets/js/photos.js brings them up to date
+and gets the photos in them from Lychee. Texts: _data/photos.yml. Without JavaScript, an album opens in Lychee itself.
 {% endcomment %}
 {% assign lang = page.url | slice: 1, 2 %}
 {% assign t = site.data.photos[lang] %}
-{% if site.data.albums.size > 0 %}
 <link rel="stylesheet" href="/assets/js/photoswipe/photoswipe.css">
 <link rel="stylesheet" href="/assets/css/photos.css">
 <div id="photos" data-lychee="{{ site.photos }}">
@@ -14,9 +13,9 @@ Texts: _data/photos.yml. Without JavaScript, an album opens in Lychee itself.
   </div>
   <ul id="photos-albums">
     {% for album in site.data.albums %}
-    <li data-id="{{ album.id }}" data-parent="{{ album.parent }}" data-title="{{ album.title | escape }}"{% if album.parent %} hidden{% endif %}>
+    <li data-id="{{ album.id }}" data-parent="{{ album.parent }}"{% if album.parent %} hidden{% endif %}>
       <a href="{{ site.photos }}/gallery/{{ album.id }}">
-        {% if album.cover %}<img src="{{ album.cover | escape }}" alt="" loading="lazy">{% endif %}
+        <img src="{{ album.cover | escape }}" alt="" loading="lazy">
         <span><strong>{{ album.title | escape }}</strong> <small>{{ album.count }} {{ t.photos }}</small></span>
       </a>
     </li>
@@ -24,9 +23,7 @@ Texts: _data/photos.yml. Without JavaScript, an album opens in Lychee itself.
   </ul>
   <p id="photos-status" role="status"></p>
   <div id="photos-grid"></div>
+  <noscript><a class="btn btn-dark" href="{{ site.photos }}">{{ t.elsewhere }}</a></noscript>
 </div>
 <script type="application/json" id="photos-texts">{{ t | jsonify }}</script>
 <script type="module" src="/assets/js/photos.js"></script>
-{% else %}
-<p><a class="btn btn-dark" href="{{ site.photos }}">{{ t.elsewhere }}</a></p>
-{% endif %}
