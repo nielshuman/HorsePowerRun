@@ -1,11 +1,15 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Mollie, MolliePayment } from "./mollie.ts";
 import { onlinePrice, paysWithIdeal, registrationNumber } from "./registrations.ts";
 import { payments, registrations, type Payment, type Registration } from "./schema.ts";
+import type { Warn } from "./warnings.ts";
 
 const LOCALES = { nl: "nl_NL", en: "en_GB", de: "de_DE", fr: "fr_FR" };
+
+/** Not finished yet: Mollie may still say that it was paid. */
+const UNFINISHED: Payment["status"][] = ["open", "pending", "authorized"];
 
 const toCents = (amount?: { value: string }) => Math.round(Number(amount?.value ?? 0) * 100);
 
@@ -26,7 +30,7 @@ export function paymentState(registration: Registration, all: Payment[]) {
 
 export type PaymentStatus = ReturnType<typeof paymentState>["status"];
 
-export function paymentService(db: Db, config: Config, mollie: Mollie) {
+export function paymentService(db: Db, config: Config, mollie: Mollie, warn?: Warn) {
   const find = async (token: string) =>
     (await db.select().from(registrations).where(eq(registrations.pay_token, token)))[0] as Registration | undefined;
 
@@ -44,7 +48,13 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
         paid_at: payment.paidAt ? new Date(payment.paidAt) : null,
         returned_cents: toCents(payment.amountRefunded) + toCents(payment.amountChargedBack),
       })
-      .where(eq(payments.mollie_id, mollieId))
+      .where(
+        and(
+          eq(payments.mollie_id, mollieId),
+          // Paid is final, also after a refund. Another status is an older answer that came in later
+          payment.status === "paid" ? undefined : ne(payments.status, "paid"),
+        ),
+      )
       .returning({ registration_id: payments.registration_id });
 
     // The confirmation email was waiting for this
@@ -101,17 +111,37 @@ export function paymentService(db: Db, config: Config, mollie: Mollie) {
   /** Where this person stands now, asking Mollie if a payment was not finished yet. */
   async function status(registration: Registration): Promise<PaymentStatus> {
     const [latest] = await paymentsOf(registration);
-    if (latest && ["open", "pending", "authorized"].includes(latest.status)) await refresh(latest.mollie_id);
+    if (latest && UNFINISHED.includes(latest.status)) await refresh(latest.mollie_id);
     return paymentState(registration, await paymentsOf(registration)).status;
   }
 
   /** Mollie says that something changed. It only tells which payment. */
   async function webhook(mollieId: string) {
     const [known] = await db.select().from(payments).where(eq(payments.mollie_id, mollieId));
-    if (known) await refresh(mollieId);
+    if (known) {
+      await refresh(mollieId);
+      return;
+    }
+    // Anyone can call this, so only warn about a payment that Mollie knows
+    const payment = /^tr_\w+$/.test(mollieId) ? await mollie.find(mollieId) : undefined;
+    if (payment?.status === "paid") {
+      const number = payment.metadata?.registration ?? "unknown";
+      warn?.("A payment is not in the database", `Mollie received ${mollieId}, for registration ${number}`);
+    }
   }
 
-  return { find, checkout, status, webhook };
+  /** Ask Mollie about every payment that is not finished, in case its webhook did not get here. */
+  async function recheck() {
+    const unfinished = await db.select().from(payments).where(inArray(payments.status, UNFINISHED));
+    let failure: unknown;
+    for (const { mollie_id } of unfinished) {
+      // One that fails must not keep the others from being checked
+      await refresh(mollie_id).catch((error) => (failure = error));
+    }
+    if (failure) throw failure;
+  }
+
+  return { find, checkout, status, webhook, recheck };
 }
 
 export type PaymentService = ReturnType<typeof paymentService>;

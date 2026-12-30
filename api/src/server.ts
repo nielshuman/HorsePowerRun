@@ -40,7 +40,16 @@ if (config.GOOGLE_SHEET_ID && config.GOOGLE_SERVICE_ACCOUNT) {
   console.log("No Google Sheet: GOOGLE_SHEET_ID and GOOGLE_SERVICE_ACCOUNT are not both set");
 }
 
-const payments = config.MOLLIE_API_KEY ? paymentService(db, config, mollie(config.MOLLIE_API_KEY)) : undefined;
+const payments = config.MOLLIE_API_KEY ? paymentService(db, config, mollie(config.MOLLIE_API_KEY), warn) : undefined;
+if (payments) {
+  // What this finds goes to the sheet and into an email by the jobs above, within a minute
+  background(
+    "Checking unfinished payments",
+    payments.recheck,
+    (error) => warn?.("Unfinished payments cannot be checked", error),
+    10 * 60_000,
+  );
+}
 console.log(`Online payment: ${config.MOLLIE_API_KEY?.split("_")[0] ?? "off, MOLLIE_API_KEY is not set"}`);
 
 const app = createApp({ db, config, participants, payments, warn, onChange: () => jobs.forEach((run) => run()) });

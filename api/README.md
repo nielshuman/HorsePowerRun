@@ -53,7 +53,8 @@ For a new edition, make a new sheet and change `GOOGLE_SHEET_ID`.
 4. Before the real opening, delete the test sign-ups and change to the live key. Payments made with the
    test key cannot be read with the live one.
 
-There is nothing to set up in Mollie for the webhook: every payment tells Mollie where to report.
+There is nothing to set up in Mollie for the webhook: every payment tells Mollie where to report. In case that does
+not arrive, the API also asks Mollie every 10 minutes about payments that are not finished.
 
 ### Get a warning when something goes wrong
 

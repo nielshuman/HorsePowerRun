@@ -6,6 +6,7 @@ export interface MolliePayment {
   paidAt?: string;
   amountRefunded?: { value: string };
   amountChargedBack?: { value: string };
+  metadata?: { registration?: string } | null;
   _links: { checkout?: { href: string } };
 }
 
@@ -21,21 +22,29 @@ export interface NewPayment {
 }
 
 export function mollie(apiKey: string) {
-  async function call(path: string, body?: NewPayment): Promise<MolliePayment> {
-    const response = await fetch(`https://api.mollie.com/v2/payments${path}`, {
+  async function send(path: string, body?: NewPayment) {
+    return fetch(`https://api.mollie.com/v2/payments${path}`, {
       method: body ? "POST" : "GET",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(8_000), // Mollie waits 15 seconds for the answer to its webhook
     });
+  }
+
+  async function read(response: Response): Promise<MolliePayment> {
     const text = await response.text();
     if (!response.ok) throw new Error(`Mollie answered ${response.status}: ${text.slice(0, 500)}`);
     return JSON.parse(text);
   }
 
   return {
-    create: (payment: NewPayment) => call("", payment),
-    get: (id: string) => call(`/${encodeURIComponent(id)}`),
+    create: async (payment: NewPayment) => read(await send("", payment)),
+    get: async (id: string) => read(await send(`/${encodeURIComponent(id)}`)),
+    /** The same, but undefined when Mollie does not know this payment. */
+    async find(id: string) {
+      const response = await send(`/${encodeURIComponent(id)}`);
+      return response.status === 404 ? undefined : read(response);
+    },
   };
 }
 

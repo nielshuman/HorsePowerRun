@@ -1,8 +1,8 @@
 /**
- * Run a job every minute, and when asked. Never twice at the same time: asking while it runs
+ * Run a job every minute (or another period), and when asked. Never twice at the same time: asking while it runs
  * makes it run once more afterwards. After 5 failures in a row, onFailing is called each time it fails.
  */
-export function background(name: string, job: () => Promise<void>, onFailing?: (error: Error) => void) {
+export function background(name: string, job: () => Promise<void>, onFailing?: (error: Error) => void, period = 60_000) {
   let running = false;
   let again = false;
   let failures = 0;
@@ -27,6 +27,6 @@ export function background(name: string, job: () => Promise<void>, onFailing?: (
   }
 
   run();
-  setInterval(run, 60_000);
+  setInterval(run, period);
   return run;
 }

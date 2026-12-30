@@ -90,6 +90,53 @@ test("the webhook asks Mollie, ignores unknown payments and wants a retry when M
   assert.match((await open((await register()).pay_url!))!, /\/nl\/betaling\?status=error/);
 });
 
+test("an older answer from Mollie that comes in later does not undo a payment", async () => {
+  const { db, config, fake, register, open, webhook } = await setupPayments();
+  await open((await register()).pay_url!);
+  const [registration] = await db.select().from(registrations);
+
+  // Mollie answers "open", but that answer only gets here after the webhook
+  const older = structuredClone(fake.payments.get("tr_1")!);
+  let arrive!: () => void;
+  const delay = new Promise<void>((resolve) => (arrive = resolve));
+  const slow = paymentService(db, config, { ...fake.mollie, get: async () => (await delay, older) });
+  const status = slow.status(registration);
+  fake.change("tr_1", { status: "paid" });
+  await webhook("tr_1");
+  arrive();
+  assert.equal(await status, "paid");
+
+  fake.change("tr_1", { amountRefunded: { value: "37.50" } });
+  await webhook("tr_1");
+  assert.equal(await slow.status(registration), "returned", "a refund still comes in");
+});
+
+test("finds payments that Mollie could not report, also when another one fails", async () => {
+  const { db, config, fake, register, open } = await setupPayments();
+  await open((await register()).pay_url!);
+  await open((await register()).pay_url!);
+  fake.change("tr_2", { status: "paid" });
+  fake.payments.delete("tr_1");
+  const service = paymentService(db, config, fake.mollie);
+  await assert.rejects(service.recheck(), /404/);
+  const all = await db.select().from(registrations).orderBy(registrations.id);
+  assert.equal(await service.status(all[1]), "paid");
+});
+
+test("warns about a payment that is not in the database, but not about a made-up one", async () => {
+  const { db, config, fake, register, open } = await setupPayments();
+  await open((await register()).pay_url!);
+  await db.delete(registrations);
+  const warned: unknown[] = [];
+  const service = paymentService(db, config, fake.mollie, (_, error) => warned.push(error));
+  await service.webhook("tr_1");
+  await service.webhook("tr_madeup");
+  assert.deepEqual(warned, [], "not paid, or not at Mollie");
+  fake.change("tr_1", { status: "paid", metadata: { registration: "HPR27-001" } });
+  await service.webhook("tr_1");
+  assert.deepEqual(warned, ["Mollie received tr_1, for registration HPR27-001"]);
+});
+
 test("no payment right away for a bank transfer, without a key, or with a wrong token", async () => {
   const { register, open } = await setupPayments();
   assert.equal((await register(TRANSFER)).pay_url, undefined);
