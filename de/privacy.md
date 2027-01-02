@@ -37,7 +37,7 @@ Die ersten beiden Zwecke sind für die Abwicklung Ihrer Anmeldung notwendig. Fü
 
 ## Wer Ihre Daten erhält
 
-Das Organisationsteam verwendet Ihre Daten. Außerdem verarbeiten Dienstleister Ihre Daten in unserem Auftrag: für Online-Zahlungen, E-Mails, Online-Tabellen, Hosting und Sicherungskopien. Einige dieser Dienstleister haben ihren Sitz in den USA oder können dort Daten verarbeiten. Dafür gelten die Vereinbarungen, die das europäische Datenschutzrecht verlangt.
+Das Organisationsteam verwendet Ihre Daten. Außerdem verarbeiten Dienstleister Ihre Daten in unserem Auftrag: für Online-Zahlungen, E-Mails, Hosting und Sicherungskopien. Einige dieser Dienstleister haben ihren Sitz in den USA oder können dort Daten verarbeiten. Dafür gelten die Vereinbarungen, die das europäische Datenschutzrecht verlangt.
 
 ## Wie lange wir Ihre Daten speichern
 

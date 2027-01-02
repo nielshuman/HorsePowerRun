@@ -37,7 +37,7 @@ Les deux premières utilisations sont nécessaires pour donner suite à votre in
 
 ## Qui reçoit vos données
 
-L’équipe organisatrice utilise vos données. Des prestataires les traitent aussi pour notre compte : paiements en ligne, messagerie électronique, feuilles de calcul en ligne, hébergement et sauvegardes. Certains sont établis aux États-Unis ou peuvent y traiter des données. Les garanties prévues par la réglementation européenne sur la protection des données s’appliquent dans ces cas.
+L’équipe organisatrice utilise vos données. Des prestataires les traitent aussi pour notre compte : paiements en ligne, messagerie électronique, hébergement et sauvegardes. Certains sont établis aux États-Unis ou peuvent y traiter des données. Les garanties prévues par la réglementation européenne sur la protection des données s’appliquent dans ces cas.
 
 ## Combien de temps nous les conservons
 

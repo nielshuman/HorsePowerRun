@@ -28,7 +28,7 @@ If you give us someone else’s details, such as a passenger’s, please let the
 * **Arranging your participation.** We check whether your motorcycle is eligible, process your payment and email you about the event. We need this information for you to take part.
 * **Keeping you safe.** In an emergency, we can call your emergency contact.
 * **The participant list and programme booklet.** These include your name, country and details of your motorcycle. Your registration number, frame number and engine number do not appear on the website. If you would rather not be included in the list or booklet, please let us know.
-* **Photos.** Photos are taken at the event and may be posted on this website. If you appear in a photo and would prefer not to, we will take it down.
+* **Photos.** Photos are taken at the event and may be posted on this website. If you appear in a photo and would rather it wasn’t on the website, we will take it down.
 * **Future editions.** We keep your details so we can send you a link to a form that is already filled in for you. If you would rather we did not do this, let us know and we will delete your details after the event, except for anything we have to keep for the Dutch tax authorities.
 
 The first two uses are necessary to fulfil your registration. For the other three, we have a legitimate interest in showing what the event is like and organising the next one.
@@ -37,7 +37,7 @@ The first two uses are necessary to fulfil your registration. For the other thre
 
 ## Who receives your information
 
-The organisers use your information. Companies also process it on our behalf for online payments, email, online spreadsheets, hosting and backups. Some of these companies are based in the United States or may process information there. The safeguards required by European privacy law apply.
+The organisers use your information. Companies also process it on our behalf for online payments, email, hosting and backups. Some of these companies are based in the United States or may process information there. The safeguards required by European privacy law apply.
 
 ## How long we keep your information
 
