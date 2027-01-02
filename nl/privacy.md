@@ -41,7 +41,7 @@ De organisatie gebruikt uw gegevens. Daarnaast verwerken bedrijven ze voor ons: 
 
 ## Hoe lang we ze bewaren
 
-We bewaren uw gegevens tot zeven jaar na uw laatste deelname. Heeft u zich ingeschreven maar niet meegedaan, dan is dat zeven jaar na uw inschrijving. Gegevens over betalingen moeten we zo lang bewaren voor de Belastingdienst. In reservekopieën kunnen gegevens nog een paar maanden langer staan.
+We bewaren uw gegevens tot zeven jaar na uw laatste deelname. Heeft u zich ingeschreven maar niet meegedaan, dan verwijderen we ze direct na het evenement. Gegevens over betalingen moeten we altijd zeven jaar bewaren voor de Belastingdienst. In reservekopieën kunnen gegevens nog een paar maanden langer staan.
 
 ## Deze website
 

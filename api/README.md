@@ -141,7 +141,7 @@ The organisers correct sign-ups in Mathesar, in the table `registrations`. Chang
 - `Passagiers` has the names with a comma in between.
 - Changing the passengers does not change the price, and a correction does not send an email.
 - Someone who signs up in another way is added with the form on the website.
-- All editions are in the same table; filter on `edition`. The public list shows only the edition of `EVENT_DATE`.
+- All editions are in the same table; filter on `edition`. The plan for previous years is in `VORIGE-EDITIES.md`. The public list shows only the edition of `EVENT_DATE`.
 - Export gives a CSV file of all columns.
 
 The public list (`{% include table.html %}`, on the page Deelnemers) shows only name, country (as a flag), make,
