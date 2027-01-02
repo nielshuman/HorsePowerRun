@@ -47,7 +47,7 @@ from the browser.
    `POSTGRES_PASSWORD`. Mathesar adds its own functions to it, in the schemas `msar`, `__msar` and `mathesar_types`.
 5. In the settings of the database, add the role `organiser` with `ORGANISER_PASSWORD`.
 6. In Pocket ID, make a client with the callback address
-   `https://<MATHESAR_HOST>/auth/oidc/pocket-id/login/callback/`, and allow only the group of the organisers.
+   `https://<MATHESAR_HOST>/auth/oidc/dageraad-id/login/callback/`, and allow only the group of the organisers.
    Set `POCKET_ID_URL`, `POCKET_ID_CLIENT_ID` and `POCKET_ID_SECRET` and deploy. Logging in with a password is then off.
 7. Let each organiser log in once. Then, in Mathesar, make them a collaborator of the database with the role
    `organiser`. Until then they see nothing.

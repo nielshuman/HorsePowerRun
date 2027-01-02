@@ -62,7 +62,7 @@ services:
       WEB_CONCURRENCY: 2
       # Without these three, people log in with a password. With them, only through Pocket ID
       SSO_CONFIG_DICT: >-
-        {"version": 2, "providers": {"pocket-id": {"type": "oidc", "provider_name": "pocket-id",
+        {"version": 2, "providers": {"dageraad-id": {"type": "oidc", "provider_name": "dageraad-id",
         "server_url": "${POCKET_ID_URL:-}", "client_id": "${POCKET_ID_CLIENT_ID:-}", "secret": "${POCKET_ID_SECRET:-}"}}}
       REQUIRE_SSO_LOGIN: "true"
     depends_on:
