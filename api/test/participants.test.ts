@@ -56,19 +56,18 @@ test("in Mathesar, the organisers can correct a sign-up, but not its number or p
   const refuses = (query: string, why: RegExp) =>
     assert.rejects(asOrganiser(query), (error: Error) => why.test(String(error.cause)), query);
 
-  await asOrganiser(`update registrations set "Achternaam" = 'Beter', "Afgemeld" = true, "Passagiers" = '["Een Ander"]'`);
+  await asOrganiser(`update registrations set "Achternaam" = 'Beter', "Afgemeld" = true, "Passagiers" = 'Een Ander, Kees'`);
   for (const column of ["amount_cents", "number", "edition"]) {
     await refuses(`update registrations set ${column} = 7`, /niet wijzigen/);
   }
   await refuses(`update registrations set "Online betaling" = 'Betaald'`, /"Online betaling" niet wijzigen/);
   await refuses(`update registrations set "Bouwjaar" = 191`, /bouwjaar_klopt/);
   await refuses(`update registrations set "Voornaam" = ''`, /naam_ingevuld/);
-  await refuses(`update registrations set "Passagiers" = '"Een Ander"'`, /passagiers_is_een_lijst/);
   await refuses(`update originals set submitted = '{}'`, /permission denied/);
   await refuses(`update payments set status = 'paid'`, /permission denied/);
   await refuses(`delete from registrations`, /permission denied/);
   await refuses(`truncate registrations cascade`, /permission denied/);
 
   const [r] = await db.select().from(registrations);
-  assert.deepEqual([r.last_name, r.cancelled, r.passengers, r.reference, r.amount], ["Beter", true, ["Een Ander"], "HPR27-001", "37.50"]);
+  assert.deepEqual([r.last_name, r.cancelled, r.passengers, r.reference, r.amount], ["Beter", true, "Een Ander, Kees", "HPR27-001", "37.50"]);
 });

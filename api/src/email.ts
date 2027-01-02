@@ -236,7 +236,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
     [s.number, reference],
     [s.name, `${r.first_name} ${r.last_name}`],
     [s.birthdate, date(r.birthdate, { day: "numeric", month: "long", year: "numeric" })],
-    [s.passengers, r.passengers.join(", ") || s.none],
+    [s.passengers, r.passengers || s.none],
     [s.brand, r.brand],
     [s.model, r.model],
     [s.year, String(r.build_year)],

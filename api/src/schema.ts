@@ -41,7 +41,7 @@ export const registrations = pgTable(
     engine_brand: text("Merk motorblok").notNull(),
 
     // Person
-    passengers: jsonb("Passagiers").$type<string[]>().notNull(), // names
+    passengers: text("Passagiers").notNull(), // names, with a comma in between
     medal: boolean("Medaille").notNull(),
     remarks: text("Opmerkingen").notNull(),
     salutation: text("Aanhef", { enum: ["mr", "ms"] }), // optional
@@ -83,7 +83,6 @@ export const registrations = pgTable(
     check("cilinderinhoud_klopt", sql`${table.engine_cc} between 1 and 30000`),
     check("soort_klopt", sql`${table.vehicle_type} in ('solo', 'sidecar', 'forecar', 'tricycle')`),
     check("aanhef_klopt", sql`${table.salutation} in ('mr', 'ms')`),
-    check("passagiers_is_een_lijst", sql`jsonb_typeof(${table.passengers}) = 'array'`),
   ],
 );
 

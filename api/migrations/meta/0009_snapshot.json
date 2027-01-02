@@ -1,0 +1,546 @@
+{
+  "id": "1925f8ad-ad85-466a-bb27-60df9a01e57b",
+  "prevId": "9ac8109f-c1d3-4df0-9d7e-b9460290eed8",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.originals": {
+      "name": "originals",
+      "schema": "",
+      "columns": {
+        "registration_id": {
+          "name": "registration_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "submitted": {
+          "name": "submitted",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "originals_registration_id_registrations_id_fk": {
+          "name": "originals_registration_id_registrations_id_fk",
+          "tableFrom": "originals",
+          "tableTo": "registrations",
+          "columnsFrom": [
+            "registration_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payments": {
+      "name": "payments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "payments_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "registration_id": {
+          "name": "registration_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mollie_id": {
+          "name": "mollie_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "returned_cents": {
+          "name": "returned_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paid_at": {
+          "name": "paid_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "payments_registration_id_registrations_id_fk": {
+          "name": "payments_registration_id_registrations_id_fk",
+          "tableFrom": "payments",
+          "tableTo": "registrations",
+          "columnsFrom": [
+            "registration_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "payments_mollie_id_unique": {
+          "name": "payments_mollie_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "mollie_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.registrations": {
+      "name": "registrations",
+      "schema": "",
+      "columns": {
+        "Inschrijfnummer": {
+          "name": "Inschrijfnummer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "'HPR' || \"registrations\".\"edition\" % 100 || '-' || lpad(\"registrations\".\"number\"::text, 3, '0')",
+            "type": "stored"
+          }
+        },
+        "Voornaam": {
+          "name": "Voornaam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Achternaam": {
+          "name": "Achternaam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Online betaling": {
+          "name": "Online betaling",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "Overboeking ontvangen": {
+          "name": "Overboeking ontvangen",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "Afgemeld": {
+          "name": "Afgemeld",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "Te beoordelen": {
+          "name": "Te beoordelen",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "Notities": {
+          "name": "Notities",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "Merk": {
+          "name": "Merk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Model": {
+          "name": "Model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Bouwjaar": {
+          "name": "Bouwjaar",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Cilinderinhoud": {
+          "name": "Cilinderinhoud",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "HorsePower": {
+          "name": "HorsePower",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Soort": {
+          "name": "Soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Kenteken": {
+          "name": "Kenteken",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Extra informatie": {
+          "name": "Extra informatie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Eerder meegedaan": {
+          "name": "Eerder meegedaan",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Pioneercertificaat": {
+          "name": "Pioneercertificaat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Framenummer": {
+          "name": "Framenummer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Motornummer": {
+          "name": "Motornummer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Motortype": {
+          "name": "Motortype",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Merk motorblok": {
+          "name": "Merk motorblok",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Passagiers": {
+          "name": "Passagiers",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Medaille": {
+          "name": "Medaille",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Opmerkingen": {
+          "name": "Opmerkingen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Aanhef": {
+          "name": "Aanhef",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Adres": {
+          "name": "Adres",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Postcode": {
+          "name": "Postcode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Woonplaats": {
+          "name": "Woonplaats",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Land": {
+          "name": "Land",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Geboortedatum": {
+          "name": "Geboortedatum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Telefoon": {
+          "name": "Telefoon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Noodtelefoon": {
+          "name": "Noodtelefoon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "E-mail": {
+          "name": "E-mail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Bedrag": {
+          "name": "Bedrag",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false,
+          "generated": {
+            "as": "\"registrations\".\"amount_cents\" / 100.0",
+            "type": "stored"
+          }
+        },
+        "Betaalt via": {
+          "name": "Betaalt via",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Betaallink": {
+          "name": "Betaallink",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "Ingeschreven": {
+          "name": "Ingeschreven",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "registrations_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "submission_id": {
+          "name": "submission_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "edition": {
+          "name": "edition",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lang": {
+          "name": "lang",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_cents": {
+          "name": "amount_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "amount_gbp_pence": {
+          "name": "amount_gbp_pence",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pay_token": {
+          "name": "pay_token",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "confirmation_sent_at": {
+          "name": "confirmation_sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paid_email_sent_at": {
+          "name": "paid_email_sent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confirmation_attempts": {
+          "name": "confirmation_attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "confirmation_next_try": {
+          "name": "confirmation_next_try",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "registrations_submission_id_unique": {
+          "name": "registrations_submission_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "submission_id"
+          ]
+        },
+        "registrations_pay_token_unique": {
+          "name": "registrations_pay_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "pay_token"
+          ]
+        },
+        "registrations_edition_number_unique": {
+          "name": "registrations_edition_number_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "edition",
+            "number"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "naam_ingevuld": {
+          "name": "naam_ingevuld",
+          "value": "\"registrations\".\"Voornaam\" <> '' and \"registrations\".\"Achternaam\" <> ''"
+        },
+        "bouwjaar_klopt": {
+          "name": "bouwjaar_klopt",
+          "value": "\"registrations\".\"Bouwjaar\" between 1880 and 1929"
+        },
+        "cilinderinhoud_klopt": {
+          "name": "cilinderinhoud_klopt",
+          "value": "\"registrations\".\"Cilinderinhoud\" between 1 and 30000"
+        },
+        "soort_klopt": {
+          "name": "soort_klopt",
+          "value": "\"registrations\".\"Soort\" in ('solo', 'sidecar', 'forecar', 'tricycle')"
+        },
+        "aanhef_klopt": {
+          "name": "aanhef_klopt",
+          "value": "\"registrations\".\"Aanhef\" in ('mr', 'ms')"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

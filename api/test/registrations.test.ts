@@ -13,7 +13,7 @@ test(
 
   const rows = await db.select().from(registrations);
   assert.equal(rows[0].birthdate, "1960-05-04");
-  assert.deepEqual(rows[0].passengers, ["Een Ander", "Nog Iemand"]);
+  assert.deepEqual(rows[0].passengers, "Een Ander, Nog Iemand");
   assert.equal(rows[0].power, "2¾");
 });
 

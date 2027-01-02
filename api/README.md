@@ -137,7 +137,7 @@ The organisers correct sign-ups in Mathesar, in the table `registrations`. Chang
 - A motorcycle from 1921 up to 1929 is a request; newer ones are refused. `Te beoordelen` is ticked, which keeps it off
   the public list. Accepted: untick it, and send the person the link in `Betaallink` with the payment information.
   Refused: tick `Afgemeld`.
-- `Passagiers` is a list: `["Jan Jansen", "Anna Jansen"]`, or `[]` for nobody.
+- `Passagiers` has the names with a comma in between.
 - Changing the passengers does not change the price, and a correction does not send an email.
 - Someone who signs up in another way is added with the form on the website.
 - All editions are in the same table; filter on `edition`. The public list shows only the edition of `EVENT_DATE`.

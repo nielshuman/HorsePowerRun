@@ -130,6 +130,7 @@ export async function register(db: Db, config: Config, input: RegistrationInput)
       .insert(registrations)
       .values({
         ...values,
+        passengers: input.passengers.join(", "),
         pay_by: payBy,
         to_judge: request,
         online_payment: payBy === "online" ? PAYMENT_STATUS.open : "",
