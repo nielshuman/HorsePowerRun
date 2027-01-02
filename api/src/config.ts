@@ -1,19 +1,9 @@
 import { z } from "zod";
-import type { ServiceAccount } from "./google.ts";
 
 const amount = z
   .string()
   .regex(/^\d+(\.\d{1,2})?$/, "use an amount like 37.50")
   .transform((value) => Math.round(Number(value) * 100));
-
-const serviceAccount = z.string().transform((value, context) => {
-  try {
-    const { client_email, private_key } = JSON.parse(Buffer.from(value, "base64").toString("utf8"));
-    if (client_email && private_key) return { client_email, private_key } as ServiceAccount;
-  } catch {}
-  context.addIssue("use the JSON key file of the service account, in base64");
-  return z.NEVER;
-});
 
 const schema = z.object({
   PORT: z.coerce.number().default(3000),
@@ -44,11 +34,11 @@ const schema = z.object({
   MAIL_BCC: z.string().optional(),
   WARN_EMAIL: z.email().optional(), // who hears about problems
 
-  // Without these two, everything works except the organiser's list and the public list
-  GOOGLE_SHEET_ID: z.string().optional(),
-  GOOGLE_SERVICE_ACCOUNT: serviceAccount.optional(),
+  // With this, Mathesar can connect as the database user organiser
+  ORGANISER_PASSWORD: z.string().min(16).optional(),
 }).transform((config) => ({
   ...config,
+  EDITION: Number(config.EVENT_DATE.slice(0, 4)),
   REFUND_BEFORE: config.REFUND_BEFORE ?? `${config.EVENT_DATE.slice(0, 4)}-04-01`,
 }));
 

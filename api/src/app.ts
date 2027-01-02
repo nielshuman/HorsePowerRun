@@ -5,9 +5,9 @@ import { z } from "zod";
 import type { Album } from "./albums.ts";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
-import type { Participant } from "./participants.ts";
+import { participantList } from "./participants.ts";
 import type { PaymentService, PaymentStatus } from "./payments.ts";
-import { isRequest, poundPrices, priceInPounds, register, registrationInput, registrationNumber } from "./registrations.ts";
+import { isRequest, payLink, poundPrices, priceInPounds, register, registrationInput } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 import type { Warn } from "./warnings.ts";
 
@@ -18,8 +18,6 @@ const PREVIEW_SITE = "https://hpr-preview.netlify.app";
 interface Options {
   db: Db;
   config: Config;
-  /** The public list, or undefined while it cannot be read. */
-  participants?: () => Promise<Participant[] | undefined>;
   /** The photo albums, or undefined while they cannot be read. */
   albums?: () => Promise<Album[] | undefined>;
   /** Online payment, if it is set up. */
@@ -30,7 +28,7 @@ interface Options {
   onChange: () => void;
 }
 
-export function createApp({ db, config, participants, albums, payments, warn, onChange }: Options) {
+export function createApp({ db, config, albums, payments, warn, onChange }: Options) {
   const app = new Hono().basePath("/api");
   // The only websites that may use this API from the browser
   app.use(cors({ origin: [config.SITE_URL, PREVIEW_SITE], allowMethods: ["GET", "POST"], allowHeaders: ["Content-Type"], maxAge: 3600 }));
@@ -60,11 +58,9 @@ export function createApp({ db, config, participants, albums, payments, warn, on
     ),
   );
 
-  app.get("/participants", async (c) => {
-    const list = await participants?.();
-    if (!list) return c.json({ error: "unavailable" }, 503);
-    return c.json({ participants: list }, 200, { "Cache-Control": "no-store" });
-  });
+  app.get("/participants", async (c) =>
+    c.json({ participants: await participantList(db, config) }, 200, { "Cache-Control": "no-store" }),
+  );
 
   /** For the photo page: browsers may not read this list from Lychee themselves. */
   app.get("/albums", async (c) => {
@@ -100,10 +96,10 @@ export function createApp({ db, config, participants, albums, payments, warn, on
     onChange();
     return c.json(
       {
-        number: registrationNumber(registration),
+        number: registration.reference,
         amount_cents: registration.amount_cents,
         request: isRequest(registration),
-        pay_url: payments && registration.pay_by === "online" ? `${config.API_URL}/api/pay/${registration.pay_token}` : undefined,
+        pay_url: payments && registration.pay_by === "online" ? payLink(config, registration.pay_token) : undefined,
       },
       201,
     );
@@ -126,7 +122,7 @@ export function createApp({ db, config, participants, albums, payments, warn, on
     try {
       return c.redirect((await payments.checkout(registration)) ?? page(registration, await payments.status(registration)));
     } catch (error) {
-      console.error(`Starting the payment of ${registrationNumber(registration)} failed:`, error);
+      console.error(`Starting the payment of ${registration.reference} failed:`, error);
       warn?.("Someone could not pay online", error);
       return c.redirect(page(registration, "error"));
     }
@@ -142,7 +138,7 @@ export function createApp({ db, config, participants, albums, payments, warn, on
       onChange();
       return c.redirect(page(registration, status));
     } catch (error) {
-      console.error(`Checking the payment of ${registrationNumber(registration)} failed:`, error);
+      console.error(`Checking the payment of ${registration.reference} failed:`, error);
       warn?.("A payment could not be checked", error);
       return c.redirect(page(registration, "pending"));
     }

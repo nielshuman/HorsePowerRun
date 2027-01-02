@@ -1,6 +1,6 @@
 import type { Config } from "./config.ts";
 import type { PaymentStatus } from "./payments.ts";
-import { isRequest, onlinePrice, paysWithIdeal, registrationNumber } from "./registrations.ts";
+import { isRequest, onlinePrice, payLink, paysWithIdeal } from "./registrations.ts";
 import type { Registration } from "./schema.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -228,7 +228,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
   const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
     new Date(iso).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
 
-  const reference = registrationNumber(r);
+  const reference = r.reference;
   const amount = money(r, { currency: "EUR", cents: r.amount_cents });
   const online = money(r, onlinePrice(r));
 
@@ -256,7 +256,7 @@ export function confirmationEmail(r: Registration, config: Config, status: Payme
 
   // This link keeps working: it leads to a new payment when an earlier one has expired
   const canPayOnline = config.MOLLIE_API_KEY && r.pay_by && status !== "paid" && status !== "pending";
-  const link = canPayOnline ? `${config.API_URL}/api/pay/${r.pay_token}` : undefined;
+  const link = canPayOnline ? payLink(config, r.pay_token) : undefined;
   const payButton = (intro: string): Part[] =>
     link ? [{ text: intro, bold: true }, { button: link, label: s.payButton, fails: s.buttonFails }] : [];
 
@@ -317,7 +317,7 @@ function partAsHtml(part: Part) {
 export function paidEmail(r: Registration, config: Config) {
   const s = strings[r.lang];
   const details = [
-    [s.number, registrationNumber(r)],
+    [s.number, r.reference],
     [s.name, `${r.first_name} ${r.last_name}`],
   ];
   return {

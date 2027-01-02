@@ -1,8 +1,8 @@
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import type { Mollie, MolliePayment } from "./mollie.ts";
-import { onlinePrice, paysWithIdeal, registrationNumber } from "./registrations.ts";
+import { onlinePrice, PAYMENT_STATUS, paysWithIdeal } from "./registrations.ts";
 import { payments, registrations, type Payment, type Registration } from "./schema.ts";
 import type { Warn } from "./warnings.ts";
 
@@ -38,38 +38,54 @@ export function paymentService(db: Db, config: Config, mollie: Mollie, warn?: Wa
     tx.select().from(payments).where(eq(payments.registration_id, registration.id)).orderBy(desc(payments.id));
 
   /** Never trust what a browser or a webhook says about a payment: ask Mollie. */
-  async function refresh(mollieId: string, tx: Pick<Db, "update"> = db): Promise<MolliePayment> {
+  async function refresh(mollieId: string, outer: Pick<Db, "transaction"> = db): Promise<MolliePayment> {
     const payment = await mollie.get(mollieId);
-    const [updated] = await tx
-      .update(payments)
-      .set({
-        status: payment.status,
-        method: payment.method,
-        paid_at: payment.paidAt ? new Date(payment.paidAt) : null,
-        returned_cents: toCents(payment.amountRefunded) + toCents(payment.amountChargedBack),
-      })
-      .where(
-        and(
-          eq(payments.mollie_id, mollieId),
-          // Paid is final, also after a refund. Another status is an older answer that came in later
-          payment.status === "paid" ? undefined : ne(payments.status, "paid"),
-        ),
-      )
-      .returning({ registration_id: payments.registration_id });
+    await outer.transaction(async (tx) => {
+      // One at a time per person, or an older answer could decide what the organisers see
+      const [registration] = await tx
+        .select()
+        .from(registrations)
+        .where(
+          inArray(
+            registrations.id,
+            tx.select({ id: payments.registration_id }).from(payments).where(eq(payments.mollie_id, mollieId)),
+          ),
+        )
+        .for("update");
+      if (!registration) return;
 
-    // The confirmation email was waiting for this
-    if (updated && ["paid", "pending", "authorized"].includes(payment.status)) {
-      await tx
-        .update(registrations)
-        .set({ confirmation_next_try: new Date() })
+      const [updated] = await tx
+        .update(payments)
+        .set({
+          status: payment.status,
+          method: payment.method,
+          paid_at: payment.paidAt ? new Date(payment.paidAt) : null,
+          returned_cents: toCents(payment.amountRefunded) + toCents(payment.amountChargedBack),
+        })
         .where(
           and(
-            eq(registrations.id, updated.registration_id),
-            isNull(registrations.confirmation_sent_at),
-            eq(registrations.confirmation_attempts, 0),
+            eq(payments.mollie_id, mollieId),
+            // Paid is final, also after a refund. Another status is an older answer that came in later
+            payment.status === "paid" ? undefined : ne(payments.status, "paid"),
           ),
-        );
-    }
+        )
+        .returning();
+      if (!updated) return;
+
+      const { status } = paymentState(registration, await paymentsOf(registration, tx));
+      // The confirmation email was waiting for this
+      const emailNow =
+        ["paid", "pending", "authorized"].includes(payment.status) &&
+        !registration.confirmation_sent_at &&
+        registration.confirmation_attempts === 0;
+      await tx
+        .update(registrations)
+        .set({
+          online_payment: status === "open" && registration.pay_by !== "online" ? "" : PAYMENT_STATUS[status],
+          ...(emailNow && { confirmation_next_try: new Date() }),
+        })
+        .where(eq(registrations.id, registration.id));
+    });
     return payment;
   }
 
@@ -87,7 +103,7 @@ export function paymentService(db: Db, config: Config, mollie: Mollie, warn?: Wa
       const { status } = paymentState(registration, await paymentsOf(registration, tx));
       if (status !== "open") return undefined;
 
-      const number = registrationNumber(registration);
+      const number = registration.reference;
       const { currency, cents } = onlinePrice(registration);
       const payment = await mollie.create({
         amount: { currency, value: (cents / 100).toFixed(2) },

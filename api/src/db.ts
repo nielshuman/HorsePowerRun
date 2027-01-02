@@ -9,13 +9,16 @@ export type Db = PgDatabase<PgQueryResultHKT>;
 
 export const migrationsFolder = fileURLToPath(new URL("../migrations", import.meta.url));
 
-/** Connect, and run the migrations this database has not had yet. */
-export async function connect(connectionString: string): Promise<Db> {
+/** Connect, run the migrations this database has not had yet, and let the organisers in if they have a password. */
+export async function connect(connectionString: string, organiserPassword?: string): Promise<Db> {
   const pool = new pg.Pool({ connectionString });
   // Without a listener, a dropped idle connection would stop the whole process
   pool.on("error", (error) => console.error("Database connection lost:", error.message));
 
   const db = drizzle(pool);
   await runMigrations(db, { migrationsFolder });
+  await pool.query(
+    organiserPassword ? `alter role organiser login password ${pg.escapeLiteral(organiserPassword)}` : "alter role organiser nologin",
+  );
   return db;
 }

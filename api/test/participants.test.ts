@@ -1,112 +1,32 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createApp } from "../src/app.ts";
-import { loadConfig } from "../src/config.ts";
-import { payments, registrations } from "../src/schema.ts";
-import { updateSheet, participantList, TAB } from "../src/participants.ts";
-import { account, fakeGoogle } from "./fake-google.ts";
-import { setup, signUp, testConfig } from "./helpers.ts";
+import { eq, sql } from "drizzle-orm";
+import type { Db } from "../src/db.ts";
+import { originals, payments, registrations } from "../src/schema.ts";
+import { setup, signUp } from "./helpers.ts";
 
-const column = (rows: any[][], name: string) => rows.slice(1).map((row) => row[rows[0].indexOf(name)]);
+const change = (db: Db, name: string, values: Partial<typeof registrations.$inferInsert>) =>
+  db.update(registrations).set(values).where(eq(registrations.first_name, name));
 
-test("adds one row per sign-up and never touches it again", async () => {
-  const { db, post } = await setup();
-  const google = fakeGoogle();
-  await post(signUp({ passengers: ["Een Ander", "Nog Iemand"], vehicle_info: "=1+1" }));
-  await updateSheet(db, google.sheet);
+test("the public list shows the corrections of the organisers and no personal details", async () => {
+  const { db, app, post } = await setup();
+  const list = async () => ((await (await app.request("/api/participants")).json()) as any).participants;
+  assert.deepEqual(await list(), []);
 
-  const rows = google.rows(TAB);
-  assert.deepEqual(column(rows, "Nummer"), ["HPR27-001"]);
-  assert.deepEqual(column(rows, "Passagiers"), ["Een Ander, Nog Iemand"]);
-  assert.deepEqual(column(rows, "Bedrag"), [92.5]);
-  assert.deepEqual(column(rows, "Geboortedatum"), [22040], "4 May 1960 as Sheets counts it");
-  assert.deepEqual(column(rows, "Extra informatie"), ["=1+1"]);
+  for (const first_name of ["Jan", "Sven", "Afgemeld", "Vorige"]) await post(signUp({ first_name }));
+  await db.update(registrations).set({ transfer_received: true });
+  await change(db, "Jan", { model: "Type 2" });
+  await change(db, "Afgemeld", { cancelled: true });
+  await change(db, "Vorige", { edition: 2026 });
+  const jan = { name: "Jan Rijder", country: "NL", brand: "Eysink", model: "Type 2", build_year: 1912, engine_cc: 365, power: "2¾" };
+  assert.deepEqual(await list(), [jan, { ...jan, name: "Sven Rijder", model: "Type 1" }]);
 
-  // The organiser corrects a row and moves the columns around; a new sign-up still fits
-  rows[1][rows[0].indexOf("Merk")] = "Verbeterd";
-  rows.forEach((row) => row.reverse());
-  rows.forEach((row, index) => row.unshift(index ? "prijs" : "Eigen kolom"));
-  await post(signUp({ brand: "Ariel", salutation: "" }));
-  await updateSheet(db, google.sheet);
-  await updateSheet(db, google.sheet);
-  assert.deepEqual(column(rows, "Nummer"), ["HPR27-001", "HPR27-002"]);
-  assert.deepEqual(column(rows, "Merk"), ["Verbeterd", "Ariel"]);
-  assert.deepEqual(column(rows, "Aanhef"), ["Mevr.", ""], "optional");
-  assert.deepEqual(column(rows, "Eigen kolom"), ["prijs", ""]);
-
-  // A row the organiser removed does not come back
-  rows.splice(1, 1);
-  await updateSheet(db, google.sheet);
-  assert.deepEqual(column(rows, "Nummer"), ["HPR27-002"]);
-});
-
-test("tries again when Google fails, without adding someone twice", async () => {
-  const { db, post } = await setup();
-  const google = fakeGoogle();
-  await post(signUp());
-  google.down = true;
-  await assert.rejects(updateSheet(db, google.sheet), /503/);
-  google.down = false;
-  await updateSheet(db, google.sheet);
-
-  await post(signUp());
-  google.loseAnswer = true;
-  await assert.rejects(updateSheet(db, google.sheet), /500/);
-  google.loseAnswer = false;
-  await updateSheet(db, google.sheet);
-  assert.deepEqual(column(google.rows(TAB), "Nummer"), ["HPR27-001", "HPR27-002"]);
-});
-
-test("the public list shows the organiser's corrections and no personal details", async (t) => {
-  const { db, config, post } = await setup();
-  const google = fakeGoogle();
-  t.mock.timers.enable({ apis: ["Date"], now: Date.now() });
-  const app = createApp({ db, config, participants: participantList(db, google.sheet), onChange: () => {} });
-  const get = async () => {
-    const response = await app.request("/api/participants");
-    return { status: response.status, body: (await response.json()) as any };
-  };
-  assert.deepEqual((await get()).body, { participants: [] }, "no tab yet");
-
-  await post(signUp({ first_name: "Jan" }));
-  await post(signUp({ first_name: "Sven", country: "Zweden" }));
-  await post(signUp({ first_name: "Verwijderde" }));
-  await post(signUp({ first_name: "Afgemelde" }));
-  await updateSheet(db, google.sheet);
-  const rows = google.rows(TAB);
-  rows.slice(1).forEach((row) => (row[rows[0].indexOf("Overboeking ontvangen")] = true));
-  rows[1][rows[0].indexOf("Model")] = "Type 2";
-  rows.splice(3, 1);
-  rows[0].push("Afgemeld"); // the organiser may add this column
-  rows[3].push(true);
-  rows.push(rows[0].map((name) => (name === "Achternaam" ? "Handmatig" : ""))); // added by hand
-  rows.push(["", ""]);
-
-  t.mock.timers.tick(61_000);
-  const expected = [
-    { name: "Jan Rijder", country: "NL", brand: "Eysink", model: "Type 2", build_year: "1912", engine_cc: "365", power: "2¾" },
-    { name: "Sven Rijder", country: "", brand: "Eysink", model: "Type 1", build_year: "1912", engine_cc: "365", power: "2¾" },
-    { name: "Handmatig", country: "", brand: "", model: "", build_year: "", engine_cc: "", power: "" },
-  ];
-  assert.deepEqual((await get()).body.participants, expected);
-
-  const { reads } = google;
-  await Promise.all([get(), get()]);
-  assert.equal(google.reads, reads, "at most one read a minute");
-  google.down = true;
-  t.mock.timers.tick(61_000);
-  assert.deepEqual((await get()).body.participants, expected, "keeps the last list when Google fails");
-
-  // Without its first row the list cannot be read, so keep the last one
-  google.down = false;
-  rows[0][rows[0].indexOf("Nummer")] = "Weg";
-  t.mock.timers.tick(61_000);
-  assert.deepEqual((await get()).body.participants, expected);
+  const [original] = await db.select().from(originals);
+  assert.equal((original.submitted as any).model, "Type 1", "what was filled in is kept");
 });
 
 test("only who paid is on the public list", async () => {
-  const { db, post } = await setup();
-  const google = fakeGoogle();
+  const { db, app, post } = await setup();
   const people = ["Niets", "Bezig", "Mislukt", "Betaald", "Deels", "Terug", "Overgemaakt"];
   for (const first_name of people) await post(signUp({ first_name }));
   const pay = async (name: string, status: "paid" | "pending" | "failed", returned_cents = 0) => {
@@ -118,21 +38,37 @@ test("only who paid is on the public list", async () => {
   await pay("Mislukt", "failed");
   await pay("Betaald", "paid");
   await pay("Deels", "paid", 100);
-  await pay("Terug", "paid", 100_000);
-  await updateSheet(db, google.sheet);
-  const [header, ...rows] = google.rows(TAB);
-  rows.at(-1)![header.indexOf("Overboeking ontvangen")] = true;
+  await pay("Terug", "paid", 3750);
+  await change(db, "Overgemaakt", { transfer_received: true });
 
-  const list = await participantList(db, google.sheet)();
-  assert.deepEqual(list!.map((p) => p.name.split(" ")[0]), ["Betaald", "Deels", "Overgemaakt"]);
+  const { participants } = (await (await app.request("/api/participants")).json()) as any;
+  assert.deepEqual(participants.map((p: any) => p.name.split(" ")[0]), ["Betaald", "Deels", "Overgemaakt"]);
 });
 
-test("without a sheet the list is unavailable; a wrong key stops the start", async () => {
-  const { app } = await setup({ GOOGLE_SHEET_ID: "", GOOGLE_SERVICE_ACCOUNT: "" });
-  assert.equal((await app.request("/api/participants")).status, 503);
+test("in Mathesar, the organisers can correct a sign-up, but not its number or price, and not delete it", async () => {
+  const { db, post } = await setup();
+  await post(signUp());
+  const asOrganiser = (query: string) =>
+    db.transaction(async (tx) => {
+      await tx.execute(sql`set local role organiser`);
+      await tx.execute(sql.raw(query));
+    });
+  const refuses = (query: string, why: RegExp) =>
+    assert.rejects(asOrganiser(query), (error: Error) => why.test(String(error.cause)), query);
 
-  const key = Buffer.from(JSON.stringify(account)).toString("base64");
-  assert.deepEqual(testConfig({ GOOGLE_SERVICE_ACCOUNT: key }).GOOGLE_SERVICE_ACCOUNT, account);
-  assert.throws(() => testConfig({ GOOGLE_SERVICE_ACCOUNT: "nonsense" }), /base64/);
-  assert.throws(() => loadConfig({}), /DATABASE_URL/);
+  await asOrganiser(`update registrations set "Achternaam" = 'Beter', "Afgemeld" = true, "Passagiers" = '["Een Ander"]'`);
+  for (const column of ["amount_cents", "number", "edition"]) {
+    await refuses(`update registrations set ${column} = 7`, /niet wijzigen/);
+  }
+  await refuses(`update registrations set "Online betaling" = 'Betaald'`, /"Online betaling" niet wijzigen/);
+  await refuses(`update registrations set "Bouwjaar" = 191`, /bouwjaar_klopt/);
+  await refuses(`update registrations set "Voornaam" = ''`, /naam_ingevuld/);
+  await refuses(`update registrations set "Passagiers" = '"Een Ander"'`, /passagiers_is_een_lijst/);
+  await refuses(`update originals set submitted = '{}'`, /permission denied/);
+  await refuses(`update payments set status = 'paid'`, /permission denied/);
+  await refuses(`delete from registrations`, /permission denied/);
+  await refuses(`truncate registrations cascade`, /permission denied/);
+
+  const [r] = await db.select().from(registrations);
+  assert.deepEqual([r.last_name, r.cancelled, r.passengers, r.reference, r.amount], ["Beter", true, ["Een Ander"], "HPR27-001", "37.50"]);
 });

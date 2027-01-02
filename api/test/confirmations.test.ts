@@ -30,7 +30,7 @@ test("sends each confirmation once, and tries again later when it fails", async 
 test("the email is in the right language, escaped, and fits the way of paying", () => {
   const config = testConfig();
   const registration = (changes: Record<string, unknown>) =>
-    ({ ...signUp(changes), id: 1, edition: 2027, number: 7, amount_cents: 6500, created_at: new Date("2027-01-02T10:00:00Z"), ...changes }) as unknown as Registration;
+    ({ ...signUp(changes), reference: "HPR27-007", edition: 2027, amount_cents: 6500, created_at: new Date("2027-01-02T10:00:00Z"), ...changes }) as unknown as Registration;
 
   const dutch = confirmationEmail(registration({ first_name: "<b>Test</b>", passengers: ["Een Ander"] }), config);
   assert.equal(dutch.subject, "Voorlopig ingeschreven: betaling nog nodig – HorsePowerRun 2027");

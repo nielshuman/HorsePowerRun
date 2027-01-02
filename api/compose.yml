@@ -1,4 +1,4 @@
-# The API and its database, deployed by Dokploy (see README.md)
+# The API, its database, and Mathesar for the organisers, deployed by Dokploy (see README.md)
 services:
   api:
     build: .
@@ -47,3 +47,43 @@ services:
         condition: service_healthy
     volumes:
       - /srv/dumps/hpr_api:/backups
+
+  # Where the organisers see and correct the sign-ups
+  mathesar:
+    # Pinned, as it can read all sign-ups. Update by hand, after reading the release notes
+    image: mathesar/mathesar:0.12.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: mathesar-db
+      POSTGRES_DB: mathesar
+      POSTGRES_USER: mathesar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      ALLOWED_HOSTS: ${MATHESAR_HOST:-localhost}
+      WEB_CONCURRENCY: 2
+      # Without these three, people log in with a password. With them, only through Pocket ID
+      SSO_CONFIG_DICT: >-
+        {"version": 2, "providers": {"pocket-id": {"type": "oidc", "provider_name": "pocket-id",
+        "server_url": "${POCKET_ID_URL:-}", "client_id": "${POCKET_ID_CLIENT_ID:-}", "secret": "${POCKET_ID_SECRET:-}"}}}
+      REQUIRE_SSO_LOGIN: "true"
+    depends_on:
+      mathesar-db:
+        condition: service_healthy
+    volumes:
+      - /srv/db/hpr_mathesar_secrets:/code/.secrets # the key of the passwords in mathesar-db
+    expose:
+      - 8000
+
+  # Only the accounts and settings of Mathesar itself; the sign-ups are in signup-db
+  mathesar-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mathesar
+      POSTGRES_DB: mathesar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - /srv/db/hpr_mathesar:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U mathesar -d mathesar
+      interval: 5s
+      retries: 10

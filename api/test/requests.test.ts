@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sendEmails, type Mail } from "../src/mailer.ts";
-import { participantList, TAB, updateSheet } from "../src/participants.ts";
-import { fakeGoogle } from "./fake-google.ts";
+import { registrations } from "../src/schema.ts";
 import { setup, signUp } from "./helpers.ts";
 
 const settings = { MOLLIE_API_KEY: "test_key", COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25" };
@@ -32,27 +31,21 @@ test("1920 is still a normal sign-up, 1929 the last year for a request", async (
   assert.equal((await post(signUp({ build_year: 1929 }))).body.request, true);
 });
 
-test("a request is not on the public list until the organiser unticks it", async () => {
-  const { db, config, post } = await setup(settings);
-  const google = fakeGoogle();
+test("a request is not on the public list until the organisers accept it", async () => {
+  const { db, app, post } = await setup(settings);
   await post(signUp({ first_name: "Gewoon" }));
   await post(signUp({ first_name: "Aanvraag", build_year: 1922 }));
-  await updateSheet(db, google.sheet, config);
-  const names = async () => (await participantList(db, google.sheet)())!.map((p) => p.name.split(" ")[0]);
-  const [header, normal, request] = google.rows(TAB);
   // Both paid, so only the request keeps someone off the list
-  normal[header.indexOf("Overboeking ontvangen")] = true;
-  request[header.indexOf("Overboeking ontvangen")] = true;
+  await db.update(registrations).set({ transfer_received: true });
+  const names = async () =>
+    ((await (await app.request("/api/participants")).json()) as any).participants.map((p: any) => p.name.split(" ")[0]);
   assert.deepEqual(await names(), ["Gewoon"]);
 
-  const link = header.indexOf("Betaallink");
-  assert.match(String(request[link]), /\/api\/pay\/[0-9a-f-]{36}$/);
-  assert.ok(!normal[link]);
-  const asked = header.indexOf("Aanvraag");
-  assert.deepEqual([normal[asked], request[asked]], ["", "Ja"]);
-  request[header.indexOf("Te beoordelen")] = false;
-  assert.deepEqual(await names(), ["Gewoon", "Aanvraag"]);
+  const [normal, request] = await db.select().from(registrations).orderBy(registrations.number);
+  assert.deepEqual([normal.to_judge, request.to_judge], [false, true]);
+  assert.equal(request.pay_link, `https://api.horsepowerrun.nl/api/pay/${request.pay_token}`);
+  assert.equal(normal.pay_link, "");
 
-  header[header.indexOf("Te beoordelen")] = "Oude lijst";
-  assert.deepEqual(await names(), ["Gewoon"], "a list without the column");
+  await db.update(registrations).set({ to_judge: false });
+  assert.deepEqual(await names(), ["Gewoon", "Aanvraag"]);
 });

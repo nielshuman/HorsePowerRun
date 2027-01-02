@@ -4,7 +4,6 @@ import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
 import { confirmationEmail, paidEmail } from "./email.ts";
 import { paymentState } from "./payments.ts";
-import { registrationNumber } from "./registrations.ts";
 import { payments, registrations } from "./schema.ts";
 import type { Warn } from "./warnings.ts";
 
@@ -93,7 +92,7 @@ function sendNext(db: Db, config: Config, sendMail: SendMail, warn?: Warn): Prom
     } catch (error) {
       const attempts = registration.confirmation_attempts + 1;
       console.error(
-        `Email for ${registrationNumber(registration)} failed (attempt ${attempts} of ${MAX_ATTEMPTS}):`,
+        `Email for ${registration.reference} failed (attempt ${attempts} of ${MAX_ATTEMPTS}):`,
         error instanceof Error ? error.message : error,
       );
       if (attempts === 3) warn?.("Emails keep failing", error);

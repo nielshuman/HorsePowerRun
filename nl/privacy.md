@@ -37,7 +37,7 @@ De eerste twee zijn nodig om uw inschrijving uit te voeren. Voor de andere drie 
 
 ## Wie uw gegevens krijgt
 
-De organisatie gebruikt uw gegevens. Daarnaast verwerken bedrijven ze voor ons: voor online betalingen, e-mail, online spreadsheets, hosting en reservekopieën. Sommige daarvan zitten in de Verenigde Staten of kunnen gegevens daar verwerken. Daarvoor gelden de afspraken die de Europese privacywet eist.
+De organisatie gebruikt uw gegevens. Daarnaast verwerken bedrijven ze voor ons: voor online betalingen, e-mail, hosting en reservekopieën. Sommige daarvan zitten in de Verenigde Staten of kunnen gegevens daar verwerken. Daarvoor gelden de afspraken die de Europese privacywet eist.
 
 ## Hoe lang we ze bewaren
 

@@ -9,17 +9,18 @@ Hono on Node 24, which runs the TypeScript directly: there is no build step.
 - `src/email.ts`: the emails in four languages.
 - `src/mailer.ts`: sends it, and tries again later if that fails.
 - `src/payments.ts`: paying with Mollie: the link to pay, and what Mollie reports back.
-- `src/participants.ts`: keeps the organiser's Google Sheet up to date, and reads the public list from it.
+- `src/participants.ts`: the public list of participants.
 - `src/albums.ts`: the list of photo albums in Lychee, for the photo page. It has nothing to do with the sign-ups; it is
   here because browsers may not read that list from Lychee themselves.
-- `migrations/`: made from `schema.ts`, and run by themselves at startup. Do not edit them by hand.
+- `migrations/`: made from `schema.ts`, and run by themselves at startup. `0008_organiser.sql` is written by hand: it
+  also says what the organisers may change.
 
 The website calls the API directly, at the address in `_config.yml`. Only the websites in `src/app.ts` may do that
 from the browser.
 
 ## Put it online with Dokploy
 
-`compose.yml` holds the API and its Postgres database.
+`compose.yml` holds the API, its Postgres database, and Mathesar for the organisers.
 
 1. Create a Compose service from this repository: type Docker Compose, branch `master`, compose path
    `./api/compose.yml`. Set the watch path to `api/**`, so that a change to the website does not
@@ -34,18 +35,27 @@ from the browser.
 5. Check https://api.horsepowerrun.nl/api/health. It should show your own internet address: the limit of 10 sign-ups
    an hour per visitor depends on it.
 
-### Connect the Google Sheet
+### Set up Mathesar for the organisers
 
-1. In https://console.cloud.google.com, make a project and turn on the **Google Sheets API** for it.
-2. Under IAM & Admin > Service Accounts, create a service account. It needs no roles.
-3. Open it, and under Keys add a key of the type JSON. A file is downloaded. It is a password: keep it out of this repository.
-4. Make an empty Google Sheet and share it with the email address of the service account, as Editor.
-   Share it with nobody else than the organisers: it holds addresses and phone numbers.
-5. In Dokploy, set `GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT` (see `.env.example`) and deploy.
+[Mathesar](https://mathesar.org) shows the sign-ups as a spreadsheet, straight from the database.
 
-The API makes the tab `Deelnemers` with the first sign-up. Sign-ups from before are added too.
+1. In Dokploy, set `MATHESAR_HOST` and `ORGANISER_PASSWORD` and deploy. Point the DNS record of that domain to the VPS.
+2. Add the domain to the service `mathesar` with container port 8000 and HTTPS. **Open it at once and make the first
+   account**: until then, anyone who finds it can. It is the administrator. Leave both boxes about sending usage data empty.
+3. In the settings of that account, fill in the email address that you have in Pocket ID.
+4. Connect a database that exists already: host `signup-db`, port `5432`, database `signup`, user `signup`, password
+   `POSTGRES_PASSWORD`. Mathesar adds its own functions to it, in the schemas `msar`, `__msar` and `mathesar_types`.
+5. In the settings of the database, add the role `organiser` with `ORGANISER_PASSWORD`.
+6. In Pocket ID, make a client with the callback address
+   `https://<MATHESAR_HOST>/auth/oidc/pocket-id/login/callback/`, and allow only the group of the organisers.
+   Set `POCKET_ID_URL`, `POCKET_ID_CLIENT_ID` and `POCKET_ID_SECRET` and deploy. Logging in with a password is then off.
+7. Let each organiser log in once. Then, in Mathesar, make them a collaborator of the database with the role
+   `organiser`. Until then they see nothing.
 
-For a new edition, make a new sheet and change `GOOGLE_SHEET_ID`.
+Only the role `organiser` has locked columns. The role `signup` can change and delete everything, so use that only
+to delete a sign-up or to change settings.
+
+Cannot log in any more? Empty the three `POCKET_ID_` variables and deploy: the password of the first account works again.
 
 ### Turn on online payment
 
@@ -61,16 +71,17 @@ not arrive, the API also asks Mollie every 10 minutes about payments that are no
 ### Get a warning when something goes wrong
 
 Set `WARN_EMAIL` to the address of who looks after the API. To see if it arrives, run `npm run test-warning` in
-the terminal of the service `api` in Dokploy. It warns when an email fails 3 times, the sheet cannot be updated
-for 5 minutes, or a payment or request fails; at most once every 6 hours per problem.
+the terminal of the service `api` in Dokploy. It warns when an email fails 3 times, or a payment or request fails; at most once every 6 hours per problem.
 
 A warning cannot arrive when the mail server or the whole API is down. An uptime monitor on
 https://api.horsepowerrun.nl/api/health sees the API being down.
 
 ### Restore a dump
 
-Stop the API and restore into an empty database, before the API has made its tables in it:
+Stop the API and restore into an empty database, before the API has made its tables in it. On a new server, first make
+the user that the dump refers to:
 
+    docker exec <signup-db container> psql -U signup -d signup -c 'create role organiser'
     zcat /srv/dumps/hpr_api/last/signup-latest.sql.gz | docker exec -i <signup-db container> psql -U signup -d signup -v ON_ERROR_STOP=1
 
 ## Open sign-up
@@ -91,7 +102,6 @@ Its text is in `_data/refund.yml`. Refunds themselves are made by hand, in the M
 Which edition it is (the 44th) is typed in the pages.
 
 `SIGNUP_OPEN=false` closes it: the page then says so instead of showing the form.
-The old Google Form is still there as `{% include formulier_google.html %}`.
 
 ## Payments
 
@@ -112,32 +122,30 @@ Afterwards people land on `/nl/bedankt`, or on `/nl/betaling` if the payment did
 With prices in pounds set (`COST_PER_..._GBP`), the English pages show them next to the euros, and people from the United Kingdom can choose to pay online in
 pounds. Mollie takes those by card and PayPal, and converts them to euros. A bank transfer is always in euros.
 
-The tab `Betalingen` in the sheet shows what came in through Mollie, also refunds made in the Mollie
-dashboard. Only the API changes that tab. A bank transfer outside Mollie is not seen: the organiser ticks
-`Overboeking ontvangen` in `Deelnemers`.
+`Online betaling` in the list of the organisers shows what came in through Mollie, also refunds made in the Mollie
+dashboard. A bank transfer outside Mollie is not seen: the organisers tick `Overboeking ontvangen`.
 
-## The organiser's list
+## The list of the organisers
 
-Every sign-up becomes one row in the tab `Deelnemers`. After that the API never changes the row, so it can be
-corrected, sorted, coloured and copied freely.
+The organisers correct sign-ups in Mathesar, in the table `registrations`. Changes are saved at once.
 
-- Columns may be moved, removed or added. Do not rename them: the API finds them by name.
-- `Betaalt via` says what someone chose: `Online` or `Overboeking`.
-- `Online betaling` shows the status from the tab `Betalingen`. Copies of the tab in the same file show it too.
-- Do not change `Nummer`, and keep the names of the tab, `Nummer` and `Te beoordelen` as they are.
-- Someone cancels: delete the row, which also takes them off the public list. It does not come back. To keep the row,
-  add a column `Afgemeld` with checkboxes and tick it.
-- A motorcycle from 1921 up to 1929 is a request; newer ones are refused. Its row is yellow, `Aanvraag`
-  says `Ja`, and `Te beoordelen` is ticked, which keeps it off the public list.
-  Accepted: untick it, and send the person the link in `Betaallink` with the payment information. Refused: delete
-  the row. A list from before these columns existed gets them by typing their names in the first row.
-- Someone who signed up by email can be added by hand, without a number.
-- Changes show up on the website within a minute or two. They do not go back to the database.
+- Columns with a Dutch name are theirs; the ones with an English name, at the end, are for the API. Inschrijfnummer,
+  Bedrag, Betaalt via, Online betaling, Betaallink and Ingeschreven are only to look at. The database refuses changes
+  to those, and deleting or adding a row.
+- `originals` has every sign-up as it was filled in, and `payments` every online payment.
+- Someone cancels: tick `Afgemeld`, which also takes them off the public list.
+- A motorcycle from 1921 up to 1929 is a request; newer ones are refused. `Te beoordelen` is ticked, which keeps it off
+  the public list. Accepted: untick it, and send the person the link in `Betaallink` with the payment information.
+  Refused: tick `Afgemeld`.
+- `Passagiers` is a list: `["Jan Jansen", "Anna Jansen"]`, or `[]` for nobody.
+- Changing the passengers does not change the price, and a correction does not send an email.
+- Someone who signs up in another way is added with the form on the website.
+- All editions are in the same table; filter on `edition`. The public list shows only the edition of `EVENT_DATE`.
+- Export gives a CSV file of all columns.
 
 The public list (`{% include table.html %}`, on the page Deelnemers) shows only name, country (as a flag), make,
 model, year, engine capacity and power. The flag comes from `Land`: `NL`, `BE`, `DE`, `FR`, `DK` or `UK`. Another country has none.
-Someone appears after paying online, or when `Overboeking ontvangen` is ticked. A row without a number, added by hand,
-is always shown.
+Someone appears after paying online, or when `Overboeking ontvangen` is ticked.
 
 ## Work on it
 
@@ -156,7 +164,7 @@ the live one is not open to the internet.
 ### Try the form
 
 On the website, https://horsepowerrun.nl/testsignup opens the form with a button that fills it in. Sending it is a real
-sign-up, and with the live Mollie key also a real payment. Delete the row afterwards to take it off the public list.
+sign-up, and with the live Mollie key also a real payment. Tick `Afgemeld` afterwards to take it off the public list.
 
 On your own computer: build the website with a page that includes the form, then run `node test/preview.ts`
 (or `node test/preview.ts path/to/_site`). It keeps data in memory and prints emails instead of

@@ -1,5 +1,5 @@
 // Try the form without a server or email: node test/preview.ts [folder with the built site]
-// Uses an empty database and stand-ins for Google and Mollie in memory, and prints emails instead of sending them.
+// Uses an empty database and a stand-in for Mollie in memory, and prints emails instead of sending them.
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { serve } from "@hono/node-server";
@@ -7,9 +7,7 @@ import { sendEmails } from "../src/mailer.ts";
 import { albumList } from "../src/albums.ts";
 import { createApp } from "../src/app.ts";
 import { background } from "../src/background.ts";
-import { updateSheet, participantList } from "../src/participants.ts";
 import { paymentService } from "../src/payments.ts";
-import { fakeGoogle } from "./fake-google.ts";
 import { fakeMollie } from "./fake-mollie.ts";
 import { db, testConfig } from "./helpers.ts";
 
@@ -18,21 +16,16 @@ const SITE_URL = "http://127.0.0.1:4100";
 const API_URL = "http://localhost:4100"; // for a browser another site, like the real one
 const config = testConfig({ SIGNUP_OPEN: process.env.SIGNUP_OPEN ?? "true", MOLLIE_API_KEY: "test_key", SITE_URL, API_URL, COST_PER_PARTICIPANT_GBP: "35", COST_PER_PASSENGER_GBP: "25" });
 
-const { sheet } = fakeGoogle();
 const fake = fakeMollie(`${SITE_URL}/fake-mollie`);
-const jobs = [
-  background("Emails", () =>
-    sendEmails(db, config, async (mail) => console.log(`\nTo: ${mail.to}\n${mail.subject}\n\n${mail.text}\n`)),
-  ),
-  background("Sheet", () => updateSheet(db, sheet, config)),
-];
+const sendDueEmails = background("Emails", () =>
+  sendEmails(db, config, async (mail) => console.log(`\nTo: ${mail.to}\n${mail.subject}\n\n${mail.text}\n`)),
+);
 const app = createApp({
   db,
   config,
-  participants: participantList(db, sheet),
   albums: albumList(config.LYCHEE_URL),
   payments: paymentService(db, config, fake.mollie),
-  onChange: () => jobs.forEach((run) => run()),
+  onChange: sendDueEmails,
 });
 const types: Record<string, string> = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
 

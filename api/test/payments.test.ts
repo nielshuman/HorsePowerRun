@@ -3,10 +3,8 @@ import { test } from "node:test";
 import { createApp } from "../src/app.ts";
 import { confirmationEmail } from "../src/email.ts";
 import { sendEmails, type Mail } from "../src/mailer.ts";
-import { TAB, updateSheet } from "../src/participants.ts";
 import { paymentService } from "../src/payments.ts";
 import { registrations } from "../src/schema.ts";
-import { fakeGoogle } from "./fake-google.ts";
 import { fakeMollie } from "./fake-mollie.ts";
 import { setup, signUp } from "./helpers.ts";
 
@@ -165,39 +163,28 @@ test("the email has the link to pay, and the bank details except for the Dutch",
   assert.ok(transfer.html.indexOf("NL00 TEST") < transfer.html.indexOf(`href="${pay_url}"`));
 });
 
-test("the sheet follows the payment, without touching the organiser's row", async () => {
+test("the organisers see what was paid online, next to their own corrections", async () => {
   const { db, fake, register, open, webhook } = await setupPayments();
-  const google = fakeGoogle();
-  await register(TRANSFER);
+  const status = async () =>
+    (await db.select().from(registrations).orderBy(registrations.number)).map((r) => r.online_payment);
+  const transfer = (await register(TRANSFER)).pay_url;
+  assert.equal(transfer, undefined);
   const pay = (await register()).pay_url!;
-  await updateSheet(db, google.sheet);
-
-  const status = () => google.rows("Betalingen").map((row) => row.slice(0, 4));
-  assert.deepEqual(status(), [
-    ["Nummer", "Naam", "Status", "Ontvangen"],
-    ["HPR27-001", "Test Rijder", "", 0],
-    ["HPR27-002", "Test Rijder", "Nog niet betaald", 0],
-  ]);
-  const list = google.rows(TAB);
-  const column = list[0].indexOf("Online betaling");
-  assert.deepEqual(list.slice(1).map((row) => row[column]), ["=Betalingen!$C$2", "=Betalingen!$C$3"]);
-  const before = JSON.stringify(list);
+  assert.deepEqual(await status(), ["", "Nog niet betaald"]);
 
   await open(pay);
-  fake.change("tr_1", { status: "paid", method: "ideal", paidAt: "2027-01-02T10:00:00+00:00" });
-  await webhook("tr_1");
-  await updateSheet(db, google.sheet);
-  assert.deepEqual(google.rows("Betalingen")[2], ["HPR27-002", "Test Rijder", "Betaald", 37.5, 46389, "ideal"]);
-
-  fake.change("tr_1", { amountRefunded: { value: "37.50" } });
-  await webhook("tr_1");
-  await updateSheet(db, google.sheet);
-  assert.deepEqual(status()[2], ["HPR27-002", "Test Rijder", "Terugbetaald", 0]);
-  assert.equal(JSON.stringify(list), before);
-
-  const { reads } = google;
-  await updateSheet(db, google.sheet);
-  assert.equal(google.reads, reads, "nothing changed, nothing asked");
+  const change = async (values: object) => {
+    fake.change("tr_1", values);
+    await webhook("tr_1");
+    return (await status())[1];
+  };
+  await db.update(registrations).set({ last_name: "Beter" });
+  assert.equal(await change({ status: "pending" }), "In behandeling");
+  assert.equal(await change({ status: "paid", method: "ideal", paidAt: "2027-01-02T10:00:00+00:00" }), "Betaald");
+  assert.equal(await change({ amountRefunded: { value: "10.00" } }), "Deels terugbetaald");
+  assert.equal(await change({ amountRefunded: { value: "37.50" } }), "Terugbetaald");
+  assert.equal((await status())[0], "");
+  assert.equal((await db.select().from(registrations))[0].last_name, "Beter");
 });
 
 test("the email waits for the payment, and has a link to pay only when that is needed", async () => {
@@ -280,9 +267,7 @@ test("people from the United Kingdom can choose to pay in pounds", async () => {
   fake.change("tr_1", { status: "paid", method: "creditcard" });
   await webhook("tr_1");
   assert.equal(await open(pay), `${SITE}/en/bedankt`);
-  const google = fakeGoogle();
-  await updateSheet(db, google.sheet);
-  assert.deepEqual(google.rows("Betalingen")[1].slice(2, 4), ["Betaald", 60]);
+  assert.equal((await db.select().from(registrations))[0].online_payment, "Betaald");
 
   await open((await register(british)).pay_url!);
   assert.equal(fake.payments.get("tr_2")!.asked.amount.currency, "EUR", "only for who chooses it");

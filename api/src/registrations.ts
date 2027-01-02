@@ -1,12 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { eq, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Config } from "./config.ts";
 import type { Db } from "./db.ts";
-import { registrations, type Registration } from "./schema.ts";
+import { originals, registrations, type Registration } from "./schema.ts";
 
 const MAX_PASSENGERS = 3;
 /** A newer motorcycle is a request: the organisers decide, so it cannot be paid yet. */
-export const LAST_BUILD_YEAR = 1920;
+const LAST_BUILD_YEAR = 1920;
 /** Anything newer than this cannot take part at all. Also in _includes/formulier.html. */
 const LAST_REQUEST_YEAR = 1929;
 
@@ -19,7 +20,7 @@ const required = (max = 100) => z.string().trim().min(1).max(max);
 const optional = (max = 100) => z.string().trim().max(max).default("");
 const phone = z.string().trim().regex(/^\+?[\d ()\/.-]{6,25}$/);
 
-/** What the form sends. The names are the same as the columns in schema.ts. */
+/** What the form sends. The names are the same as in schema.ts. */
 export const registrationInput = z.object({
   submission_id: z.uuid(),
   lang: z.enum(registrations.lang.enumValues),
@@ -85,9 +86,17 @@ export function onlinePrice(r: Registration): { currency: "EUR" | "GBP"; cents: 
     : { currency: "GBP", cents: r.amount_gbp_pence };
 }
 
-export function registrationNumber(r: Pick<Registration, "edition" | "number">) {
-  return `HPR${r.edition % 100}-${String(r.number).padStart(3, "0")}`;
-}
+/** Where someone can pay, or sees that it is done. It keeps working, whatever happens to earlier payments. */
+export const payLink = (config: Config, token: string) => `${config.API_URL}/api/pay/${token}`;
+
+/** What the organisers see about paying online. */
+export const PAYMENT_STATUS = {
+  open: "Nog niet betaald",
+  pending: "In behandeling",
+  paid: "Betaald",
+  partly_returned: "Deels terugbetaald",
+  returned: "Terugbetaald",
+};
 
 const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000);
 
@@ -98,8 +107,9 @@ function price(config: Config, input: RegistrationInput) {
 /** Save a sign-up. Sending the same form again returns the registration that is already there. */
 export async function register(db: Db, config: Config, input: RegistrationInput): Promise<Registration> {
   const { agree, currency, ...values } = input;
-  const payBy = isRequest(input) ? null : input.pay_by;
-  const edition = Number(config.EVENT_DATE.slice(0, 4));
+  const request = isRequest(input);
+  const payBy = request ? null : input.pay_by;
+  const payToken = randomUUID();
 
   return db.transaction(async (tx) => {
     // One at a time, so that numbers are unique and have no gaps
@@ -114,14 +124,18 @@ export async function register(db: Db, config: Config, input: RegistrationInput)
     const [last] = await tx
       .select({ number: max(registrations.number) })
       .from(registrations)
-      .where(eq(registrations.edition, edition));
+      .where(eq(registrations.edition, config.EDITION));
 
     const [registration] = await tx
       .insert(registrations)
       .values({
         ...values,
         pay_by: payBy,
-        edition,
+        to_judge: request,
+        online_payment: payBy === "online" ? PAYMENT_STATUS.open : "",
+        pay_token: payToken,
+        pay_link: request && config.MOLLIE_API_KEY ? payLink(config, payToken) : "",
+        edition: config.EDITION,
         number: (last.number ?? 0) + 1,
         amount_cents: price(config, input),
         amount_gbp_pence: currency === "GBP" ? priceInPounds(config, input) : null,
@@ -129,6 +143,7 @@ export async function register(db: Db, config: Config, input: RegistrationInput)
         confirmation_next_try: config.MOLLIE_API_KEY && payBy === "online" ? minutesFromNow(10) : undefined,
       })
       .returning();
+    await tx.insert(originals).values({ registration_id: registration.id, submitted: input });
     return registration;
   });
 }
