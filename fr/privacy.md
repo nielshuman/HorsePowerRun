@@ -41,7 +41,7 @@ L’équipe organisatrice utilise vos données. Des prestataires les traitent au
 
 ## Combien de temps nous les conservons
 
-Nous conservons vos données pendant sept ans après votre dernière participation. Si vous vous êtes inscrit sans participer, ce délai de sept ans court à compter de votre inscription. Nous devons conserver les données de paiement pendant cette durée pour l’administration fiscale. Les données peuvent rester quelques mois de plus dans les sauvegardes.
+Nous conservons vos données pendant sept ans après votre dernière participation. Si vous vous êtes inscrit sans participer, nous les supprimons dès la fin de l’événement. Dans tous les cas, nous devons conserver les données de paiement pendant sept ans pour l’administration fiscale. Les données peuvent rester quelques mois de plus dans les sauvegardes.
 
 ## Ce site web
 

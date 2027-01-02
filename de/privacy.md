@@ -41,7 +41,7 @@ Das Organisationsteam verwendet Ihre Daten. Außerdem verarbeiten Dienstleister 
 
 ## Wie lange wir Ihre Daten speichern
 
-Wir speichern Ihre Daten bis zu sieben Jahre nach Ihrer letzten Teilnahme. Wenn Sie sich angemeldet, aber nicht teilgenommen haben, speichern wir die Daten sieben Jahre ab Ihrer Anmeldung. Zahlungsdaten müssen wir für die Steuerbehörde so lange aufbewahren. In Sicherungskopien können Daten noch ein paar Monate länger gespeichert bleiben.
+Wir speichern Ihre Daten bis zu sieben Jahre nach Ihrer letzten Teilnahme. Wenn Sie sich angemeldet, aber nicht teilgenommen haben, löschen wir Ihre Daten direkt nach der Veranstaltung. Zahlungsdaten müssen wir für die Steuerbehörde immer sieben Jahre aufbewahren. In Sicherungskopien können Daten noch ein paar Monate länger gespeichert bleiben.
 
 ## Diese Website
 

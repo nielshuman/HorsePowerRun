@@ -41,7 +41,7 @@ The organisers use your information. Companies also process it on our behalf for
 
 ## How long we keep your information
 
-We keep your information for up to seven years after you last took part. If you signed up but did not take part, we keep it for seven years after you signed up. We are required to keep payment information for that long for the Dutch tax authorities. Information may remain in backups for a few months longer.
+We keep your information for up to seven years after you last took part. If you signed up but did not take part, we delete your information as soon as the event is over. We are always required to keep payment information for seven years for the Dutch tax authorities. Information may remain in backups for a few months longer.
 
 ## This website
 
