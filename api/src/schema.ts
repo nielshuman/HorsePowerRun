@@ -16,13 +16,22 @@ export const registrations = pgTable(
     reference: text("Inschrijfnummer").notNull().generatedAlwaysAs(
       (): SQL => sql`'HPR' || ${registrations.edition} % 100 || '-' || lpad(${registrations.number}::text, 3, '0')`,
     ),
+    created_at: timestamp("Ingeschreven", { withTimezone: true }).notNull().defaultNow(),
     first_name: text("Voornaam").notNull(),
     last_name: text("Achternaam").notNull(),
+    country: text("Land").notNull(),
+
+    // To handle
+    to_judge: no("Te beoordelen"), // a request that is not accepted yet, see isRequest
+    cancelled: no("Afgemeld"),
+    remarks: text("Opmerkingen").notNull(),
+    notes: text("Notities").notNull().default(""),
+
+    // Payment
+    amount: numeric("Bedrag", { precision: 8, scale: 2 }).generatedAlwaysAs((): SQL => sql`${registrations.amount_cents} / 100.0`),
+    pay_by: text("Betaalt via", { enum: ["online", "transfer"] }), // empty for a request: nothing to pay yet
     online_payment: text("Online betaling").notNull().default(""), // for the organisers, see payments.ts
     transfer_received: no("Overboeking ontvangen"),
-    cancelled: no("Afgemeld"),
-    to_judge: no("Te beoordelen"), // a request that is not accepted yet, see isRequest
-    notes: text("Notities").notNull().default(""),
 
     // Motorcycle
     brand: text("Merk").notNull(),
@@ -32,33 +41,29 @@ export const registrations = pgTable(
     power: text("HorsePower").notNull(), // text, for values like 2¾
     vehicle_type: text("Soort", { enum: ["solo", "sidecar", "forecar", "tricycle"] }).notNull(),
     plate: text("Kenteken").notNull(),
-    vehicle_info: text("Extra informatie").notNull(),
-    participated_before: boolean("Eerder meegedaan").notNull(),
-    pioneer_certificate: text("Pioneercertificaat").notNull(),
     frame_number: text("Framenummer").notNull(),
     engine_number: text("Motornummer").notNull(),
     engine_type: text("Motortype").notNull(),
     engine_brand: text("Merk motorblok").notNull(),
+    pioneer_certificate: text("Pioneercertificaat").notNull(),
+    vehicle_info: text("Extra informatie").notNull(),
 
-    // Person
+    // Taking part
     passengers: text("Passagiers").notNull(), // names, with a comma in between
     medal: boolean("Medaille").notNull(),
-    remarks: text("Opmerkingen").notNull(),
+    participated_before: boolean("Eerder meegedaan").notNull(),
+
+    // Contact
     salutation: text("Aanhef", { enum: ["mr", "ms"] }), // optional
+    email: text("E-mail").notNull(), // not unique: people sign up others with their own address
+    phone: text("Telefoon").notNull(),
+    emergency_phone: text("Noodtelefoon").notNull(),
     address: text("Adres").notNull(),
     postcode: text("Postcode").notNull(),
     city: text("Woonplaats").notNull(),
-    country: text("Land").notNull(),
     birthdate: date("Geboortedatum").notNull(),
-    phone: text("Telefoon").notNull(),
-    emergency_phone: text("Noodtelefoon").notNull(),
-    email: text("E-mail").notNull(), // not unique: people sign up others with their own address
 
-    // Only to look at
-    amount: numeric("Bedrag", { precision: 8, scale: 2 }).generatedAlwaysAs((): SQL => sql`${registrations.amount_cents} / 100.0`),
-    pay_by: text("Betaalt via", { enum: ["online", "transfer"] }), // empty for a request: nothing to pay yet
     pay_link: text("Betaallink").notNull().default(""), // to send to someone whose request is accepted
-    created_at: timestamp("Ingeschreven", { withTimezone: true }).notNull().defaultNow(),
 
     // Only for the API
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
