@@ -187,6 +187,35 @@ test("the organisers see what was paid online, next to their own corrections", a
   assert.equal((await db.select().from(registrations))[0].last_name, "Beter");
 });
 
+test("who cancelled cannot pay any more and gets no more emails", async () => {
+  const { db, config, fake, register, open, webhook } = await setupPayments();
+  const cancel = (cancelled: boolean) =>
+    db.update(registrations).set({ cancelled, confirmation_next_try: new Date(0) });
+  const emails = async () => {
+    const sent: Mail[] = [];
+    await sendEmails(db, config, async (mail) => sent.push(mail));
+    return sent.length;
+  };
+  const pay = (await register()).pay_url!;
+  await cancel(true);
+  assert.equal(await open(pay), `${SITE}/nl/betaling?status=cancelled`);
+  assert.equal(fake.payments.size, 0, "Mollie is not asked for a payment");
+  assert.equal(await emails(), 0);
+
+  await cancel(false);
+  await open(pay);
+  assert.equal(fake.payments.size, 1, "the same link works again");
+
+  // They still had the page of Mollie open: the organisers must see that there is something to refund
+  await cancel(true);
+  fake.change("tr_1", { status: "paid", method: "ideal", paidAt: "2027-01-02T10:00:00+00:00" });
+  await webhook("tr_1");
+  assert.equal(await open(pay.replace("/pay/", "/paid/")), `${SITE}/nl/betaling?status=cancelled`);
+  const [r] = await db.select().from(registrations);
+  assert.equal(r.online_payment, "Betaald");
+  assert.equal(await emails(), 0);
+});
+
 test("the email waits for the payment, and has a link to pay only when that is needed", async () => {
   const { db, config, fake, register, open, webhook } = await setupPayments();
   const sent: Mail[] = [];

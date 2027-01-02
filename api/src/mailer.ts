@@ -32,7 +32,7 @@ export function smtp(config: Config): SendMail {
 }
 
 /**
- * Send every email that is due: the confirmation, and later "payment received" if the confirmation
+ * Send every email that is due, except to who cancelled: the confirmation, and later "payment received" if the confirmation
  * did not say that yet. The database is the queue: a failed email is tried again after 5, 10, 20...
  * minutes, also when the API was restarted.
  */
@@ -58,6 +58,7 @@ function sendNext(db: Db, config: Config, sendMail: SendMail, warn?: Warn): Prom
       .from(registrations)
       .where(
         and(
+          eq(registrations.cancelled, false),
           or(
             isNull(registrations.confirmation_sent_at),
             and(isNull(registrations.paid_email_sent_at), exists(paidInFull)),

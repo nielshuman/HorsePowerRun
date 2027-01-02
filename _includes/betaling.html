@@ -16,7 +16,7 @@ Texts: _data/payment.yml
     const params = new URLSearchParams(location.search);
     const status = (params.get("status") || "open").replace("partly_", "");
     const pay = params.get("pay") || "";
-    if (["open", "pending", "error", "returned"].includes(status)) {
+    if (["open", "pending", "error", "returned", "cancelled"].includes(status)) {
       document.getElementById("payment-text").textContent = texts[status];
     }
     if (["open", "error"].includes(status) && /^[0-9a-f-]{36}$/.test(pay)) {

@@ -133,7 +133,8 @@ The organisers correct sign-ups in Mathesar, in the table `registrations`. Chang
   Bedrag, Betaalt via, Online betaling, Betaallink and Ingeschreven are only to look at. The database refuses changes
   to those, and deleting or adding a row.
 - `originals` has every sign-up as it was filled in, and `payments` every online payment.
-- Someone cancels: tick `Afgemeld`, which also takes them off the public list.
+- Someone cancels: tick `Afgemeld`. That takes them off the public list, stops emails that were still to be sent, and
+  makes the link to pay say that the sign-up was cancelled. A refund, and telling them, is up to the organisers.
 - A motorcycle from 1921 up to 1929 is a request; newer ones are refused. `Te beoordelen` is ticked, which keeps it off
   the public list. Accepted: untick it, and send the person the link in `Betaallink` with the payment information.
   Refused: tick `Afgemeld`.

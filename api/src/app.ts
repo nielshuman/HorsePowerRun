@@ -107,8 +107,10 @@ export function createApp({ db, config, albums, payments, warn, onChange }: Opti
 
   // The links below are opened in the browser, so they always lead to a page
 
+  const cancelledPage = (r: Registration) => `${config.SITE_URL}/${r.lang}/betaling?status=cancelled`;
   const page = (registration: Registration, status: PaymentStatus | "error") => {
     const home = `${config.SITE_URL}/${registration.lang}`;
+    if (registration.cancelled) return cancelledPage(registration);
     return status === "paid" ? `${home}/bedankt` : `${home}/betaling?status=${status}&pay=${registration.pay_token}`;
   };
   const findByToken = async (token: string) =>
@@ -119,6 +121,7 @@ export function createApp({ db, config, albums, payments, warn, onChange }: Opti
     c.header("Cache-Control", "no-store");
     const registration = await findByToken(c.req.param("token"));
     if (!payments || !registration) return c.redirect(config.SITE_URL);
+    if (registration.cancelled) return c.redirect(cancelledPage(registration));
     try {
       return c.redirect((await payments.checkout(registration)) ?? page(registration, await payments.status(registration)));
     } catch (error) {
